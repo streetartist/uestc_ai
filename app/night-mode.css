@@ -1,0 +1,1223 @@
+/* Appearance is independent of account state and data loading. */
+
+
+
+:root { color-scheme: light; }
+
+
+
+/* Three native radios keep touch and arrow-key behavior while the thumb animates. */
+
+
+
+.theme-switch {
+
+
+
+  --theme-cell: 32px;
+
+
+
+  --theme-height: 32px;
+
+
+
+  --theme-slot: 1;
+
+
+
+  position: relative;
+
+
+
+  display: inline-grid;
+
+
+
+  grid-template-columns: repeat(3, var(--theme-cell));
+
+
+
+  flex: 0 0 auto;
+
+
+
+  width: max-content;
+
+
+
+  height: auto;
+
+
+
+  padding: 3px;
+
+
+
+  border: 1px solid var(--line);
+
+
+
+  border-radius: 999px;
+
+
+
+  background: var(--paper-2);
+
+
+
+  isolation: isolate;
+
+
+
+}
+
+
+
+.theme-switch-thumb {
+
+
+
+  position: absolute;
+
+
+
+  left: 3px;
+
+
+
+  top: 3px;
+
+
+
+  width: var(--theme-cell);
+
+
+
+  height: var(--theme-height);
+
+
+
+  border-radius: 50%;
+
+
+
+  background: var(--surface);
+
+
+
+  box-shadow: 0 1px 4px #00000015, inset 0 0 0 1px #00000005;
+
+
+
+  transform: translateX(calc(var(--theme-slot) * var(--theme-cell)));
+
+
+
+  pointer-events: none;
+
+
+
+}
+
+
+
+.theme-switch-option { position: relative; display: grid; place-items: center; width: var(--theme-cell); height: var(--theme-height); color: var(--quiet); cursor: pointer; }
+
+
+
+.theme-switch-option > input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+
+
+
+.theme-switch-option > svg { pointer-events: none; }
+
+
+
+.theme-switch-option:hover { color: var(--ink); }
+
+
+
+.theme-switch-option:has(input:focus-visible) { outline: 2px solid var(--coral); outline-offset: 3px; border-radius: 50%; }
+
+
+
+:root[data-theme-preference="light"] .theme-switch { --theme-slot: 0; }
+
+
+
+:root[data-theme-preference="dark"] .theme-switch { --theme-slot: 2; }
+
+
+
+:root[data-theme-preference="light"] .theme-switch-option[data-mode="light"],
+
+
+
+:root[data-theme-preference="system"] .theme-switch-option[data-mode="system"],
+
+
+
+:root[data-theme-preference="dark"] .theme-switch-option[data-mode="dark"] { color: var(--ink); }
+
+
+
+.sidebar-account .theme-switch { margin-right: 3px; }
+
+
+
+@media (min-width: 821px) { .workspace-shell .topbar-actions > .theme-switch { display: none; } }
+
+
+
+@media (max-width: 820px) { .theme-switch { --theme-cell: 34px; --theme-height: 36px; } }
+
+
+
+
+
+
+
+@media screen {
+
+
+
+  :root[data-theme="dark"],
+
+
+
+  :root[data-theme="dark"] .app-shell {
+
+
+
+    color-scheme: dark;
+
+
+
+    --paper: #141416;
+
+
+
+    --paper-2: #242427;
+
+
+
+    --surface: #1c1c1f;
+
+
+
+    --ink: #f1f1f3;
+
+
+
+    --ink-2: #d0d0d5;
+
+
+
+    --muted: #aaabb3;
+
+
+
+    --quiet: #9698a1;
+
+
+
+    --line: #333438;
+
+
+
+    --line-dark: #505159;
+
+
+
+    --coral: #afc59f;
+
+
+
+    --coral-dark: #bed0b0;
+
+
+
+    --sage: #98af89;
+
+
+
+    --sand: #d4b980;
+
+
+
+    --danger: #f1aaa0;
+
+
+
+    --editorial-paper: #141416;
+
+
+
+    --editorial-sheet: #1b1b1f;
+
+
+
+    --editorial-line: #333438;
+
+
+
+    --editorial-ink: #f1f1f3;
+
+
+
+    --editorial-muted: #aaabb3;
+
+
+
+    --editorial-accent: #afc59f;
+
+
+
+    --detail-ink: #f1f1f3;
+
+
+
+    --detail-muted: #aaabb3;
+
+
+
+    --detail-line: #333438;
+
+
+
+    --detail-panel: #242427;
+
+
+
+  }
+
+
+
+  :root[data-theme="dark"] .public-shell:has(.home-updates) {
+
+
+
+    --editorial-paper: #141416;
+
+
+
+    --editorial-sheet: #1b1b1f;
+
+
+
+    --editorial-line: #333438;
+
+
+
+    --editorial-ink: #f1f1f3;
+
+
+
+    --editorial-muted: #aaabb3;
+
+
+
+    --editorial-accent: #afc59f;
+
+
+
+  }
+
+
+
+  :root[data-theme="dark"] body,
+
+
+
+  :root[data-theme="dark"] .app-shell .app-main { background-color: var(--paper); color: var(--ink); }
+
+
+
+  :root[data-theme="dark"] ::selection,
+
+
+
+  :root[data-theme="dark"] .public-shell:has(.home-updates) ::selection { background: #45533c; color: #f4f4f6; }
+
+
+
+
+
+
+
+  /* Separate page, reading surface and raised controls through luminance. */
+
+
+
+  :root[data-theme="dark"] body:has(.home-updates),
+
+
+
+  :root[data-theme="dark"] .public-shell:has(.home-updates) .app-main { background-image: none; }
+
+
+
+  :root[data-theme="dark"] .public-shell:has(.home-updates) { --editorial-grain: none; }
+
+
+
+  :root[data-theme="dark"] .theme-switch { background: #19191d; border-color: #ffffff12; }
+
+
+
+  :root[data-theme="dark"] .theme-switch-thumb { background: #3a3b43; box-shadow: 0 2px 6px #00000030, inset 0 0 0 1px #ffffff0d; }
+
+
+
+  :root[data-theme="dark"] .public-shell:has(.home-updates) .home-manifesto > .manifesto-cards {
+
+
+
+    background-color: #1c1c20;
+
+
+
+    border-color: #ffffff10;
+
+
+
+    box-shadow: 0 12px 40px #00000014;
+
+
+
+  }
+
+
+
+  :root[data-theme="dark"] .public-shell:has(.home-updates) #discover > .home-section::before {
+
+
+
+    background-image: linear-gradient(90deg, transparent, #1b1b1f var(--edge-fade), #1b1b1f calc(100% - var(--edge-fade)), transparent);
+
+
+
+  }
+
+
+
+  :root[data-theme="dark"] .public-shell:has(.home-updates) .news-showcase .update-featured-visual {
+
+
+
+    box-shadow: inset 0 0 0 1px #ffffff08;
+
+
+
+  }
+
+
+
+  :root[data-theme="dark"] .public-shell:has(.home-updates) .home-updates .section-header .eyebrow { color: #9698a1; }
+
+
+
+
+
+
+
+  /* Frosted navigation retains its depth without a white halo. */
+
+
+
+  :root[data-theme="dark"] .app-shell :is(.app-sidebar, .app-topbar),
+
+
+
+  :root[data-theme="dark"] .public-shell:has(.home-updates) :is(.app-sidebar, .app-topbar) {
+
+
+
+    background: #17171be8;
+
+
+
+    border-color: var(--line);
+
+
+
+    box-shadow: 0 1px 0 #ffffff05, 0 8px 26px #0000001c;
+
+
+
+  }
+
+
+
+  :root[data-theme="dark"] .app-shell .app-sidebar.is-open { background: #1c1c1f; }
+
+
+
+  :root[data-theme="dark"] .app-shell :is(.brand-lockup strong, .topbar-context strong),
+
+
+
+  :root[data-theme="dark"] .public-shell:has(.home-updates) :is(.brand-lockup strong, .topbar-context strong) { color: var(--ink); }
+
+
+
+  :root[data-theme="dark"] .app-shell :is(.brand-lockup small, .app-nav a, .topbar-context, .nav-label),
+
+
+
+  :root[data-theme="dark"] .public-shell:has(.home-updates) :is(.brand-lockup small, .app-nav a, .topbar-context) { color: var(--muted); }
+
+
+
+  :root[data-theme="dark"] .app-shell .app-nav a:is(:hover, .active),
+
+
+
+  :root[data-theme="dark"] .public-shell:has(.home-updates) .app-nav a:is(:hover, .active) { color: var(--ink); }
+
+
+
+  :root[data-theme="dark"] .app-shell .app-nav a.active,
+
+
+
+  :root[data-theme="dark"] .public-shell:has(.home-updates) .app-nav a.active { background: #28292e; box-shadow: none; }
+
+
+
+  :root[data-theme="dark"] .app-shell :is(.primary-button, .sidebar-login),
+
+
+
+  :root[data-theme="dark"] .public-shell:has(.home-updates) .sidebar-login { color: #202024; background: #e5e5e9; border-color: #e5e5e9; }
+
+
+
+  :root[data-theme="dark"] .app-shell :is(.primary-button, .sidebar-login):hover,
+
+
+
+  :root[data-theme="dark"] .public-shell:has(.home-updates) .sidebar-login:hover { color: #202024; background: #f4f4f6; border-color: #f4f4f6; }
+
+
+
+  :root[data-theme="dark"] .app-shell .account-avatar { background: #3b4140; color: #f4f4f6; }
+
+
+
+  :root[data-theme="dark"] .app-shell .page-title-band { background: linear-gradient(110deg, #232329, #19191d); border-color: var(--line); }
+
+
+
+  :root[data-theme="dark"] .app-shell .back-to-top:is(:hover, :focus-visible),
+
+
+
+  :root[data-theme="dark"] .public-shell:has(.home-updates) .back-to-top:hover { color: var(--ink); background: var(--paper-2); border-color: var(--line-dark); }
+
+
+
+  :root[data-theme="dark"] .public-shell:has(.home-updates) .back-to-top {
+
+
+
+    background: #242427ed;
+
+
+
+    color: #d0d0d5;
+
+
+
+    border-color: #414249;
+
+
+
+    box-shadow: 0 8px 24px #00000030;
+
+
+
+    backdrop-filter: blur(12px);
+
+
+
+  }
+
+
+
+  :root[data-theme="dark"] .public-shell:has(.home-updates) .back-to-top:is(:hover, :focus-visible) { color: #f1f1f3; background: #2c2c32; border-color: #686971; }
+
+
+
+
+
+
+
+  /* Neutral cinematic opening; sage is reserved for small interaction accents. */
+
+
+
+  :root[data-theme="dark"] :is(.scroll-film__window, .scroll-film__prelude, .kinetic-type-backdrop) {
+
+
+
+    background: radial-gradient(ellipse at 20% 20%, #c3c5d514, transparent 60%), linear-gradient(135deg, #232329, #242429 58%, #19191e);
+
+
+
+  }
+
+
+
+  :root[data-theme="dark"] .scroll-film__window { border-color: #ffffff12; box-shadow: 0 18px 50px #00000040; }
+
+
+
+  :root[data-theme="dark"] :is(.scroll-film__prelude, .kinetic-type-backdrop__label) { color: #b4b5bd; }
+
+
+
+  :root[data-theme="dark"] .scroll-film__type-band--solid { color: #d9ded3; }
+
+
+
+  :root[data-theme="dark"] .scroll-film__type-band--outline { -webkit-text-stroke-color: #bec5b345; }
+
+
+
+  :root[data-theme="dark"] .kinetic-type-backdrop__canvas { opacity: .18; }
+
+
+
+
+
+
+
+  /* News and the platform directory share a clean, neutral reading surface. */
+
+
+
+  :root[data-theme="dark"] .public-shell:has(.home-updates) .home-updates { color: var(--editorial-ink); }
+
+
+
+  :root[data-theme="dark"] .public-shell:has(.home-updates) .home-updates .section-header { border-color: var(--editorial-line); }
+
+
+
+  :root[data-theme="dark"] .public-shell:has(.home-updates) .home-updates .section-header :is(h2, a) { color: var(--editorial-ink); }
+
+
+
+  :root[data-theme="dark"] .public-shell:has(.home-updates) .news-showcase .update-card { color: var(--editorial-ink); }
+
+
+
+  :root[data-theme="dark"] .public-shell:has(.home-updates) .news-showcase .update-card strong { color: var(--editorial-ink); }
+
+
+
+  :root[data-theme="dark"] .public-shell:has(.home-updates) .news-showcase :is(.update-featured-visual, .update-small-visual) { background: #232328; }
+
+
+
+  :root[data-theme="dark"] .public-shell:has(.home-updates) .news-showcase :is(.update-card p, .update-card-top, .update-card-top time) { color: var(--editorial-muted); }
+
+
+
+  :root[data-theme="dark"] .public-shell:has(.home-updates) .news-showcase .update-card-top span { color: #c4d0b9; background: transparent; }
+
+
+
+  :root[data-theme="dark"] .public-shell:has(.home-updates) .news-showcase .update-featured-info > .update-read-more { color: #d0d0d5; border-color: #45464e; box-shadow: none; }
+
+
+
+  :root[data-theme="dark"] .public-shell:has(.home-updates) .news-showcase .update-featured:is(:hover, :focus-visible) .update-read-more { color: #f1f1f3; background: #2b2b31; border-color: #686971; }
+
+
+
+  :root[data-theme="dark"] .public-shell:has(.home-updates) .section-header > a:is(:hover, :focus-visible) { color: #dce5d6; }
+
+
+
+  :root[data-theme="dark"] .public-shell:has(.home-updates) .news-showcase .update-card-top time { font-variant-numeric: tabular-nums; }
+
+
+
+  :root[data-theme="dark"] .public-shell .update-featured-visual .article-cover img { background: linear-gradient(115deg, #26262c, #242427); }
+
+
+
+  :root[data-theme="dark"] .public-shell .update-visual .article-cover.cover-icon,
+
+
+
+  :root[data-theme="dark"] .article-cover.cover-icon { color: #afbba4; background: radial-gradient(circle at 78% 22%, #303036, #202024 65%); }
+
+
+
+  :root[data-theme="dark"] .public-shell:has(.home-updates) .home-manifesto .manifesto-card:is(:hover, :focus-visible),
+
+
+
+  :root[data-theme="dark"] .public-shell:has(.home-updates) .home-manifesto .manifesto-cards > .manifesto-card:hover { background: #27272c; }
+
+
+
+  :root[data-theme="dark"] .public-shell:has(.home-updates) .home-manifesto .manifesto-card::before { background: radial-gradient(ellipse 260px 150px at var(--pointer-x, 50%) var(--pointer-y, 50%), #e5e7ee10, transparent); }
+
+
+
+  :root[data-theme="dark"] .public-shell:has(.home-updates) .home-manifesto .manifesto-card > svg { color: var(--editorial-accent); }
+
+
+
+  :root[data-theme="dark"] .public-shell:has(.home-updates) .manifesto-cards > .manifesto-card > span { background: #2b2c31; border-color: #42434a; color: #bdc8b4; }
+
+
+
+  :root[data-theme="dark"] .public-shell:has(.home-updates) #discover { --quiet: #9698a1; }
+
+
+
+  :root[data-theme="dark"] .public-shell:has(.home-updates) #discover :is(.section-header, .competition-timebar, .competition-registration) { border-color: var(--editorial-line); }
+
+
+
+  :root[data-theme="dark"] .public-shell:has(.home-updates) #discover :is(.competition-time-main strong, .competition-registration > strong, .competition-track-lead > span:first-child) { color: var(--editorial-ink); }
+
+
+
+  :root[data-theme="dark"] .public-shell:has(.home-updates) #discover :is(.competition-time-main > div > span, .competition-registration > span, .competition-registration > strong[data-pending], .competition-track-lead > p) { color: var(--editorial-muted); }
+
+
+
+  :root[data-theme="dark"] .public-shell:has(.home-updates) #discover .competition-time-main > svg { color: #afc59f; background: #29292f; }
+
+
+
+  :root[data-theme="dark"] .public-shell:has(.home-updates) #discover .competition-date-item > svg { color: #bfc5ba; background: #29292f; }
+
+
+
+  :root[data-theme="dark"] .public-shell:has(.home-updates) #discover .track-card-showcase[data-track="deep-learning"] {
+
+
+
+    --track-surface: #222226;
+
+
+
+    --track-ink: #f1f1f3;
+
+
+
+    --track-muted: #c0c1c9;
+
+
+
+    --track-button: #dedee3;
+
+
+
+    --track-button-ink: #242428;
+
+
+
+  }
+
+
+
+  :root[data-theme="dark"] .public-shell:has(.home-updates) #discover .track-card-showcase {
+
+
+
+    box-shadow: 0 16px 36px #00000024, 0 0 0 1px #ffffff08;
+
+
+
+  }
+
+
+
+  :root[data-theme="dark"] .public-shell:has(.home-updates) #discover .track-card-showcase:has(.track-card-destination:focus-visible) { outline-color: #afc59f; }
+
+
+
+  :root[data-theme="dark"] .public-shell:has(.home-updates) #discover .track-video-toggle {
+
+
+
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--track-ink) 16%, transparent);
+
+
+
+  }
+
+
+
+  :root[data-theme="dark"] .public-shell:has(.home-updates) .mobile-swipe-hint { color: #b9bac2; background: #232328; border-color: #414249; }
+
+
+
+
+
+
+
+  /* Loading, empty and error states keep the same readable hierarchy. */
+
+
+
+  :root[data-theme="dark"] .public-shell:has(.home-updates) :is(.updates-fallback-feature, .updates-fallback-link) { background: #1c1c1f; color: #f1f1f3; }
+
+
+
+  :root[data-theme="dark"] .public-shell:has(.home-updates) :is(.updates-fallback-feature h3, .updates-fallback-link strong) { color: #f1f1f3; }
+
+
+
+  :root[data-theme="dark"] .public-shell:has(.home-updates) :is(.updates-fallback-feature p, .updates-fallback-kicker, .updates-fallback-link > span) { color: #aaabb3; }
+
+
+
+  :root[data-theme="dark"] .public-shell:has(.home-updates) .updates-fallback-feature :is(a, button) { color: #dce5d6; border-color: #626b5c; }
+
+
+
+
+
+
+
+  /* Common surfaces cover archives, forms, account pages and workspaces. */
+
+
+
+  :root[data-theme="dark"] .app-shell :is(.form-panel, .content-card, .submission-card, .work-card, .news-card, .competition-card, .community-card, .community-toolbar, .auth-form, .confirm-dialog, .home-competition-feature, .club-about-links > a, .club-overview-figure, .problem-directory.standalone > a, .track-directory > a, .problem-summary, .detail-aside, .deadline-block, .manage-create-band, .review-lock-panel, .review-weight-overview) {
+
+
+
+    background-color: var(--surface);
+
+
+
+    border-color: var(--line);
+
+
+
+    color: var(--ink);
+
+
+
+  }
+
+
+
+  :root[data-theme="dark"] .public-detail-shell :is(.work-main, .work-header, .work-aside section, .article-layout > aside, .requirement-list > div, .problem-code-block) { background: var(--surface); border-color: var(--line); color: var(--ink-2); }
+
+
+
+  :root[data-theme="dark"] .app-shell :is(.page-state, .updates-fallback-feature, .updates-fallback-link, .sign-in-required) { color: var(--ink); background: var(--surface); border-color: var(--line); }
+
+
+
+  :root[data-theme="dark"] .public-shell :is(.page-intro > p, .community-intro > p, .problem-summary p, .competition-overview p, .track-overview p, .club-about-intro p, .about-copy p) { color: var(--muted); }
+
+
+
+  :root[data-theme="dark"] .public-shell :is(.competition-row, .article-archive-entry > a, .work-archive-entry > a, .problem-directory.standalone > a, .leaderboard-row):is(:hover, :focus-visible) { background: var(--paper-2); }
+
+
+
+  :root[data-theme="dark"] .app-shell :is(input, select, textarea) { color: var(--ink); border-color: var(--line-dark); }
+
+
+
+  :root[data-theme="dark"] .app-shell :is(input:not([type="checkbox"]):not([type="radio"]), select, textarea) { background-color: var(--surface); }
+
+
+
+  :root[data-theme="dark"] .app-shell ::placeholder { color: var(--quiet); opacity: 1; }
+
+
+
+  :root[data-theme="dark"] .app-shell .segmented-control button.selected { background: #afc59f; color: #202024; }
+
+
+
+  :root[data-theme="dark"] .app-shell :is(.status-live, .ai-badge.ok) { background: #263f30; color: #bcd7b9; }
+
+
+
+  :root[data-theme="dark"] .app-shell .status-warm { background: #3b3222; color: #efd3a0; }
+
+
+
+  :root[data-theme="dark"] .app-shell :is(.status-muted, .ai-badge) { background: #2b2b31; color: var(--muted); }
+
+
+
+  :root[data-theme="dark"] .app-shell .status-danger { background: #432c2d; color: #f3b1a8; }
+
+
+
+  :root[data-theme="dark"] .toast { background: #242427; color: #f1f1f3; border-color: #505159; box-shadow: 0 12px 34px #00000050; }
+
+
+
+
+
+
+
+  /* Reading and editing get dark canvases, rather than inverting illustrations. */
+
+
+
+  :root[data-theme="dark"] .app-shell .markdown-body,
+
+
+
+  :root[data-theme="dark"] .app-shell .wmde-markdown { color: var(--ink-2); background: var(--surface); border-color: var(--line); }
+
+
+
+  :root[data-theme="dark"] .app-shell .markdown-body :is(h1, h2, h3, h4, strong) { color: var(--ink); border-color: var(--line); }
+
+
+
+  :root[data-theme="dark"] .app-shell .markdown-body a { color: var(--coral-dark); text-decoration-color: #687560; }
+
+
+
+  :root[data-theme="dark"] .app-shell .markdown-body :is(blockquote, th, pre) { color: var(--ink-2); background: #242427; border-color: var(--line-dark); }
+
+
+
+  :root[data-theme="dark"] .app-shell .markdown-body code { color: #c3d2b8; background: #2c2c33; }
+
+
+
+  :root[data-theme="dark"] .app-shell .markdown-body pre code { color: inherit; background: transparent; }
+
+
+
+  :root[data-theme="dark"] .app-shell .markdown-body :is(td, table) { border-color: var(--line); }
+
+
+
+  :root[data-theme="dark"] .app-shell .markdown-body tbody tr:nth-child(2n) { background: #222227; }
+
+
+
+  :root[data-theme="dark"] .app-shell .markdown-body tbody tr:hover { background: #2b2b31; }
+
+
+
+  :root[data-theme="dark"] .markdown-editor-shell {
+
+
+
+    --color-canvas-default: #1c1c1f;
+
+
+
+    --color-canvas-subtle: #242427;
+
+
+
+    --color-fg-default: #f1f1f3;
+
+
+
+    --color-fg-muted: #aaabb3;
+
+
+
+    --color-border-default: #333438;
+
+
+
+    --color-neutral-muted: #2c2c33;
+
+
+
+    --color-accent-fg: #bed0b0;
+
+
+
+  }
+
+
+
+  :root[data-theme="dark"] .markdown-editor-shell :is(.w-md-editor, .w-md-editor-toolbar, .wmde-markdown) { color: #f1f1f3; background: #1c1c1f; border-color: #333438; }
+
+
+
+  :root[data-theme="dark"] .markdown-editor-shell .w-md-editor-toolbar button { color: #aaabb3; }
+
+
+
+  :root[data-theme="dark"] .markdown-editor-shell .w-md-editor-toolbar button:is(:hover, :focus-visible) { color: #f1f1f3; background: #2c2c33; }
+
+
+
+
+
+
+
+  /* A darker footer closes the composition without a tinted paper wash. */
+
+
+
+  :root[data-theme="dark"] .app-shell.public-shell .app-footer.app-footer-rich,
+
+
+
+  :root[data-theme="dark"] .public-shell:has(.home-updates) .app-footer.app-footer-rich {
+
+
+
+    background-color: #111113;
+
+
+
+    background-image: linear-gradient(180deg, #19191d80, transparent 112px);
+
+
+
+    background-size: 100% 112px, 180px 180px;
+
+
+
+    background-repeat: no-repeat, repeat;
+
+
+
+    border-color: #333438;
+
+
+
+    color: #aaabb3;
+
+
+
+  }
+
+
+
+  :root[data-theme="dark"] .app-shell.public-shell .app-footer-rich :is(.footer-brand strong, .footer-column strong) { color: #f1f1f3; }
+
+
+
+  :root[data-theme="dark"] .app-shell.public-shell .app-footer-rich :is(.footer-brand p, .footer-column a, .footer-brand-mark, .footer-location, .footer-bottom, .footer-code-rule) { color: #aaabb3; border-color: #333438; }
+
+
+
+  :root[data-theme="dark"] .app-shell.public-shell .app-footer-rich :is(.footer-column a:hover, .footer-bottom > span a) { color: #bed0b0; }
+
+
+
+  :root[data-theme="dark"] { scrollbar-color: #4a4b52 #19191c; }
+
+
+
+}
+
+
+
+
+
+
+
+@media (prefers-reduced-motion: no-preference) {
+
+
+
+  .theme-switch-thumb { transition: transform .24s cubic-bezier(.2,.8,.2,1), background-color .18s ease; }
+
+
+
+  .theme-switch-option { transition: color .18s ease; }
+
+
+
+  :root[data-theme="dark"] .public-shell:has(.home-updates) .back-to-top { transition: background-color .18s ease, border-color .18s ease, color .18s ease; }
+
+
+
+}
+
+
+
+@media print { .theme-switch { display: none; } }
+
+
+
+
+
+
+
+
+
+/* Keep editor preview surfaces and workspace footer in the active site theme. */
+
+
+:root .markdown-editor-shell :is(.w-md-editor, .wmde-markdown) {
+
+
+  --color-canvas-default: var(--surface);
+
+
+  --color-canvas-subtle: var(--paper-2);
+
+
+  --color-fg-default: var(--ink);
+
+
+  --color-fg-muted: var(--muted);
+
+
+  --color-border-default: var(--line);
+
+
+  --color-border-muted: var(--line);
+
+
+  --color-neutral-muted: var(--paper-2);
+
+
+  --color-accent-fg: var(--coral-dark);
+
+
+}
+
+
+:root .markdown-editor-shell .w-md-editor-preview {
+
+
+  background: var(--surface);
+
+
+  color: var(--ink);
+
+
+  box-shadow: inset 1px 0 0 var(--line);
+
+
+}
+
+
+:root .markdown-editor-shell .w-md-editor-preview .wmde-markdown {
+
+
+  background: transparent;
+
+
+  color: var(--ink-2);
+
+
+}
+
+
+:root .markdown-editor-shell .wmde-markdown :is(code, pre, th) {
+
+
+  background: var(--paper-2);
+
+
+  color: var(--ink-2);
+
+
+}
+
+
+:root .markdown-editor-shell .wmde-markdown pre code { background: transparent; color: inherit; }
+
+
+:root .markdown-editor-shell .wmde-markdown :is(table, tr, td, th) { border-color: var(--line); }
+
+
+:root .markdown-editor-shell .wmde-markdown tr { background: transparent; }
+
+
+:root .markdown-editor-shell .wmde-markdown tr:nth-child(2n) { background: var(--paper-2); }
+
+
+:root[data-theme="dark"] .app-shell .app-footer:not(.app-footer-rich) {
+
+
+  background: var(--surface);
+
+
+  color: var(--muted);
+
+
+  border-color: var(--line);
+
+
+}
+
+
+
+
+
+
+/* Review panels share one reading gutter and the active theme palette. */
+
+.app-shell .review-work { --review-gutter: 24px; }
+
+.app-shell .review-work > header,
+
+.app-shell .review-work > .review-materials,
+
+.app-shell .review-work > .review-readme-label,
+
+.app-shell .review-work > .markdown-body { padding-inline: var(--review-gutter); }
+
+.app-shell .review-work > .review-evaluation-actions {
+
+  margin: 0;
+
+  padding: 20px var(--review-gutter);
+
+  border-top: 0;
+
+}
+
+.app-shell .review-work > p { margin: 0; padding: 20px var(--review-gutter); overflow-wrap: anywhere; }
+
+.app-shell .review-work > .evaluation-results { margin: 0; padding: 20px var(--review-gutter); }
+
+.app-shell .review-work .review-materials { background: var(--paper-2); color: var(--ink-2); }
+
+.app-shell .review-work .review-materials :is(dl, dl > div, .review-assets, .review-assets a) { border-color: var(--line); }
+
+.app-shell .review-work .review-materials :is(dd, .review-assets strong) { color: var(--ink-2); }
+
+.app-shell .review-work .review-materials dd { white-space: pre-wrap; }
+
+.app-shell .review-work .review-materials :is(dt, .review-assets small, header span) { color: var(--muted); }
+
+.app-shell .review-work .markdown-body :is(p, li, blockquote) { color: var(--ink-2); }
+
+@media (max-width: 820px) { .app-shell .review-work { --review-gutter: 18px; } }
+
+@media (max-width: 560px) {
+
+  .app-shell .review-work .review-materials dl > div { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+
+}
+
+
+
+/* Registration guidance uses paired surface/text tokens in both themes. */
+.app-shell .invite-policy-note {
+  background: var(--paper-2);
+  color: var(--ink);
+  border: 1px solid var(--line);
+}
+.app-shell .invite-policy-note > svg { color: var(--coral-dark); }
+.app-shell .invite-policy-note > strong { color: var(--ink); }
+.app-shell .invite-policy-note p { color: var(--ink-2); }
+.app-shell .invite-policy-note b { color: var(--ink); }

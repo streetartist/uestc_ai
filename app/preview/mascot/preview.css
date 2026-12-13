@@ -1,0 +1,109 @@
+.emote-page {
+  --ink: var(--fg);
+  --ink-2: var(--fg);
+  --muted: var(--faint);
+  --surface: #101115;
+  --paper-2: #191b20;
+  --line: var(--rule);
+  --sage: var(--fg);
+}
+.emote-page .catalog-title { flex-wrap: wrap; }
+.emote-packs { flex-basis: 100%; display: flex; flex-wrap: wrap; gap: 10px; }
+.emote-packs .lab-button {
+  height: auto;
+  min-height: 42px;
+  padding-inline: 16px;
+  gap: 6px;
+  font-size: var(--copy-sm);
+  white-space: nowrap;
+}
+.emote-collection {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  gap: clamp(20px, 4vw, 64px);
+  margin-top: clamp(36px, 4vw, 72px);
+  align-items: start;
+}
+.emote-focus { text-align: center; position: sticky; top: calc(var(--bar) + 28px); }
+.emote-current, .emote-controls, .emote-controls a, .emote-controls button { display: flex; align-items: center; justify-content: center; }
+.emote-current { justify-content: space-between; }
+.emote-current button { padding: 8px; color: var(--faint); }
+.emote-current button:hover, .emote-controls :is(a,button):hover { color: white; }
+.emote-current .status-mascot { width: min(calc(100% - 76px), 270px); }
+.emote-focus h2, .emote-examples > h2 { font-size: clamp(22px, 1.9vw, 32px); font-weight: 500; }
+.emote-focus h2 { margin-top: 16px; }
+.emote-controls { min-height: 40px; gap: 10px; color: var(--faint); font-size: var(--copy-sm); font-variant-numeric: tabular-nums; }
+.emote-controls a { gap: 4px; }
+.emote-controls button { width: 32px; height: 32px; }
+.emote-choices { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 14px 8px; }
+.emote-choices button {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 6px;
+  padding: 6px 2px 8px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  font-size: calc(clamp(12px, .85vw, 14px) + var(--copy-step));
+  color: var(--faint);
+  scroll-margin-top: calc(var(--bar) + 16px);
+}
+.emote-choices button:hover { background-color: #ffffff10; color: var(--fg); }
+.emote-choices button[aria-pressed="true"] { border-color: #d6edb3; background: #bcee9218; color: var(--fg); }
+.emote-choices .status-mascot { width: 90%; }
+.emote-examples { margin-top: var(--section-gap); scroll-margin-top: calc(var(--bar) + 24px); }
+.emote-examples > h2 { margin-bottom: 18px; }
+.emote-examples .mascot-preview-card { border-radius: var(--media-radius); }
+.emote-examples .page-state, .emote-examples .community-empty { background: transparent; color: var(--fg); }
+.emote-examples .page-state > span { color: var(--faint); }
+.emote-examples .attachment-feedback { border-radius: 6px; }
+@media (prefers-reduced-motion: no-preference) {
+  .emote-current .status-mascot { animation: lab-enter .24s var(--ease); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .emote-controls button { display: none; }
+}
+@media (max-width: 1100px) {
+  .emote-choices { gap: 8px 4px; }
+  .emote-choices button { padding: 4px 0 6px; }
+}
+@media (max-width: 880px) {
+  .emote-collection { grid-template-columns: minmax(0, 1fr); margin-top: 24px; }
+  .emote-focus { top: var(--bar); background: var(--bg); padding-block: 10px; z-index: 1; }
+  .emote-current { max-width: 400px; margin-inline: auto; }
+  .emote-current .status-mascot { width: min(36vw, 180px); }
+  .emote-focus h2 { margin: 4px 0 0; }
+  .emote-choices button { scroll-margin-top: calc(var(--bar) + min(36vw, 180px) + 112px); }
+}
+@media (max-width: 560px) {
+  .emote-choices { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+  .emote-page .catalog-title h1 { font-size: 27px; }
+  .emote-page .catalog-title { gap: 14px 8px; }
+  .emote-packs { gap: 6px; }
+  .emote-packs .lab-button { flex: 1; padding-inline: 4px; gap: 3px; font-size: var(--copy-xs); }
+}
+@media (max-width: 370px) {
+  .emote-packs .lab-button { padding-inline: 2px; }
+  .emote-packs svg { display: none; }
+}
+.mascot-preview-intro, .mascot-preview-note { color: var(--muted); font-size: var(--copy-sm); line-height: 1.8; }
+.mascot-preview-intro { margin: 0 0 24px; }
+.mascot-preview-note { margin: 20px 0 0; }
+.mascot-preview-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
+.mascot-preview-card { min-width: 0; padding: 24px; border: 1px solid var(--line); background: var(--surface); }
+.mascot-preview-card > h2 { margin: 0 0 20px; font-size: 18px; }
+.mascot-preview-covers { margin-top: 32px; scroll-margin-top: 96px; }
+.mascot-preview-covers h2 { margin: 0 0 16px; font-size: 18px; }
+.mascot-preview-covers .mascot-preview-grid > div { position: relative; aspect-ratio: 16 / 9; border-radius: 8px; overflow: hidden; }
+.mascot-preview-card .page-state { border: 0; }
+.mascot-preview-card .community-empty { padding: 24px 0; border: 0; }
+.mascot-preview-card .community-empty h3 { margin: 0; }
+.mascot-preview-card .community-empty p { line-height: 1.8; }
+.mascot-preview-switches { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
+.mascot-preview-switches button { min-height: 40px; padding: 8px 12px; border: 1px solid var(--line); color: var(--ink); background: transparent; cursor: pointer; font-size: var(--copy-xs); }
+.mascot-preview-switches button[aria-pressed="true"] { border-color: var(--sage); background: var(--paper-2); }
+.mascot-preview-switches button:focus-visible { outline: 2px solid var(--sage); outline-offset: 3px; }
+@media (max-width: 760px) {
+  .mascot-preview-grid { grid-template-columns: minmax(0, 1fr); gap: 18px; }
+  .mascot-preview-card { padding: 20px; }
+}

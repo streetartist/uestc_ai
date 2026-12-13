@@ -1,22 +1,32 @@
 "use client";
 
-import { useEffect, useReducer, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
+import { lazy, Suspense, useEffect, useLayoutEffect, useReducer, useRef, useState, type FormEvent, type KeyboardEvent, type MouseEvent } from "react";
 import { resolveTerminalCommand } from "@/app/lib/easterEgg";
 import { VirtualAgentChat } from "@/app/components/VirtualAgentChat";
 import { TERMINAL_WELCOME_ART } from "@/app/lib/terminalWelcomeArt";
 import { buildColoredConsoleArt } from "@/app/lib/terminalColorArt";
-import { createTerminalState, MAX_TERMINAL_TABS, PROFILE_NAMES, terminalPrompt, terminalReducer, type TerminalProfile } from "@/app/lib/easterEggTerminal";
+import { createTerminalState, MAX_TERMINAL_TABS, PROFILE_NAMES, terminalPrompt, terminalReducer, type TerminalProfile, type TerminalSession } from "@/app/lib/easterEggTerminal";
+import { focusTerminalInput } from "@/app/lib/terminalFocus";
+
+const MilkFrog = lazy(() => import("./MilkFrog"));
+
+function tabName(tab: TerminalSession) {
+  if (tab.app === "frog") return "奶娃的眼泪";
+  return tab.app === "agent" ? "UESTC AI · agent" : PROFILE_NAMES[tab.profile];
+}
 
 function ProfileIcon({ profile }: { profile: TerminalProfile }) {
   return <span className={`wt-profile-icon wt-profile-${profile}`} aria-hidden="true"><svg viewBox="0 0 20 16" fill="none"><path d="m5 4 4 4-5 4M11 12h5" stroke="currentColor" strokeWidth="1.6" strokeLinecap="square" /></svg></span>;
 }
 
-type Props = { maximized: boolean; onMaximize: () => void; onMinimize: () => void; onClose: () => void };
+type Props = { visible: boolean; maximized: boolean; onMaximize: () => void; onMinimize: () => void; onClose: () => void };
 
-export function EasterEggTerminal({ maximized, onMaximize, onMinimize, onClose }: Props) {
+export function EasterEggTerminal({ visible, maximized, onMaximize, onMinimize, onClose }: Props) {
   const [state, dispatch] = useReducer(terminalReducer, undefined, createTerminalState);
   const [menuOpen, setMenuOpen] = useState(false);
   const [gameOpen, setGameOpen] = useState(false);
+  const [focusRequest, setFocusRequest] = useState(0);
+  const windowRef = useRef<HTMLElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const tabNavigationRef = useRef(false);
   const viewportRef = useRef<HTMLDivElement>(null);
@@ -25,12 +35,33 @@ export function EasterEggTerminal({ maximized, onMaximize, onMinimize, onClose }
   const prompt = terminalPrompt(active.profile, active.cwd);
   const full = state.tabs.length >= MAX_TERMINAL_TABS;
 
-  useEffect(() => {
+  useLayoutEffect(() => {
+    if (!visible) return;
     if (tabNavigationRef.current) {
-      document.getElementById(`wt-tab-${state.activeId}`)?.focus();
+      document.getElementById(`wt-tab-${state.activeId}`)?.focus({ preventScroll: true });
       tabNavigationRef.current = false;
-    } else inputRef.current?.focus();
-  }, [state.activeId, active.app]);
+    } else focusTerminalInput(windowRef.current);
+  }, [visible, state.activeId, active.app, gameOpen, maximized, focusRequest]);
+  useEffect(() => {
+    if (!visible) return;
+    let frame = 0;
+    const recover = () => {
+      window.cancelAnimationFrame(frame);
+      frame = window.requestAnimationFrame(() => {
+        const root = windowRef.current;
+        const focused = document.activeElement;
+        // Recover only lost focus, preserving intentional button/tab navigation.
+        if (!document.hidden && (focused === document.body || focused === root || focused === root?.closest("dialog"))) focusTerminalInput(root);
+      });
+    };
+    window.addEventListener("focus", recover);
+    document.addEventListener("visibilitychange", recover);
+    return () => {
+      window.cancelAnimationFrame(frame);
+      window.removeEventListener("focus", recover);
+      document.removeEventListener("visibilitychange", recover);
+    };
+  }, [visible]);
   useEffect(() => {
     if (viewportRef.current) viewportRef.current.scrollTop = viewportRef.current.scrollHeight;
   }, [state.activeId, active.entries, active.showBanner]);
@@ -43,12 +74,28 @@ export function EasterEggTerminal({ maximized, onMaximize, onMinimize, onClose }
     return () => document.removeEventListener("pointerdown", closeOutside);
   }, [menuOpen]);
 
+  function requestInputFocus() {
+    tabNavigationRef.current = false;
+    focusTerminalInput(windowRef.current);
+    setFocusRequest((value) => value + 1);
+  }
+  function focusSurface(event: MouseEvent<HTMLElement>) {
+    const target = event.target;
+    if (event.defaultPrevented || event.button !== 0 || !(target instanceof Element)
+      || !target.closest(".wt-viewport, .virtual-agent")
+      || window.getSelection()?.isCollapsed === false) return;
+    const control = target.closest("button, a, input, textarea, select, summary, iframe, [tabindex], [contenteditable]:not([contenteditable='false']), [role='button']");
+    if (control && event.currentTarget.contains(control)) return;
+    requestInputFocus();
+  }
   function newTab(profile: TerminalProfile = "powershell") {
     dispatch({ type: "new", profile });
     setMenuOpen(false);
+    requestInputFocus();
   }
   function closeTab(id: number) {
     dispatch({ type: "close", id });
+    requestInputFocus();
     if (state.tabs.length === 1) onClose();
   }
   function submit(event: FormEvent<HTMLFormElement>) {
@@ -56,6 +103,7 @@ export function EasterEggTerminal({ maximized, onMaximize, onMinimize, onClose }
     const command = active.input.trim();
     if (!command) return;
     const result = resolveTerminalCommand(command, active.cwd);
+    requestInputFocus();
     if (result.kind === "game") {
       dispatch({ type: "execute", command, result: { kind: "message", lines: ["正在打开 Claude's Day...", "游戏在终端窗口内运行。"] } });
       setGameOpen(true);
@@ -70,7 +118,12 @@ export function EasterEggTerminal({ maximized, onMaximize, onMinimize, onClose }
   }
   function keyboard(event: KeyboardEvent<HTMLElement>) {
     if (event.key === "Escape" && menuOpen) {
-      event.preventDefault(); event.stopPropagation(); setMenuOpen(false);
+      event.preventDefault(); event.stopPropagation(); setMenuOpen(false); return;
+    }
+    if (active.app === "frog" && event.key === "Escape") {
+      event.preventDefault(); event.stopPropagation();
+      dispatch({ type: "leave-frog", id: active.id });
+      return;
     }
     if (event.ctrlKey && event.shiftKey && event.key.toLowerCase() === "t") {
       event.preventDefault(); newTab();
@@ -90,20 +143,22 @@ export function EasterEggTerminal({ maximized, onMaximize, onMinimize, onClose }
     if (nextIndex === null) return;
     event.preventDefault();
     const target = state.tabs[nextIndex].id;
-    tabNavigationRef.current = true;
-    dispatch({ type: "select", id: target });
-    document.getElementById(`wt-tab-${target}`)?.focus();
+    if (target !== state.activeId) {
+      tabNavigationRef.current = true;
+      dispatch({ type: "select", id: target });
+    }
+    document.getElementById(`wt-tab-${target}`)?.focus({ preventScroll: true });
   }
 
-  return <section className="wt-window" aria-label="Windows Terminal 风格的浏览器模拟终端" onKeyDown={keyboard}>
+  return <section ref={windowRef} className="wt-window" aria-label="Windows Terminal 风格的浏览器模拟终端" onKeyDown={keyboard} onClick={focusSurface}>
     <h2 id="egg-title" className="sr-only">Windows Terminal 风格终端 · 浏览器模拟</h2>
     <header className="wt-titlebar" onDoubleClick={(event) => { if (event.target === event.currentTarget) onMaximize(); }}>
       <div className="wt-tablist" role="tablist" aria-label="终端标签页">
         {state.tabs.map((tab) => <div className={`wt-tab ${tab.id === state.activeId ? "wt-tab-active" : ""}`} key={tab.id}>
-          <button type="button" role="tab" id={`wt-tab-${tab.id}`} aria-selected={tab.id === state.activeId} aria-controls="wt-panel" tabIndex={tab.id === state.activeId ? 0 : -1} onKeyDown={(event) => tabKeyboard(event, tab.id)} onClick={() => dispatch({ type: "select", id: tab.id })}>
-            <ProfileIcon profile={tab.profile} /><span>{tab.app === "agent" ? "UESTC AI · agent" : PROFILE_NAMES[tab.profile]}</span>
+          <button type="button" role="tab" id={`wt-tab-${tab.id}`} aria-selected={tab.id === state.activeId} aria-controls="wt-panel" tabIndex={tab.id === state.activeId ? 0 : -1} onKeyDown={(event) => tabKeyboard(event, tab.id)} onClick={() => { dispatch({ type: "select", id: tab.id }); requestInputFocus(); }}>
+            <ProfileIcon profile={tab.profile} /><span>{tabName(tab)}</span>
           </button>
-          <button type="button" className="wt-tab-close" aria-label={`关闭标签页 ${tab.app === "agent" ? "UESTC AI · agent" : PROFILE_NAMES[tab.profile]}`} onClick={() => closeTab(tab.id)}>×</button>
+          <button type="button" className="wt-tab-close" aria-label={`关闭标签页 ${tabName(tab)}`} onClick={() => closeTab(tab.id)}>×</button>
         </div>)}
       </div>
       <div className="wt-new-controls" ref={menuRef}>
@@ -126,9 +181,17 @@ export function EasterEggTerminal({ maximized, onMaximize, onMinimize, onClose }
         <strong>CLAUDE&apos;S DAY</strong>
         <button type="button" onClick={() => setGameOpen(false)}>返回终端</button>
       </header>
-      <iframe className="egg-game-frame" src="/claudes-day/index.html" title="Claude's Day 像素小游戏" sandbox="allow-scripts allow-same-origin" />
+      <iframe data-terminal-game className="egg-game-frame" src="/claudes-day/index.html" title="Claude's Day 像素小游戏" sandbox="allow-scripts allow-same-origin" />
     </section>}
     {state.tabs.filter((tab) => tab.app === "agent").map((tab) => <div className="va-tab-panel" hidden={tab.id !== state.activeId} key={tab.id}><VirtualAgentChat active={tab.id === state.activeId} cwd={tab.cwd} onExit={() => dispatch({ type: "leave-agent", id: tab.id })} /></div>)}
+    {state.tabs.filter((tab) => tab.app === "frog").map((tab) =>
+      <div key={tab.id} className="va-tab-panel" role="tabpanel" hidden={tab.id !== state.activeId}
+        id={tab.id === state.activeId ? "wt-panel" : undefined} aria-labelledby={`wt-tab-${tab.id}`}>
+        <Suspense fallback={<span className="wt-dim">听，下雨了…</span>}>
+          <MilkFrog active={visible && tab.id === state.activeId} onExit={() => dispatch({ type: "leave-frog", id: tab.id })} />
+        </Suspense>
+      </div>
+    )}
     {active.app === "shell" && <div className="wt-viewport" id="wt-panel" role="tabpanel" aria-labelledby={`wt-tab-${active.id}`} ref={viewportRef}>
       <div role="log" aria-label="终端输出" aria-live="polite" aria-relevant="additions text">
         {active.showBanner && <div className="wt-banner">
@@ -137,7 +200,8 @@ export function EasterEggTerminal({ maximized, onMaximize, onMinimize, onClose }
         </div>}
         {active.entries.map((entry) => <div className="wt-entry" key={entry.id}>
           <div className="wt-echo">{entry.prompt} {entry.command}</div>
-          {entry.result.kind === "agent" ? <div className="wt-dim">已返回虚拟工作区。</div> : <div className="wt-result">{entry.result.lines.map((line, index) => <div key={index}>{line}</div>)}</div>}
+          {entry.result.kind === "message" ? <div className="wt-result">{entry.result.lines.map((line, index) => <div key={index}>{line}</div>)}</div>
+            : <div className="wt-dim">{entry.result.kind === "frog" ? "下次下雨见。" : "已返回虚拟工作区。"}</div>}
         </div>)}
       </div>
       <form className="wt-prompt" onSubmit={submit}>

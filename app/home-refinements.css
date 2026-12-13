@@ -1,0 +1,936 @@
+/* Quiet newsprint: warm paper, fine grain and restrained ink rules. */
+.public-shell:has(.home-updates) {
+  --editorial-paper: #f4f2ec;
+  --editorial-sheet: #fdfbf6;
+  --editorial-line: #ddd8ce;
+  --editorial-ink: #252c29;
+  --editorial-muted: #565f58;
+  --editorial-accent: #465d49;
+  --editorial-display: "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --home-ink: var(--editorial-ink);
+  --home-muted: var(--editorial-muted);
+  --home-paper: var(--editorial-paper);
+  --editorial-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='grain'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' opacity='.045' filter='url(%23grain)'/%3E%3C/svg%3E");
+}
+body:has(.home-updates),
+.public-shell:has(.home-updates) .app-main {
+  background-color: var(--editorial-paper, #f4f2ec);
+  background-image: var(--editorial-grain);
+  background-size: 180px 180px;
+}
+.public-shell:has(.home-updates) .app-content { background: transparent; }
+.public-shell:has(.home-updates) .home-updates::before { background: none; }
+.public-shell:has(.home-updates) .home-updates > .section-header,
+.public-shell:has(.home-updates) .news-showcase .update-featured,
+.public-shell:has(.home-updates) .news-showcase .update-featured-info,
+.public-shell:has(.home-updates) .news-showcase .update-featured:is(:hover, :focus-visible) {
+  background: transparent;
+}
+
+/* A single story gets its own stable cover size, independent of a sidebar. */
+.public-shell:has(.home-updates) .news-showcase:not(:has(.updates-sidebar)) .update-featured-visual {
+  height: clamp(280px, 25vw, 440px);
+  min-height: 280px;
+  aspect-ratio: auto;
+  flex-shrink: 0;
+}
+
+/* Keep the news title visible until the complete story rail has passed. */
+@media (min-width: 1101px) {
+  .public-shell:has(.home-updates) .home-updates > .section-header {
+    position: sticky;
+    top: var(--updates-nav-height, 88px);
+    z-index: 5;
+    translate: 0 var(--updates-heading-shift, 0px);
+    padding: 18px 0 20px;
+    border-bottom: 1px solid var(--editorial-line);
+  }
+  .public-shell:has(.home-updates) .news-showcase:has(.updates-sidebar .update-small:nth-child(2)) .updates-featured-rail > .update-featured {
+    top: var(--updates-card-top, 220px);
+  }
+}
+
+/* A compact directory breaks up the repeated image-card rhythm. */
+.public-shell:has(.home-updates) .home-updates:not(:has(.updates-sidebar .update-small:nth-child(2))) > .section-header {
+  position: relative;
+  top: auto;
+  translate: none;
+}
+
+.public-shell:has(.home-updates) .home-manifesto {
+  grid-template-columns: minmax(0, .85fr) minmax(0, 1.55fr);
+  align-items: center;
+  gap: clamp(32px, 5vw, 88px);
+  padding-top: 24px;
+  padding-bottom: 64px;
+  background: transparent;
+}
+.public-shell:has(.home-updates) .home-manifesto > .manifesto-intro {
+  grid-column: auto;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+}
+.public-shell:has(.home-updates) .manifesto-intro > span { color: var(--editorial-muted); }
+.public-shell:has(.home-updates) .manifesto-intro h2 {
+  margin: 20px 0 18px;
+  color: var(--editorial-ink);
+  font-size: clamp(32px, 3vw, 48px);
+  line-height: 1.35;
+  letter-spacing: -.02em;
+}
+.public-shell:has(.home-updates) .manifesto-intro p {
+  max-width: 340px;
+  margin: 0;
+  color: var(--editorial-muted);
+  font-size: 16px;
+  line-height: 1.85;
+}
+.public-shell:has(.home-updates) .home-manifesto > .manifesto-cards {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+  min-height: 0;
+  gap: 0;
+  padding: 0;
+  border: 1px solid var(--editorial-line);
+  border-radius: 24px;
+  overflow: hidden;
+  background-color: var(--editorial-sheet);
+  background-image: var(--editorial-grain);
+  background-size: 180px 180px;
+}
+.public-shell:has(.home-updates) .home-manifesto .manifesto-cards > .manifesto-card {
+  display: grid;
+  grid-template-columns: 116px minmax(0, 1fr) 40px;
+  grid-template-rows: auto auto;
+  grid-column: auto;
+  align-content: center;
+  align-items: center;
+  column-gap: 22px;
+  min-height: 118px;
+  padding: 26px 30px;
+  border: 0;
+  border-bottom: 0;
+  box-shadow: inset 0 -1px var(--editorial-line);
+  border-radius: 0;
+  background: transparent;
+  transform: none;
+}
+.public-shell:has(.home-updates) .home-manifesto .manifesto-card:last-child { box-shadow: none; }
+.public-shell:has(.home-updates) .home-manifesto .manifesto-card > span {
+  grid-column: 1;
+  grid-row: 1 / 3;
+  color: var(--editorial-muted);
+  font-size: 11px;
+  letter-spacing: .04em;
+}
+.public-shell:has(.home-updates) .home-manifesto .manifesto-card strong {
+  grid-column: 2;
+  grid-row: 1;
+  margin: 0;
+  color: var(--editorial-ink);
+  font-size: 24px;
+  font-family: var(--editorial-display);
+  font-weight: 650;
+  line-height: 1.4;
+}
+.public-shell:has(.home-updates) .home-manifesto .manifesto-card p {
+  grid-column: 2;
+  grid-row: 2;
+  min-height: 0;
+  margin: 5px 0 0;
+  color: var(--editorial-muted);
+  font-size: 15px;
+  line-height: 1.7;
+}
+.public-shell:has(.home-updates) .home-manifesto .manifesto-card > svg {
+  position: static;
+  grid-column: 3;
+  grid-row: 1 / 3;
+  margin: 0;
+  color: #685a43;
+}
+.public-shell:has(.home-updates) .home-manifesto .manifesto-card:is(:hover, :focus-visible) { background: #eae5d8; }
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .public-shell:has(.home-updates) .home-manifesto .manifesto-cards > .manifesto-card {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    transition: background-color .25s ease;
+    transform: none;
+  }
+  .public-shell:has(.home-updates) .home-manifesto .manifesto-card::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    opacity: var(--pointer-active, 0);
+    background: radial-gradient(ellipse 260px 150px at var(--pointer-x, 50%) var(--pointer-y, 50%), #d8ccb280, transparent 100%);
+    transition: opacity .3s ease;
+  }
+  .public-shell:has(.home-updates) .home-manifesto .manifesto-card :is(strong, p, svg) {
+    transform: translate(var(--pointer-dx, 0px), var(--pointer-dy, 0px));
+    transition: transform .2s ease-out;
+  }
+  .public-shell:has(.home-updates) .home-manifesto .manifesto-card > svg {
+    transform: translate(calc(var(--pointer-dx, 0px) + var(--pointer-active, 0) * 5px), var(--pointer-dy, 0px));
+  }
+  .public-shell:has(.home-updates) .home-manifesto .manifesto-cards > .manifesto-card:hover {
+    box-shadow: inset 0 -1px var(--editorial-line) !important;
+    background: #f1ecdf;
+  }
+  .public-shell:has(.home-updates) .home-manifesto .manifesto-card:last-child:hover { box-shadow: none !important; }
+}
+
+/* The container and its columns read as one printed sheet. */
+.public-shell:has(.home-updates) #discover {
+  --ink: var(--editorial-ink);
+  --muted: var(--editorial-muted);
+  --quiet: #5b6357;
+  --line: var(--editorial-line);
+  background: transparent;
+  padding-bottom: 64px;
+}
+.public-shell:has(.home-updates) #discover > .home-section {
+  position: relative;
+  isolation: isolate;
+  padding: clamp(22px, 2.5vw, 36px) 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+.public-shell:has(.home-updates) #discover > .home-section::before {
+  --edge-fade: clamp(32px, 4vw, 64px);
+  content: "";
+  position: absolute;
+  inset: 0 -24px;
+  z-index: -1;
+  pointer-events: none;
+  background-image: linear-gradient(90deg, transparent, var(--editorial-sheet) var(--edge-fade), var(--editorial-sheet) calc(100% - var(--edge-fade)), transparent), var(--editorial-grain);
+  mask-image: linear-gradient(transparent, #000 var(--edge-fade), #000 calc(100% - var(--edge-fade)), transparent);
+}
+.public-shell:has(.home-updates) #discover .flagship-section { margin-bottom: 32px; }
+.public-shell:has(.home-updates) #discover .section-header {
+  border-top: 0;
+  border-bottom: 1px solid #9d9c8e;
+  padding-bottom: 20px;
+}
+.public-shell:has(.home-updates) #discover .section-header h2 { color: var(--editorial-ink); }
+.public-shell:has(.home-updates) #discover .section-header > a,
+.public-shell:has(.home-updates) #discover .eyebrow { color: var(--editorial-muted); }
+.public-shell:has(.home-updates) #discover .track-grid {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+  gap: 20px;
+}
+.public-shell:has(.home-updates) #discover .track-card {
+  min-width: 0;
+  min-height: 220px;
+  padding: 0 0 22px;
+  border: 0;
+  border-radius: 0;
+  background: transparent !important;
+  color: var(--editorial-ink);
+}
+.public-shell:has(.home-updates) #discover .track-card:is(:hover, :focus-visible) { background: #eae5d8 !important; }
+.public-shell:has(.home-updates) #discover .track-card > div:not(.track-card-top) {
+  min-height: 0;
+  padding: 22px 0;
+}
+.public-shell:has(.home-updates) #discover .track-card small { color: var(--editorial-muted); }
+.public-shell:has(.home-updates) #discover .track-card h3 {
+  margin: 10px 0;
+  color: var(--editorial-ink);
+  font-size: 24px;
+  line-height: 1.4;
+}
+.public-shell:has(.home-updates) #discover .track-card p {
+  min-height: 0;
+  margin: 0;
+  color: var(--editorial-muted);
+  font-size: 16px;
+  line-height: 1.8;
+}
+.public-shell:has(.home-updates) #discover .track-card footer { margin-top: auto; color: var(--editorial-muted); border-color: var(--editorial-line); }
+.public-shell:has(.home-updates) #discover .problem-line { border-color: var(--editorial-line); }
+.public-shell:has(.home-updates) #discover .problem-line:is(:hover, :focus-visible) { background: #eae5d8; }
+.public-shell:has(.home-updates) #discover .problem-line strong { color: var(--editorial-ink); }
+.public-shell:has(.home-updates) #discover .problem-line :is(.mono-label, div > span) { color: var(--editorial-muted); }
+.public-shell:has(.home-updates) #discover .status-warm { background: #f6edda; color: #704a16; }
+.public-shell:has(.home-updates) #discover .deadline-block { background: #ebece3; border-color: transparent; border-radius: 24px; }
+.public-shell:has(.home-updates) #discover .deadline-heading,
+.public-shell:has(.home-updates) #discover .deadline-heading svg { color: #685a43; }
+.public-shell:has(.home-updates) #discover .deadline-date strong { color: var(--editorial-ink); }
+.public-shell:has(.home-updates) #discover .deadline-date p { color: var(--editorial-muted); }
+.public-shell:has(.home-updates) #discover .deadline-date + .deadline-date { border-color: var(--editorial-line); }
+
+/* A pale linen footer closes the page with readable dark ink. */
+.app-shell.public-shell .app-footer.app-footer-rich {
+  min-height: 540px;
+  padding: 84px clamp(24px, 6vw, 112px) 32px;
+  border-top: 1px solid #c5bbaa;
+  background-color: #e4ded2;
+  background-image: var(--editorial-grain);
+  background-size: 180px 180px;
+  color: #433c33;
+}
+.app-shell.public-shell .app-footer-rich .footer-main,
+.app-shell.public-shell .app-footer-rich .footer-bottom { max-width: 1556px; margin: 0 auto; }
+.app-shell.public-shell .app-footer-rich .footer-main {
+  grid-template-columns: minmax(0, 1.8fr) repeat(3, minmax(0, .7fr));
+  gap: clamp(28px, 4vw, 64px);
+  min-height: 330px;
+  padding-bottom: 48px;
+}
+.app-shell.public-shell .app-footer-rich .footer-brand { max-width: 540px; }
+.app-shell.public-shell .app-footer-rich .footer-brand strong {
+  color: #332f29;
+  font-size: clamp(30px, 3vw, 44px);
+  line-height: 1.4;
+}
+.app-shell.public-shell .app-footer-rich .footer-brand p {
+  max-width: 460px;
+  margin: 24px 0 36px;
+  color: #514a40;
+  font-size: 16px;
+  line-height: 1.85;
+}
+.app-shell.public-shell .app-footer-rich :is(.footer-brand-mark, .footer-location) { color: #5b5143; }
+.app-shell.public-shell .app-footer-rich .footer-column strong { color: #332f29; }
+.app-shell.public-shell .app-footer-rich .footer-column a { color: #514a40; font-size: 15px; }
+.app-shell.public-shell .app-footer-rich .footer-column a:hover { color: #26231e; }
+.app-shell.public-shell .app-footer-rich .footer-bottom {
+  padding-top: 24px;
+  border-top: 1px solid #b7aa96;
+  color: #5b5143;
+  line-height: 1.7;
+}
+.app-shell.public-shell .app-footer-rich .footer-bottom > span a { color: #594622; }
+.app-shell.public-shell .app-footer-rich .footer-bottom > span a:hover { color: #26231e; }
+.app-shell.public-shell .app-footer-rich .footer-code-rule { color: #5b5143; opacity: 1; }
+
+@media (max-width: 1100px) {
+  .public-shell:has(.home-updates) .home-manifesto { grid-template-columns: minmax(0, 1fr); gap: 28px; }
+  .public-shell:has(.home-updates) .manifesto-intro h2 br { display: none; }
+  .public-shell:has(.home-updates) .manifesto-intro p { max-width: none; }
+}
+@media (max-width: 680px) {
+  .public-shell:has(.home-updates) .home-manifesto { padding-top: 8px; padding-bottom: 40px; }
+  .public-shell:has(.home-updates) .home-manifesto .manifesto-cards > .manifesto-card {
+    grid-template-columns: minmax(0, 1fr) 40px;
+    column-gap: 12px;
+    min-height: 0;
+    padding: 22px;
+  }
+  .public-shell:has(.home-updates) .home-manifesto .manifesto-card > span { grid-column: 1; grid-row: 1; }
+  .public-shell:has(.home-updates) .home-manifesto .manifesto-card strong { grid-column: 1; grid-row: 2; margin-top: 10px; }
+  .public-shell:has(.home-updates) .home-manifesto .manifesto-card p { grid-column: 1; grid-row: 3; }
+  .public-shell:has(.home-updates) .home-manifesto .manifesto-card > svg { grid-column: 2; grid-row: 1 / 4; }
+  .public-shell:has(.home-updates) #discover > .home-section { padding: 24px 0; }
+  .public-shell:has(.home-updates) #discover .track-grid { display: flex; overflow-x: auto; }
+  .public-shell:has(.home-updates) #discover .track-card { flex: 0 0 100%; }
+  .public-shell:has(.home-updates) #discover .track-card h3 { font-size: 22px; }
+  .public-shell:has(.home-updates) #discover .track-card p { font-size: 15px; }
+  .public-shell:has(.home-updates) #discover .section-header h2 { font-size: 30px; }
+  .app-shell.public-shell .app-footer.app-footer-rich { min-height: 0; padding: 52px 22px 28px; }
+  .app-shell.public-shell .app-footer-rich .footer-main { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 34px 24px; min-height: 0; }
+  .app-shell.public-shell .app-footer-rich .footer-brand { grid-column: 1 / -1; }
+}
+
+/* A single immersive canvas keeps copy, imagery and action in one card. */
+.public-shell:has(.home-updates) #discover .flagship-section > .section-header {
+  border-bottom: 0;
+  padding-bottom: 0;
+  margin-bottom: 34px;
+}
+.public-shell:has(.home-updates) #discover .flagship-section > .section-header h2 {
+  font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  font-size: clamp(32px, 2.8vw, 44px);
+  font-weight: 700;
+  letter-spacing: -.04em;
+}
+.public-shell:has(.home-updates) #discover .track-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 28px;
+  align-items: stretch;
+}
+.public-shell:has(.home-updates) #discover .track-card-showcase {
+  --track-surface: #f4f4f6;
+  --track-ink: #202024;
+  --track-muted: #515158;
+  --track-button: #27272b;
+  --track-button-ink: #fff;
+  display: block;
+  position: relative;
+  height: clamp(580px, 46vw, 680px);
+  min-height: 0;
+  min-width: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: 32px;
+  background: var(--track-surface) !important;
+  color: var(--track-ink);
+  box-shadow: none;
+  isolation: isolate;
+}
+.public-shell:has(.home-updates) #discover .track-card-showcase[data-track="world-exploration"] {
+  --track-surface: #101928;
+  --track-ink: #fff;
+  --track-muted: #e4e7ee;
+  --track-button: #f5f5f7;
+  --track-button-ink: #1d1d1f;
+}
+.public-shell:has(.home-updates) #discover .track-card-showcase[data-track="embodied-agent"] {
+  --track-surface: #121214;
+  --track-ink: #fff;
+  --track-muted: #dedee3;
+  --track-button: #f5f5f7;
+  --track-button-ink: #1d1d1f;
+}
+.public-shell:has(.home-updates) #discover .track-card-showcase .track-card-copy {
+  position: relative;
+  z-index: 3;
+  min-width: 0;
+  padding: 38px 36px 0;
+  text-align: left;
+}
+.public-shell:has(.home-updates) #discover .track-card-showcase small {
+  display: block;
+  color: var(--track-ink);
+  font-size: 16px;
+  font-weight: 650;
+  letter-spacing: 0;
+  opacity: .9;
+}
+.public-shell:has(.home-updates) #discover .track-card-showcase h3 {
+  margin: 22px 0 16px;
+  color: var(--track-ink);
+  font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  font-size: clamp(32px, 2.25vw, 42px);
+  line-height: 1.24;
+  font-weight: 700;
+  letter-spacing: -.045em;
+  overflow-wrap: anywhere;
+}
+.public-shell:has(.home-updates) #discover .track-card-showcase h3 > span { display: block; }
+.public-shell:has(.home-updates) #discover .track-card-showcase p {
+  max-width: 340px;
+  color: var(--track-muted);
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.65;
+}
+.public-shell:has(.home-updates) #discover .track-card-showcase > .club-track-visual {
+  position: absolute;
+  z-index: 0;
+  inset: 30% 0 0;
+  min-height: 0;
+  height: 70%;
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  border-radius: 0;
+  background: var(--track-surface);
+}
+.public-shell:has(.home-updates) #discover .track-card-showcase > .club-track-visual :is(img, video) {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  max-width: 100%;
+  object-fit: cover;
+}
+/* Focus the original multi-view assets on one scene without changing the files. */
+.public-shell:has(.home-updates) #discover .track-card-showcase > .visual-deep-learning img {
+  inset: auto;
+  top: 0;
+  left: 0;
+  width: auto;
+  max-width: none;
+  height: 100%;
+  transform: translateX(-7%);
+  object-fit: contain;
+}
+.public-shell:has(.home-updates) #discover .track-card-showcase > .visual-embodied-agent img {
+  inset: auto;
+  top: 0;
+  left: 0;
+  width: auto;
+  max-width: none;
+  height: 210%;
+  transform: translateX(-7%);
+  object-fit: contain;
+}
+.public-shell:has(.home-updates) #discover .track-card-showcase > .visual-world-exploration {
+  inset: 0;
+  height: 100%;
+}
+.public-shell:has(.home-updates) #discover .track-card-showcase > .visual-world-exploration img { object-position: 50% 65%; }
+.public-shell:has(.home-updates) #discover .track-card-showcase > .club-track-visual::after {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(180deg, var(--track-surface) 18%, transparent 46%, transparent 73%, var(--track-surface));
+}
+.public-shell:has(.home-updates) #discover .track-card-showcase > .visual-world-exploration::after {
+  background: linear-gradient(180deg, #101928f5, #101928bd 30%, #10192830 56%, #10192800 78%, #101928aa);
+}
+.public-shell:has(.home-updates) #discover .track-card-showcase .visual-project-label { display: none; }
+.public-shell:has(.home-updates) #discover .track-card-showcase > footer {
+  position: absolute;
+  z-index: 4;
+  inset: auto 0 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0;
+  padding: 24px 28px;
+  border: 0;
+  color: var(--track-ink);
+  font-size: 12px;
+}
+.public-shell:has(.home-updates) #discover .track-card-showcase > footer > span { opacity: .8; }
+.public-shell:has(.home-updates) #discover .track-card-showcase > footer b { color: inherit; font-weight: 600; }
+.public-shell:has(.home-updates) #discover .track-card-showcase > footer > svg {
+  box-sizing: content-box;
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+  padding: 11px;
+  border-radius: 50%;
+  background: var(--track-button);
+  color: var(--track-button-ink);
+}
+.public-shell:has(.home-updates) #discover .track-card-showcase:is(:hover, :focus-visible) {
+  background: var(--track-surface) !important;
+}
+.public-shell:has(.home-updates) #discover .track-card-showcase:focus-visible {
+  outline: 2px solid #766a52;
+  outline-offset: 4px;
+}
+.public-shell:has(.home-updates) #discover .track-card-destination {
+  position: absolute;
+  z-index: 4;
+  inset: 0;
+  border-radius: inherit;
+}
+.public-shell:has(.home-updates) #discover .track-card-destination:focus-visible { outline: none; }
+.public-shell:has(.home-updates) #discover .track-video-toggle {
+  position: absolute;
+  z-index: 5;
+  top: 24px;
+  right: 20px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--track-surface) 75%, var(--track-ink) 12%);
+  color: var(--track-ink);
+  backdrop-filter: blur(12px);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+.public-shell:has(.home-updates) #discover .track-video-toggle:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+@media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
+  .public-shell:has(.home-updates) #discover .track-card-showcase {
+    transition: transform .4s cubic-bezier(.2, .7, .2, 1), box-shadow .4s ease;
+  }
+  .public-shell:has(.home-updates) #discover .track-card-showcase:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 20px 36px #17172112 !important;
+  }
+}
+@media (max-width: 1100px) {
+  .public-shell:has(.home-updates) #discover .track-grid {
+    display: flex;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    padding: 6px 4px 16px;
+    scroll-padding-inline: 4px;
+  }
+  .public-shell:has(.home-updates) #discover .track-card-showcase {
+    flex: 0 0 min(84%, 400px);
+    scroll-snap-align: start;
+    height: 580px;
+  }
+}
+@media (max-width: 680px) {
+  .public-shell:has(.home-updates) .news-showcase:not(:has(.updates-sidebar)) .update-featured-visual {
+    height: 260px;
+    min-height: 260px;
+  }
+  .public-shell:has(.home-updates) #discover .track-card-showcase { border-radius: 28px; }
+  .public-shell:has(.home-updates) #discover .track-card-showcase .track-card-copy { padding: 30px 24px 0; }
+  .public-shell:has(.home-updates) #discover .track-card-showcase h3 { font-size: 32px; margin-top: 18px; }
+  .public-shell:has(.home-updates) #discover .track-card-showcase p { font-size: 14px; }
+  .public-shell:has(.home-updates) #discover .track-card-showcase > :is(.visual-deep-learning, .visual-embodied-agent) img { transform: translateX(-13%); }
+}
+
+/* Shared rhythm across the homepage, from the entrance to the colophon. */
+.public-shell:has(.home-updates) :is(.home-updates, .home-manifesto, .home-sections) {
+  box-sizing: border-box;
+  max-width: 1720px;
+  margin-inline: auto;
+  padding-inline: clamp(20px, 5vw, 82px);
+}
+.public-shell:has(.home-updates) :is(.scroll-film, .scroll-film__sticky) { background: var(--editorial-paper); }
+.public-shell:has(.home-updates) .home-updates { padding-block: 52px 80px; }
+.public-shell:has(.home-updates) .home-manifesto { padding-block: 8px 88px; }
+.public-shell:has(.home-updates) .home-sections { padding-block: 0 72px; }
+.public-shell:has(.home-updates) :is(.home-updates > .section-header, #discover .section-header) {
+  column-gap: 24px;
+  margin-bottom: 30px;
+}
+.public-shell:has(.home-updates) :is(.home-updates > .section-header, #discover .section-header) h2 {
+  margin-top: 10px;
+  font-family: var(--editorial-display);
+  font-size: clamp(32px, 2.8vw, 44px);
+  font-weight: 680;
+  line-height: 1.2;
+  letter-spacing: -.04em;
+  text-wrap: balance;
+}
+.public-shell:has(.home-updates) :is(.home-updates > .section-header, #discover .section-header) > a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding-block: 8px;
+  color: var(--editorial-accent);
+  font-size: 13px;
+  font-weight: 600;
+}
+.public-shell:has(.home-updates) .eyebrow { color: var(--editorial-accent); letter-spacing: .15em; }
+.public-shell:has(.home-updates) .manifesto-intro h2 {
+  font-family: var(--editorial-display);
+  font-weight: 650;
+  line-height: 1.25;
+  letter-spacing: -.045em;
+  text-wrap: balance;
+}
+.public-shell:has(.home-updates) .manifesto-cards > .manifesto-card > span {
+  justify-self: start;
+  padding: 7px 10px;
+  border: 1px solid var(--editorial-line);
+  border-radius: 999px;
+  background: #f1f2e9;
+  color: var(--editorial-accent);
+  font-size: 10px;
+}
+.public-shell:has(.home-updates) .home-manifesto .manifesto-card > svg {
+  box-sizing: content-box;
+  width: 17px;
+  height: 17px;
+  padding: 10px;
+  border: 1px solid var(--editorial-line);
+  border-radius: 50%;
+  color: var(--editorial-accent);
+}
+.public-shell:has(.home-updates) .news-showcase .update-featured { border-radius: 28px; }
+.public-shell:has(.home-updates) .news-showcase .update-featured .update-visual.update-featured-visual { border-radius: 28px; overflow: hidden; }
+.public-shell:has(.home-updates) .news-showcase .update-featured-info > strong {
+  font-family: var(--editorial-display);
+  font-weight: 650;
+  line-height: 1.4;
+  letter-spacing: -.025em;
+  text-wrap: balance;
+}
+.public-shell:has(.home-updates) .news-showcase .update-featured-info > .update-read-more {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  align-self: flex-start;
+  width: fit-content;
+  margin-top: 30px;
+  padding: 11px 17px;
+  border: 1px solid #b8c3b3;
+  border-radius: 999px;
+  color: var(--editorial-accent);
+  font-size: 14px;
+  font-weight: 600;
+}
+.public-shell:has(.home-updates) #discover .split-section { margin-top: 48px; gap: 64px; }
+.public-shell:has(.home-updates) #discover .compact-header { border-bottom-color: var(--editorial-line); }
+.public-shell:has(.home-updates) #discover .problem-line {
+  min-height: 92px;
+  padding: 20px 12px;
+  border-radius: 12px;
+}
+.public-shell:has(.home-updates) #discover .problem-line strong {
+  font-family: var(--editorial-display);
+  font-size: 21px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+.public-shell:has(.home-updates) #discover .problem-line .mono-label { font-size: 11px; line-height: 1.7; }
+.public-shell:has(.home-updates) #discover .problem-line > svg { color: var(--editorial-accent); }
+.public-shell:has(.home-updates) #discover .status-pill { border-radius: 999px; }
+.public-shell:has(.home-updates) #discover .deadline-block { padding: 28px; }
+.public-shell:has(.home-updates) #discover .deadline-date strong {
+  font-family: var(--editorial-display);
+  font-size: clamp(30px, 2.2vw, 38px);
+  font-weight: 500;
+  letter-spacing: -.04em;
+  font-variant-numeric: tabular-nums;
+}
+.app-shell.public-shell .app-footer-rich .footer-brand strong {
+  font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  font-weight: 600;
+  letter-spacing: -.035em;
+}
+.app-shell.public-shell .app-footer-rich .footer-column { gap: 12px; }
+.app-shell.public-shell .app-footer-rich .footer-column > strong { margin-bottom: 8px; }
+.app-shell.public-shell .app-footer-rich .footer-bottom { border-top-color: #c6bcac; }
+.public-shell:has(.home-updates) .reading-progress { height: 2px; background: var(--editorial-accent); }
+.public-shell:has(.home-updates) .back-to-top {
+  padding: 11px 14px;
+  border: 1px solid var(--editorial-line);
+  border-radius: 999px;
+  background: #fdfbf6eb;
+  color: var(--editorial-accent);
+  box-shadow: 0 6px 20px #2830250a;
+}
+@media (min-width: 821px) {
+  .public-shell:has(.home-updates) .app-sidebar {
+    background: #fdfbf6ed;
+    border-bottom-color: #ddd8cead;
+    backdrop-filter: blur(18px);
+  }
+  .public-shell:has(.home-updates) .app-nav a { border-radius: 999px; }
+  .public-shell:has(.home-updates) .app-nav a.active {
+    background: #e7ece2;
+    box-shadow: none;
+    color: #344c38;
+  }
+  .public-shell:has(.home-updates) .sidebar-login { border-radius: 999px; padding-inline: 20px; }
+}
+@media (min-width: 901px) {
+  .public-shell:has(.home-updates) .news-showcase:not(:has(.updates-sidebar)) .update-featured {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr);
+    align-items: stretch;
+    min-height: 400px;
+  }
+  .public-shell:has(.home-updates) .news-showcase:not(:has(.updates-sidebar)) .update-featured-visual {
+    height: clamp(400px, 25vw, 440px);
+    min-height: 400px;
+    border-radius: 0;
+  }
+  .public-shell:has(.home-updates) .news-showcase:not(:has(.updates-sidebar)) .cover-mascot > img { padding: 48px; }
+  .public-shell:has(.home-updates) .news-showcase:not(:has(.updates-sidebar)) .update-featured-info {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: clamp(32px, 4vw, 58px);
+    min-width: 0;
+  }
+  .public-shell:has(.home-updates) .news-showcase:not(:has(.updates-sidebar)) .update-featured-info > strong { font-size: clamp(27px, 2.1vw, 38px); }
+}
+@media (max-width: 820px) {
+  .public-shell:has(.home-updates) #discover .split-section { gap: 28px; }
+  .public-shell:has(.home-updates) #discover .deadline-block { display: block; }
+  .public-shell:has(.home-updates) #discover .deadline-dates { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+  .public-shell:has(.home-updates) #discover .deadline-date + .deadline-date { margin: 0; padding: 0 0 0 20px; border-top: 0; border-left: 1px solid var(--editorial-line); }
+}
+@media (max-width: 680px) {
+  .public-shell:has(.home-updates) .home-updates { padding-block: 32px 56px; }
+  .public-shell:has(.home-updates) .home-manifesto { padding-bottom: 52px; }
+  .public-shell:has(.home-updates) #discover > .home-section::before { inset-inline: -10px; }
+  .public-shell:has(.home-updates) .home-manifesto .manifesto-cards > .manifesto-card { padding: 22px; }
+  .public-shell:has(.home-updates) .manifesto-cards > .manifesto-card > span { padding: 5px 8px; font-size: 9px; }
+  .public-shell:has(.home-updates) #discover .split-section { margin-top: 24px; }
+  .public-shell:has(.home-updates) #discover .problem-line { padding-inline: 4px; }
+  .public-shell:has(.home-updates) #discover .problem-line strong { font-size: 17px; }
+  .public-shell:has(.home-updates) #discover .deadline-block { padding: 24px; }
+  .public-shell:has(.home-updates) .news-showcase .update-featured-info > .update-read-more { margin-top: 22px; }
+}
+
+/* Quiet feedback, with fixed hit areas and an equally clear keyboard path. */
+.public-shell:has(.home-updates) #discover .track-card-copy > small { padding-right: 38px; }
+.public-shell:has(.home-updates) :is(.update-featured, .update-small, .manifesto-card, .problem-line, .section-header > a, .footer-column > a, .back-to-top):focus-visible {
+  outline: 2px solid var(--editorial-accent);
+  outline-offset: 5px;
+}
+.public-shell:has(.home-updates) .home-manifesto .manifesto-card:focus-visible { outline-offset: -5px; }
+.public-shell:has(.home-updates) .footer-column > a {
+  text-decoration-line: underline;
+  text-decoration-color: transparent;
+  text-underline-offset: 5px;
+  text-decoration-thickness: 1px;
+}
+.public-shell:has(.home-updates) .footer-column > a:is(:hover, :focus-visible) { text-decoration-color: currentColor; }
+.public-shell:has(.home-updates) .news-showcase .update-featured:is(:hover, :focus-visible) .update-read-more {
+  background: #e7ece2;
+  border-color: #8b9f84;
+}
+.public-shell:has(.home-updates) #discover .track-video-toggle:is(:hover, :focus-visible) {
+  background: color-mix(in srgb, var(--track-surface) 85%, var(--track-ink) 20%);
+}
+.public-shell:has(.home-updates) #discover .track-video-toggle:active { transform: scale(.94); }
+@keyframes track-video-buffering { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: no-preference) {
+  .public-shell:has(.home-updates) .track-video-spinner { animation: track-video-buffering 1.1s linear infinite; }
+  .public-shell:has(.home-updates) :is(.update-read-more, .track-video-toggle, .footer-column > a) {
+    transition: background-color .25s ease, border-color .25s ease, text-decoration-color .25s ease, transform .2s ease;
+  }
+  .public-shell:has(.home-updates) :is(.section-header > a, .update-read-more, .problem-line) > svg,
+  .public-shell:has(.home-updates) #discover .track-card-showcase > footer > svg {
+    transition: transform .3s cubic-bezier(.2, .7, .2, 1);
+  }
+  .public-shell:has(.home-updates) :is(.section-header > a, .problem-line):is(:hover, :focus-visible) > svg { transform: translateX(3px); }
+  .public-shell:has(.home-updates) .update-featured:is(:hover, :focus-visible) .update-read-more > svg,
+  .public-shell:has(.home-updates) #discover .track-card-showcase:has(.track-card-destination:is(:hover, :focus-visible)) > footer > svg {
+    transform: translate(2px, -2px);
+  }
+}
+@media (max-width: 680px) {
+  .public-shell:has(.home-updates) #discover .track-video-toggle { top: 18px; right: 16px; }
+  .public-shell:has(.home-updates) .footer-column > a { min-height: 28px; padding-block: 4px; }
+  .public-shell:has(.home-updates) :is(.home-updates > .section-header, #discover .section-header) { align-items: flex-end; gap: 12px; }
+  .public-shell:has(.home-updates) .section-header > a { flex-shrink: 0; }
+}
+
+/* The competition overview ends with track videos linking to their own pages. */
+.public-shell:has(.home-updates) #discover .competition-discovery { margin-bottom: 0; }
+.public-shell:has(.home-updates) #discover .competition-track-gallery { padding: 0; background: none; }
+.public-shell:has(.home-updates) #discover .track-card-destination { width: 100%; height: 100%; padding: 0; border: 0; background: transparent; cursor: pointer; }
+.public-shell:has(.home-updates) #discover .track-card-showcase:has(.track-card-destination:focus-visible) { outline: 2px solid #766a52; outline-offset: -5px; }
+.public-shell:has(.home-updates) #discover .track-card-showcase > footer > .track-card-action-label { margin-left: auto; margin-right: 12px; color: inherit; font-size: 12px; opacity: 1; }
+@media (max-width: 680px) {
+  .public-shell:has(.home-updates) #discover .track-card-showcase > footer > .track-card-action-label { font-size: 11px; margin-right: 8px; }
+}
+
+/* Competition identity and dates lead directly into its tracks. */
+.public-shell:has(.home-updates) #discover .competition-discovery > .section-header { align-items: flex-end; }
+.public-shell:has(.home-updates) #discover .competition-discovery > .section-header > div { min-width: 0; }
+.public-shell:has(.home-updates) #discover .competition-discovery > .section-header h2 { max-width: 24em; overflow-wrap: anywhere; }
+.public-shell:has(.home-updates) #discover .competition-timebar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 24px 40px; margin-bottom: 30px; padding: 22px 0; border-top: 1px solid #d8dfce; border-bottom: 1px solid #d8dfce; }
+.public-shell:has(.home-updates) #discover .competition-time-main { display: flex; align-items: center; gap: 16px; min-width: 0; }
+.public-shell:has(.home-updates) #discover .competition-time-main > svg { flex-shrink: 0; color: #728465; }
+.public-shell:has(.home-updates) #discover :is(.competition-time-main > div, .competition-registration) > span { display: block; margin-bottom: 8px; color: #69785e; font-size: 12px; line-height: 1.5; }
+.public-shell:has(.home-updates) #discover .competition-time-main strong { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; color: #34462f; font-size: clamp(19px, 1.5vw, 25px); font-weight: 500; line-height: 1.4; font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
+.public-shell:has(.home-updates) #discover .competition-time-main strong > span[aria-hidden] { color: #95a28a; font-weight: 400; }
+.public-shell:has(.home-updates) #discover .competition-registration { padding-left: 32px; border-left: 1px solid #d8dfce; }
+.public-shell:has(.home-updates) #discover .competition-registration > strong { color: #4c5e42; font-size: 18px; font-weight: 500; line-height: 1.5; }
+.public-shell:has(.home-updates) #discover .competition-track-lead { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; margin-bottom: 22px; }
+.public-shell:has(.home-updates) #discover .competition-track-lead > span:first-child { color: #3d5134; font-size: 16px; font-weight: 650; }
+.public-shell:has(.home-updates) #discover .competition-track-lead > p { margin: 0; color: #738068; font-size: 13px; line-height: 1.7; }
+.public-shell:has(.home-updates) #discover .competition-track-lead > .mobile-swipe-hint { margin-left: auto; }
+@media (max-width: 680px) {
+  .public-shell:has(.home-updates) #discover .competition-discovery > .section-header { align-items: flex-start; flex-wrap: wrap; }
+  .public-shell:has(.home-updates) #discover .competition-timebar { align-items: flex-start; gap: 20px; padding-block: 20px; }
+  .public-shell:has(.home-updates) #discover .competition-time-main { gap: 10px; }
+  .public-shell:has(.home-updates) #discover .competition-time-main strong { gap: 8px; font-size: 19px; }
+  .public-shell:has(.home-updates) #discover .competition-registration { padding-left: 32px; border-left: 0; }
+  .public-shell:has(.home-updates) #discover .competition-registration > strong { font-size: 16px; }
+  .public-shell:has(.home-updates) #discover .competition-track-lead > .mobile-swipe-hint { flex-basis: 100%; margin: 2px 0 0; }
+}
+
+/* Final alignment and quiet feedback across the existing homepage composition. */
+.public-shell:has(.home-updates) :is(.home-updates, .home-manifesto, #discover) { scroll-margin-top: 112px; }
+.public-shell:has(.home-updates) :is(.app-nav a, .sidebar-login, .brand-lockup):focus-visible { outline: 2px solid #465d49; outline-offset: 4px; }
+.public-shell:has(.home-updates) ::selection { background: #dce7d1; color: #263529; }
+.public-shell:has(.home-updates) :is(.section-header > a, .footer-column > a) { min-height: 40px; }
+.public-shell:has(.home-updates) .news-showcase :is(.update-featured-info > strong, .update-small-info > strong) { overflow-wrap: anywhere; }
+.public-shell:has(.home-updates) .news-showcase .update-card-top time { font-variant-numeric: tabular-nums; letter-spacing: .04em; }
+.public-shell:has(.home-updates) .news-showcase :is(.update-featured-info, .update-small-info) > p { text-wrap: pretty; }
+.public-shell:has(.home-updates) .manifesto-intro > p { text-wrap: pretty; }
+.public-shell:has(.home-updates) #discover .competition-time-main { align-items: flex-start; }
+.public-shell:has(.home-updates) #discover .competition-time-main > svg { box-sizing: content-box; width: 20px; height: 20px; margin-top: 2px; padding: 10px; border-radius: 13px; background: #e9eedf; }
+.public-shell:has(.home-updates) #discover .competition-time-main > div { min-width: 0; }
+.public-shell:has(.home-updates) #discover .competition-registration > strong[data-pending] { color: #76826c; font-weight: 400; }
+.public-shell:has(.home-updates) #discover .competition-track-lead { align-items: baseline; }
+.public-shell:has(.home-updates) #discover .track-card-showcase .track-card-copy > p { text-wrap: pretty; }
+.public-shell:has(.home-updates) #discover .track-card-showcase > footer { background: linear-gradient(0deg, color-mix(in srgb, var(--track-surface) 88%, transparent), transparent); }
+.public-shell:has(.home-updates) #discover .track-card-showcase > footer > span:first-child { min-width: 0; line-height: 1.6; }
+.public-shell:has(.home-updates) #discover .track-card-action-label { white-space: nowrap; }
+.public-shell:has(.home-updates) .app-footer.app-footer-rich { padding-inline: clamp(20px, 5vw, 82px); border-top-color: #d4ccbc; background-image: linear-gradient(180deg, #eee9dfb3, transparent 112px), var(--editorial-grain); background-size: 100% 112px, 180px 180px; background-repeat: no-repeat, repeat; }
+.public-shell:has(.home-updates) .footer-brand > p { text-wrap: pretty; }
+.public-shell:has(.home-updates) .footer-bottom { row-gap: 14px; }
+@media (hover: hover) and (pointer: fine) {
+  .public-shell:has(.home-updates) .section-header > a:hover { color: #30482b; }
+  .public-shell:has(.home-updates) .back-to-top:hover { background: #e9efdf; border-color: #a6b796; }
+}
+@media (max-width: 820px) {
+  .public-shell:has(.home-updates) :is(.home-updates, .home-manifesto, #discover) { scroll-margin-top: 76px; }
+}
+@media (max-width: 680px) {
+  .public-shell:has(.home-updates) .home-manifesto { padding-bottom: 64px; }
+  .public-shell:has(.home-updates) :is(.section-header > a, .footer-column > a) { min-height: 44px; }
+  .public-shell:has(.home-updates) #discover .competition-timebar { display: grid; grid-template-columns: minmax(0, 1fr); }
+  .public-shell:has(.home-updates) #discover .competition-time-main { gap: 12px; }
+  .public-shell:has(.home-updates) #discover .competition-time-main > svg { width: 18px; height: 18px; padding: 7px; border-radius: 10px; }
+  .public-shell:has(.home-updates) #discover .competition-registration { padding-left: 44px; }
+  .public-shell:has(.home-updates) #discover .track-card-showcase > footer { gap: 8px; padding-inline: 24px; }
+  .public-shell:has(.home-updates) .app-footer-rich .footer-main { row-gap: 32px; }
+}
+
+/* Two compact milestones keep the important dates together above the tracks. */
+.public-shell:has(.home-updates) #discover .competition-timebar {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  width: min(100%, 840px);
+  margin: 0 0 32px;
+  padding: 0;
+  border: 0;
+}
+.public-shell:has(.home-updates) #discover .competition-timebar > .competition-date-item {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 18px;
+  min-width: 0;
+  min-height: 112px;
+  margin: 0;
+  padding: 22px 26px;
+  border: 0;
+  border-radius: 20px;
+  background: var(--editorial-sheet);
+  box-shadow: none;
+}
+.public-shell:has(.home-updates) #discover .competition-date-item > svg {
+  box-sizing: content-box;
+  flex: 0 0 20px;
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  padding: 12px;
+  border-radius: 14px;
+  color: var(--editorial-accent);
+  background: color-mix(in srgb, var(--editorial-accent) 9%, transparent);
+}
+.public-shell:has(.home-updates) #discover .competition-date-copy { min-width: 0; }
+.public-shell:has(.home-updates) #discover .competition-date-copy > span { display: block; margin: 0 0 7px; color: var(--editorial-muted); font-size: 13px; line-height: 1.5; }
+.public-shell:has(.home-updates) #discover .competition-date-copy > strong { display: block; color: var(--editorial-ink); font-size: 30px; font-weight: 600; line-height: 1.2; letter-spacing: -.035em; font-variant-numeric: tabular-nums; }
+.public-shell:has(.home-updates) #discover .competition-date-copy > strong[data-pending] { color: var(--editorial-muted); font-size: 23px; font-weight: 400; letter-spacing: 0; }
+.public-shell:has(.home-updates) #discover .competition-timebar:has(.competition-facts-list) { align-items: stretch; }
+.public-shell:has(.home-updates) #discover .competition-registration > .competition-date-copy { flex: 1; }
+.public-shell:has(.home-updates) #discover .competition-facts-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 22px; margin: 0; }
+.public-shell:has(.home-updates) #discover .competition-facts-list > div { min-width: 0; }
+.public-shell:has(.home-updates) #discover .competition-facts-list dt { color: var(--editorial-muted); font-size: 12px; line-height: 1.5; }
+.public-shell:has(.home-updates) #discover .competition-facts-list dd { margin: 5px 0 0; color: var(--editorial-ink); font-size: 14px; line-height: 1.6; font-weight: 600; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+@media (max-width: 680px) {
+  .public-shell:has(.home-updates) #discover .competition-timebar { gap: 12px; margin-bottom: 26px; }
+  .public-shell:has(.home-updates) #discover .competition-timebar > .competition-date-item { flex-direction: column; align-items: flex-start; gap: 14px; min-height: 0; padding: 20px; border-radius: 18px; }
+  .public-shell:has(.home-updates) #discover .competition-date-item > svg { width: 18px; height: 18px; padding: 9px; border-radius: 11px; }
+}
+@media (max-width: 400px) {
+  .public-shell:has(.home-updates) #discover .competition-timebar { grid-template-columns: minmax(0, 1fr); }
+  .public-shell:has(.home-updates) #discover .competition-timebar > .competition-date-item { flex-direction: row; align-items: center; gap: 16px; }
+}

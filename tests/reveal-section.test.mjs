@@ -29,6 +29,7 @@ function mount({ reduced = false, tops = [900, 900, 900], supported = true, reve
     },
   }));
   const section = {
+    closest: () => null,
     animate() {},
     querySelectorAll: () => items,
     contains: () => false,
@@ -75,7 +76,7 @@ test("offscreen items reveal once with bounded stagger", () => {
   const state = mount({ tops: [900, 900, 900, 900, 900] });
   state.enter();
   assert.equal(state.watched.size, 0);
-  assert.deepEqual(state.animations.map((a) => a.options.delay), [0, 55, 110, 165, 165]);
+  assert.deepEqual(state.animations.map((a) => a.options.delay), [0, 85, 170, 255, 255]);
   state.enter();
   assert.equal(state.animations.length, 5);
   state.cleanup();
@@ -100,8 +101,8 @@ test("second-screen items slide in after crossing the inner viewport", () => {
   assert.equal(state.section["data-motion-active"], true);
   state.enter();
   assert.deepEqual(state.animations.map((a) => a.options.delay), [140, 210, 210]);
-  assert.ok(state.animations.every((a) => a.options.duration === 620));
-  assert.ok(state.animations.every((a) => a.frames[0].transform === "translateY(42px)"));
+  assert.ok(state.animations.every((a) => a.options.duration === 780));
+  assert.ok(state.animations.every((a) => a.frames[0].transform === "translateY(60px)"));
   state.setPresence(false);
   assert.equal(state.section["data-motion-active"], undefined);
   state.cleanup();

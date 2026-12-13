@@ -42,5 +42,5 @@ export function formatEvaluationLimit(seconds: number | null | undefined): strin
 
 export function evaluationStatus(run: Pick<EvaluationRun, "status" | "error">): string {
   if (run.status === "failed") return run.error === "evaluation time limit exceeded" ? "已超时" : "测试失败";
-  return { queued: "排队中", running: "测试中", completed: "已完成", superseded: "旧提交记录" }[run.status];
+  return { queued: "排队中", running: "测试中", completed: "已完成", superseded: "旧提交记录", importing: "待上传结果", partial: "结果待补充" }[run.status];
 }

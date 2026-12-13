@@ -22,7 +22,7 @@ export function ComputeConfigFields({ value, onChange, providers }: {
     {manual ? <>
       <label className="form-field"><span>AutoDL 登录地址</span><input type="url" required value={value.login_url} onChange={e => onChange({ ...value, login_url: e.target.value })} /></label>
       <label className="form-field"><span>统一使用说明（可选）</span><textarea rows={3} maxLength={4000} value={value.instructions} onChange={e => onChange({ ...value, instructions: e.target.value })} placeholder="例如可用卡型、账号侧预算和训练镜像的使用方法。" /></label>
-      <p className="evaluation-note">保存后可按队伍发放账号。队伍登录 AutoDL 自行创建和使用实例，费用及限额在 AutoDL 账号侧管理。平台不创建实例、不计量卡时，也不自动关机。组织方指标测评池仍单独配置。</p>
+      <p className="evaluation-note">保存后可按队伍发放账号。队伍登录 AutoDL 自行创建和使用实例，费用及限额在 AutoDL 账号侧管理。平台不创建实例、不计量卡时，也不自动关机。</p>
     </> : <>
       <label className="form-field"><span>算力渠道与类型</span><select required value={value.provider_id} onChange={e => onChange({ ...value, provider_id: e.target.value })}>
         <option value="">选择算力渠道…</option>{providers.map(p => <option key={p.id} value={p.id}>{p.name} · {p.gpu_label} × {p.gpu_count}{p.enabled ? "" : " · 已停用"}</option>)}

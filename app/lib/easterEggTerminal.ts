@@ -3,11 +3,11 @@ import type { TerminalResult } from "./easterEgg";
 export type TerminalProfile = "powershell" | "cmd";
 export const PROFILE_NAMES: Record<TerminalProfile, string> = { powershell: "Windows PowerShell", cmd: "命令提示符" };
 export const MAX_TERMINAL_TABS = 8;
-export type TerminalEntry = { id: number; command: string; prompt: string; result: Extract<TerminalResult, { kind: "agent" | "message" }> };
+export type TerminalEntry = { id: number; command: string; prompt: string; result: Extract<TerminalResult, { kind: "agent" | "frog" | "message" }> };
 export type TerminalSession = {
   id: number;
   profile: TerminalProfile;
-  app: "shell" | "agent";
+  app: "shell" | "agent" | "frog";
   cwd: string;
   entries: TerminalEntry[];
   input: string;
@@ -22,6 +22,7 @@ export type TerminalAction =
   | { type: "select"; id: number }
   | { type: "close"; id: number }
   | { type: "leave-agent"; id: number }
+  | { type: "leave-frog"; id: number }
   | { type: "input"; value: string }
   | { type: "history"; direction: -1 | 1 }
   | { type: "execute"; command: string; result: TerminalResult };
@@ -43,7 +44,7 @@ export function terminalReducer(state: TerminalState, action: TerminalAction): T
     if (state.tabs.length >= MAX_TERMINAL_TABS) return state;
     return { ...state, tabs: [...state.tabs, session(state.nextId, action.profile)], activeId: state.nextId, nextId: state.nextId + 1 };
   }
-  if (action.type === "leave-agent") return { ...state, tabs: state.tabs.map((tab) => tab.id === action.id ? { ...tab, app: "shell", input: "" } : tab) };
+  if (action.type === "leave-agent" || action.type === "leave-frog") return { ...state, tabs: state.tabs.map((tab) => tab.id === action.id ? { ...tab, app: "shell", input: "" } : tab) };
   if (action.type === "select") return state.tabs.some((tab) => tab.id === action.id) ? { ...state, activeId: action.id } : state;
   if (action.type === "close") {
     const index = state.tabs.findIndex((tab) => tab.id === action.id);
@@ -68,8 +69,14 @@ export function terminalReducer(state: TerminalState, action: TerminalAction): T
       const history = [...tab.history, action.command].slice(-100);
       const base = { ...tab, input: "", history, historyIndex: history.length, historyDraft: "" };
       if (action.result.kind === "clear") return { ...base, entries: [], showBanner: false };
-      if (action.result.kind === "agent" || action.result.kind === "message") {
-        return { ...base, app: action.result.kind === "agent" ? "agent" : tab.app, cwd: action.result.kind === "message" ? action.result.cwd ?? tab.cwd : tab.cwd, entries: [...tab.entries.slice(-39), { id: state.nextEntryId, command: action.command, prompt: terminalPrompt(tab.profile, tab.cwd), result: action.result }] };
+      if (action.result.kind === "agent" || action.result.kind === "frog" || action.result.kind === "message") {
+        const result = action.result;
+        return {
+          ...base,
+          app: result.kind === "message" ? tab.app : result.kind,
+          cwd: result.kind === "message" ? result.cwd ?? tab.cwd : tab.cwd,
+          entries: [...tab.entries.slice(-39), { id: state.nextEntryId, command: action.command, prompt: terminalPrompt(tab.profile, tab.cwd), result }],
+        };
       }
       return base;
     }),

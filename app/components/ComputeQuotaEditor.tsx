@@ -15,7 +15,7 @@ export function ComputeQuotaEditor({ problemId }: { problemId: string }) {
   if ((policy.loading && !policy.data) || (channels.loading && !channels.data)) return <PageLoading />;
   if (policy.error || channels.error) return <PageError message={policy.error || channels.error} retry={async () => { await policy.reload(); await channels.reload(); }} />;
   return <section className="ai-platform" aria-label="本题统一算力资源">
-    <div className="ai-section-title"><div><h2>队伍自用算力</h2><p>选择平台托管实例或手动发放账号；自动指标测评的时长、次数和测评池独立配置。</p></div><span>{policy.data?.team_count ?? 0} 支队伍</span></div>
+    <div className="ai-section-title"><div><h2>队伍自用算力</h2><p>选择平台托管实例或手动发放账号，统一设置队伍自用算力额度。</p></div><span>{policy.data?.team_count ?? 0} 支队伍</span></div>
     <ComputeQuotaForm key={JSON.stringify(policy.data?.config)} config={policy.data?.config ?? null} channels={channels.data ?? []} endpoint={endpoint} reload={policy.reload} />
     {policy.data?.config?.mode === "manual_account" && <ManualComputeAccountEditor problemId={problemId} />}
   </section>;

@@ -1,8 +1,8 @@
 "use client";
 
-import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { api } from "@/app/lib/api";
-import { clearResourceCache } from "@/app/lib/resourceCache";
+import { setResourceIdentity } from "@/app/lib/resourceCache";
 import type { User } from "@/app/lib/domain";
 
 type SessionContextValue = {
@@ -17,36 +17,41 @@ const SessionContext = createContext<SessionContextValue | null>(null);
 export function SessionProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
+  const requestId = useRef(0);
 
   const refresh = useCallback(async () => {
+    const id = ++requestId.current;
     try {
       const result = await api<{ user: User }>("/auth/me");
-      clearResourceCache();
-      setUser(result.user);
+      if (requestId.current === id) {
+        setResourceIdentity(`${result.user.id}:${result.user.role}`);
+        setUser(result.user);
+      }
     } catch (error) {
-      clearResourceCache();
-      setUser(null);
+      if (requestId.current === id) { setResourceIdentity(null); setUser(null); }
       throw error;
     } finally {
-      setLoading(false);
+      if (requestId.current === id) setLoading(false);
     }
   }, []);
 
   const signOut = useCallback(async () => {
+    requestId.current += 1;
     try {
       await api("/auth/logout", { method: "POST" });
     } finally {
-      clearResourceCache();
+      setResourceIdentity(null);
       setUser(null);
     }
   }, []);
 
   useEffect(() => {
     let active = true;
+    const id = ++requestId.current;
     api<{ user: User }>("/auth/me")
-      .then((result) => { if (active) setUser(result.user); })
-      .catch(() => { if (active) setUser(null); })
-      .finally(() => { if (active) setLoading(false); });
+      .then((result) => { if (active && requestId.current === id) { setResourceIdentity(`${result.user.id}:${result.user.role}`); setUser(result.user); } })
+      .catch(() => { if (active && requestId.current === id) { setResourceIdentity(null); setUser(null); } })
+      .finally(() => { if (active && requestId.current === id) setLoading(false); });
     return () => { active = false; };
   }, []);
 

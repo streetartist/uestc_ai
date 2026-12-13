@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { FormEvent, useState } from "react";
-import { AppShell } from "@/app/components/AppShell";
+import { AppShell, WorkspaceAccess } from "@/app/components/AppShell";
 import { Markdown } from "@/app/components/Markdown";
 import { useSession } from "@/app/components/SessionProvider";
 import { FieldError, PageError, PageLoading, EmptyState } from "@/app/components/ui";
@@ -35,8 +35,8 @@ export default function CheckpointsPage() {
   const { user, loading: sessionLoading } = useSession();
   const allowed = user && ["admin", "organizer"].includes(user.role);
   const { data, error, loading, reload } = useApiResource<CheckpointEntry[]>(allowed ? "/manage/checkpoints" : null);
-  return <AppShell title="进度与反馈" eyebrow="CHECKPOINTS" actions={<Link className="outline-button compact-button" href="/manage/competitions">赛事管理</Link>}>
-    {sessionLoading || loading ? <PageLoading /> : !allowed ? <PageError message="组织方登录后可查看队伍进度。" /> : error ? <PageError message={error} retry={reload} /> : <>
+  return <AppShell title="进度与反馈" actions={<Link className="outline-button compact-button" href="/manage/competitions">赛事管理</Link>}>
+    {sessionLoading || loading ? <PageLoading /> : !allowed ? <WorkspaceAccess message="组织方登录后可查看队伍进度。" /> : error ? <PageError message={error} retry={reload} /> : <>
       <p>进度记录仅本队与组织方可见，不触发测评、不计入成绩。队伍更新版本后需要重新反馈。</p>
       {!data?.length ? <EmptyState title="暂无进度记录" description="队伍在题目提交页记录进展后，会出现在这里。" /> : <div className="checkpoint-review-list">{data.map((entry) => <Feedback key={`${entry.id}:${entry.revision}:${entry.updated_at}`} entry={entry} reload={reload} />)}</div>}
     </>}

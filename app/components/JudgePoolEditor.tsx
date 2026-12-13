@@ -30,7 +30,7 @@ export function JudgePoolEditor({ problemId, initial, refresh }: { problemId: st
       await refresh();
     } catch (e) { setError(formatApiError(e)); } finally { setBusy(false); }
   }
-  return <section className="setup-check-panel"><h3>组织方 GPU 自动测评</h3><p>复用已安装私有数据和测评程序的专用实例。队伍发起测试后自动开机，依次运行任务，空闲后关机；独立于队伍训练额度。</p>
+  return <section className="setup-check-panel"><h3>组织方 GPU 自动测评</h3><p>组织方专用实例配置，与队伍训练额度独立管理。</p>
     {initial && <p role="status"><strong>{initial.enabled ? labels[initial.state] ?? initial.state : "自动调度已暂停"}</strong> · AutoDL：{initial.provider_status}{initial.error && ` · ${initial.error}`}</p>}
     {initial && !initial.enabled && user?.role === "admin" && <button type="button" className="text-button" disabled={busy} onClick={() => void unbind()}>解除测评绑定（保留实例和历史结果）</button>}
     {user?.role === "admin" && <button type="button" className="text-button" onClick={() => setEditing(!editing)}>{editing ? "收起设置" : "设置自动启停"}</button>}

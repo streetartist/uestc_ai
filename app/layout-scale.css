@@ -1,0 +1,125 @@
+/* Scale layout dimensions, not type, line height, browser zoom or breakpoints.
+   The masthead spans the viewport independently of the reading column. */
+:root { --ui-scale: .75; }
+:root .lab {
+  --bar: max(54px, calc(clamp(74px, 5.8vw, 94px) * var(--ui-scale)));
+  --edge: clamp(18px, 1.45vw, 40px);
+  /* Keep 70% of each previous margin even where a page used a width cap. */
+  --base-width: min(93%, max(760px, calc(min(75%, 1600px) * var(--ui-scale))));
+  --frame-width: calc(30% + .7 * var(--base-width));
+  --space: calc(24px * var(--ui-scale));
+}
+.lab .lab-header .lab-bar {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: none;
+  margin-inline: 0;
+  padding-inline: max(var(--edge), env(safe-area-inset-left)) max(var(--edge), env(safe-area-inset-right));
+}
+.lab .lab-header .lab-brand img, .lab .lab-footer-lockup img { width: calc(36px * var(--ui-scale)); height: auto; }
+.lab-header .lab-brand { gap: calc(10px * var(--ui-scale)); }
+.lab-header .lab-login, .lab-header .lab-account-placeholder {
+  min-height: max(32px, calc(38px * var(--ui-scale)));
+  min-width: calc(82px * var(--ui-scale));
+}
+@media (min-width: 981px) {
+  .lab .lab-header .lab-bar {
+    display: grid;
+    grid-template-columns: minmax(max-content, 1fr) auto minmax(max-content, 1fr);
+    column-gap: 12px;
+  }
+  .lab-header .lab-brand { justify-self: start; }
+  .lab-header .lab-nav { justify-self: center; gap: clamp(13px, 1.55vw, 38px); }
+  .lab-header .lab-account { justify-self: end; gap: clamp(12px, 1.4vw, 27px); }
+  :root .lab { --page-width: var(--frame-width); }
+  .lab .lab-hero {
+    --page-width: calc(30% + .7 * min(83%, 1600px));
+    --art-width: max(398px, calc(min(46vw, 952px, max(735px, 103svh)) * var(--ui-scale)));
+    min-height: max(calc(clamp(640px, 84svh, 1030px) * var(--ui-scale)), calc(var(--art-width) * .67 + var(--bar) * 1.85));
+  }
+  .lab .lab-hero-body { width: calc(30% + .7 * min(78%, 1520px)); }
+  .lab .lab-stage { right: max(4.2%, (100% - 1520px) * .35); }
+  .lab .lab-wrap:is(.workspace-page, .public-detail-shell, .emote-page, .auth-layout) {
+    width: max(var(--frame-width), calc(30% + .7 * min(88%, 910px)));
+  }
+  .lab .lab-footer-inner { width: max(var(--frame-width), calc(30% + .7 * min(90%, 1020px))); }
+}
+.lab .lab-content, .lab .catalog-page, .lab .lab-about {
+  --section-gap: calc(clamp(72px, 8vw, 128px) * var(--ui-scale));
+  --gutter: calc(clamp(20px, 1.75vw, 32px) * var(--ui-scale));
+  --media-radius: calc(7px * var(--ui-scale));
+}
+.lab .lab-about { padding-top: calc(clamp(44px, 4.8vw, 76px) * var(--ui-scale)); }
+.lab .about-intro h1 { margin-top: calc(32px * var(--ui-scale)); }
+.lab .lab-about header p { margin-top: var(--space); }
+.lab .about-directions { gap: calc(clamp(32px, 5vw, 90px) * var(--ui-scale)); }
+.lab .about-directions svg { width: calc(clamp(50px, 4vw, 68px) * var(--ui-scale)); }
+.lab .lab-actions { gap: calc(15px * var(--ui-scale)); margin-top: calc(clamp(30px, 2.8vw, 54px) * var(--ui-scale)); }
+.lab .lab-button { height: calc(50px * var(--ui-scale)); padding-inline: var(--space); gap: calc(18px * var(--ui-scale)); }
+.lab .lab-heading { margin-bottom: calc(clamp(22px, 2.25vw, 36px) * var(--ui-scale)); }
+.lab .lab-catalog { margin-top: calc(clamp(80px, 8.35vw, 120px) * var(--ui-scale)); }
+.lab .lab-cards { --card-gap: calc(clamp(16px, 1.67vw, 24px) * var(--ui-scale)); }
+.lab .lab-filters { margin-block: var(--space) calc(36px * var(--ui-scale)); }
+.lab .lab-filters button { min-height: calc(40px * var(--ui-scale)); padding-inline: calc(16px * var(--ui-scale)); }
+.lab .catalog-page { padding-top: calc(clamp(64px, 5.6vw, 96px) * var(--ui-scale)); }
+.lab .library-tools { margin-top: calc(20px * var(--ui-scale)); gap: calc(12px * var(--ui-scale)) var(--space); }
+.lab .library-tracks { gap: var(--space); }
+.lab .library-options { gap: calc(22px * var(--ui-scale)); }
+.lab .library-results { margin-top: calc(clamp(44px, 4.4vw, 72px) * var(--ui-scale)); }
+.lab .library-summary + .library-results { margin-top: calc(32px * var(--ui-scale)); }
+.lab .library-results[data-view="grid"] { row-gap: calc(clamp(48px, 4.8vw, 82px) * var(--ui-scale)); }
+.lab .catalog-scene { margin-top: calc(clamp(32px, 3.2vw, 58px) * var(--ui-scale)); }
+.lab .rank-table td { padding-block: calc(28px * var(--ui-scale)); }
+.lab .rank-table th { padding-block: calc(16px * var(--ui-scale)); }
+.lab .site-page { padding-block: calc(clamp(52px, 6vw, 108px) * var(--ui-scale)) calc(clamp(96px, 10vw, 180px) * var(--ui-scale)); }
+.lab .site-heading { margin-bottom: calc(clamp(36px, 4.2vw, 74px) * var(--ui-scale)); gap: var(--space); }
+.lab .site-page :is(.site-back,.site-context) { margin-bottom: var(--space); }
+.lab .workspace-page:has(.workspace-nav) { padding-top: calc(16px * var(--ui-scale)); }
+.lab .workspace-nav { column-gap: calc(clamp(24px, 3vw, 50px) * var(--ui-scale)); }
+.lab .workspace-page :is(.admin-tabs, .ai-tabs) { gap: calc(28px * var(--ui-scale)); }
+.lab :is(.editor-layout, .submission-layout, .contribution-layout, .form-grid, .form-panel, .manage-form) { gap: var(--space); }
+.lab .auth-form, .lab .email-code-fields { gap: calc(clamp(16px, 2svh, 20px) * var(--ui-scale)); }
+.lab .auth-layout .status-mascot { width: calc(clamp(94px, 10vw, 152px) * var(--ui-scale)); }
+.lab .auth-layout .registration-guide { gap: calc(16px * var(--ui-scale)); padding-block: 8px 15px; }
+.lab .lab-footer {
+  --column-gap: calc(clamp(28px, 3.1vw, 48px) * var(--ui-scale));
+  padding-top: calc(clamp(72px, 8vw, 132px) * var(--ui-scale));
+}
+.lab .back-to-top { min-width: calc(92px * var(--ui-scale)); min-height: calc(52px * var(--ui-scale)); }
+@media (min-width: 721px) and (pointer: fine) {
+  .lab :is(.primary-button,.outline-button,.lab-event-action,.auth-form .primary-button) {
+    min-height: max(36px, calc(48px * var(--ui-scale)));
+    padding: calc(10px * var(--ui-scale)) calc(20px * var(--ui-scale));
+  }
+  .lab .site-page .form-field :is(input:not([type=checkbox],[type=radio]), select) {
+    min-height: calc(48px * var(--ui-scale));
+    padding-block: calc(8px * var(--ui-scale));
+  }
+  .lab .library-tracks button, .lab .library-search, .lab .catalog-shortcut { min-height: calc(44px * var(--ui-scale)); }
+  .lab .library-search input { height: calc(42px * var(--ui-scale)); }
+}
+@media (max-width: 980px) {
+  :root .lab { --bar: 54px; --edge: clamp(14px, 3.4vw, 22px); }
+  .lab .lab-wrap:not(.lab-bar) { width: calc(100% - 1.4 * var(--edge)); }
+  .lab .lab-footer-inner { width: calc(30% + .7 * 86.67%); }
+  .lab .lab-hero-body { max-width: 93%; }
+  .lab .lab-hero { min-height: calc(clamp(550px, 75svh, 720px) * var(--ui-scale)); }
+  .lab .lab-stage { right: 2.1%; }
+  .lab .library-tracks { gap: clamp(10px, 3vw, 18px); }
+  .lab .lab-filters button { padding-inline: 8px; }
+}
+@media (max-width: 720px) {
+  .lab .lab-stage { right: auto; }
+  .lab .lab-hero { min-height: 100svh; }
+  .lab .lab-content, .lab .lab-about, .lab .catalog-page { --gutter: 12px; --section-gap: calc(64px * var(--ui-scale)); }
+  .lab .site-page, .lab .catalog-page, .lab .lab-about { padding-top: calc(48px * var(--ui-scale)); }
+  .lab .lab-button { padding-inline: 14px; gap: 8px; }
+  .lab .lab-filters button { padding-inline: 6px; }
+  .lab .workspace-page .admin-tabs { gap: 12px; }
+  .lab .lab-footer-inner { width: calc(100% - var(--edge) * 1.4); }
+  .lab .lab-footer { padding-top: calc(56px * var(--ui-scale)); }
+}
+@media (max-width: 720px), (pointer: coarse) {
+  .lab :is(.lab-button, .lab-filters button, .library-tracks button, .primary-button, .outline-button, .back-to-top) { min-height: 44px; }
+  .lab .lab-login, .lab .lab-account-placeholder { min-height: 36px; }
+}

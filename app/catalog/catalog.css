@@ -1,0 +1,48 @@
+@import "./library.css";
+
+.catalog-page {
+  --gutter: clamp(20px, 1.67vw, 32px);
+  --media-radius: 6px;
+  --section-gap: clamp(72px, 8vw, 128px);
+  min-height: 72svh;
+  padding-block: clamp(64px, 5.6vw, 96px) var(--section-gap);
+  letter-spacing: -.01em;
+  overflow-wrap: anywhere;
+}
+.catalog-title, .catalog-title > a, .catalog-state button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.catalog-title { justify-content: space-between; gap: 20px; }
+.catalog-title h1 {
+  font-size: clamp(36px, 3.55vw, 56px);
+  font-weight: 500;
+  line-height: 1.16;
+  letter-spacing: -.03em;
+}
+.catalog-title > a, .catalog-state button {
+  min-height: 42px;
+  font-size: var(--copy-sm);
+  font-weight: 500;
+  text-underline-offset: .32em;
+}
+.catalog-title > a:hover, .catalog-state button:hover { text-decoration: underline; }
+.catalog-state {
+  display: grid;
+  place-items: center;
+  align-content: center;
+  min-height: 340px;
+  gap: 8px;
+  text-align: center;
+}
+.catalog-state p { color: #c2c5cd; max-width: 32em; }
+@media (prefers-reduced-motion: no-preference) {
+  .catalog-title { animation: lab-enter .65s var(--ease) backwards; }
+}
+@media (max-width: 720px) {
+  .catalog-page { --gutter: 16px; padding-top: 54px; }
+  .catalog-title h1 { font-size: 32px; }
+  .lab:has(.catalog-page) .back-to-top { min-width: 44px; padding: 0; }
+  .lab:has(.catalog-page) .back-to-top span { display: none; }
+}

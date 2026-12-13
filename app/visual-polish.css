@@ -12,21 +12,62 @@
 .public-shell .rule-band :is(p, span, a) { color:#d6ddd2; }
 .public-shell .rule-band > svg,
 .public-shell .rule-band a svg { color:#d6ddd2; }
-.public-shell .markdown-body { background:#fff; color:#39453d; line-height:1.95; padding:clamp(22px,3.5vw,50px); border:1px solid #e5e9e2; border-radius:10px; }
+.public-shell .markdown-body {
+  background:#fff;
+  color:#39453d;
+  letter-spacing:.012em;
+  line-height:1.95;
+  padding:clamp(22px,3.5vw,50px);
+  border:1px solid #e5e9e2;
+  border-radius:10px;
+  text-wrap:pretty;
+  text-autospace:normal;
+}
 .public-shell .markdown-body p { margin:0 0 1.3em; }
-.public-shell .markdown-body h2 { color:#263d2e; font-weight:750; margin:2.1em 0 .85em; padding-bottom:12px; border-bottom:1px solid #e1e8df; }
-.public-shell .markdown-body h3 { color:#354b3b; font-weight:700; margin:1.65em 0 .7em; }
+/* Problem statements keep readable body copy in both appearance modes. */
+.public-detail-shell .problem-content > .markdown-body { font-family:inherit; font-size:18px; line-height:1.9; }
+.public-detail-shell .problem-content > .markdown-body :is(p,li,blockquote) { font-size:inherit; line-height:inherit; }
+.public-detail-shell .problem-content > .markdown-body table { font-size:16px; }
+.public-detail-shell .problem-content > .markdown-body pre code { font-size:15px; line-height:1.75; }
+@media (max-width:700px) { .public-detail-shell .problem-content > .markdown-body { font-size:17px; } }
+.public-shell .markdown-body h2 {
+  color:#263d2e;
+  font-weight:750;
+  margin:2.1em 0 .85em;
+  padding-bottom:12px;
+  border-bottom:1px solid #e1e8df;
+  text-wrap:balance;
+  scroll-margin-top:5.5rem;
+}
+.public-shell .markdown-body h3 {
+  color:#354b3b;
+  font-weight:700;
+  margin:1.65em 0 .7em;
+}
 .public-shell .markdown-body strong { color:#25392c; font-weight:750; }
-.public-shell .markdown-body a { color:#3c6f52; text-decoration-color:#b9d1c0; text-underline-offset:4px; }
+.public-shell .markdown-body a {
+  color:#3c6f52;
+  text-decoration-color:#b9d1c0;
+  text-underline-offset:4px;
+}
 .public-shell .markdown-body img { border-radius:6px; max-height:none; object-fit:contain; }
-.public-shell .markdown-body blockquote { border-left:3px solid #8cab92; background:#f6f8f4; border-radius:0 6px 6px 0; }
+.public-shell .markdown-body blockquote {
+  border-left:3px solid #8cab92;
+  background:#f6f8f4;
+  border-radius:0 6px 6px 0;
+  margin:1.25em 0;
+  padding:.85em 1.15em;
+}
 .public-shell .markdown-body :is(th,td) { line-height:1.7; padding:12px 14px; }
 .public-shell .markdown-body th { color:#294834; background:#f0f5ed; font-weight:700; }
+.public-shell .markdown-body tbody tr:nth-child(2n) { background:#f7faf4; }
+.public-shell .markdown-body tbody tr:hover { background:#eef5ea; }
+.public-shell .markdown-body table { font-variant-numeric:tabular-nums; }
 .public-shell .article-body { max-width:900px; }
 .public-shell .problem-summary p,.public-shell .competition-overview p,.public-shell .track-overview p { font-size:18px; line-height:1.85; color:#394b40; }
 .public-shell .page-title-band { background:linear-gradient(115deg,#f5f7f0,#fafbf8); }
-.public-shell .community-toolbar { background:white; padding:14px 18px; border:1px solid #e4e9e0; border-radius:8px; }
-.public-shell .community-card { background:white; border-radius:9px; overflow:hidden; border-color:#e1e7df; box-shadow:none; }
+.public-shell .community-toolbar { background:var(--surface); padding:14px 18px; border:1px solid var(--line); border-radius:8px; }
+.public-shell .community-card { background:var(--surface); border-radius:9px; overflow:hidden; border-color:var(--line); box-shadow:none; }
 .public-shell .community-card h2 { font-weight:750; }
 .public-shell .community-card-main { padding:0 0 20px; }
 .public-shell .community-card-main > :not(.article-cover):not(.club-track-visual) { margin-left:24px; margin-right:24px; }
@@ -42,7 +83,7 @@
 .public-shell:has(.home-updates) .news-showcase .update-featured-info { background:var(--paper-2); padding:24px; }
 .public-shell .update-visual .article-cover.cover-icon { min-height:100%; background:radial-gradient(circle at 78% 22%,#dce8d5,#eef3e8 48%,#e6eee0); color:#1f5440; }
 .public-shell .update-visual .article-cover.cover-icon svg { width:72px; height:72px; }
-.public-shell:has(.home-updates) .news-showcase .update-featured { border:1px solid var(--line) !important; border-radius:10px; overflow:hidden; background:var(--paper-2); }
+.public-shell:has(.home-updates) .news-showcase .update-featured { border:0 !important; border-radius:10px; overflow:hidden; background:var(--paper-2); }
 .public-shell:has(.home-updates) .news-showcase .update-featured:is(:hover,:focus-visible) { background:var(--paper-2); }
 .public-shell:has(.home-updates) .news-showcase .update-featured-info > strong { display:block; margin-top:14px; }
 .public-shell:has(.home-updates) .news-showcase .update-featured .update-visual,
@@ -59,7 +100,7 @@
 .visual-project-label { position:absolute; display:flex; align-items:center; gap:8px; left:16px; bottom:14px; background:#fffef4f2; color:#263d2e; padding:6px 11px; border-radius:4px; font-size:13px; font-weight:700; }
 .club-track-visual figcaption { position:absolute; right:12px; bottom:14px; font-size:12px; background:#ffffffed; border-radius:4px; padding:6px 9px; }
 .club-track-visual figcaption a { color:#334b40; }
-.public-shell:has(.home-updates) .flagship-section .track-card:is(.track-coral,.track-ink,.track-sage,.track-sand) { background:#fff; border:1px solid var(--line); color:var(--ink); border-radius:9px; padding:0 0 22px; overflow:hidden; gap:18px; }
+.public-shell:has(.home-updates) .flagship-section .track-card:is(.track-coral,.track-ink,.track-sage,.track-sand) { background:transparent; border:1px solid var(--line); color:var(--ink); border-radius:9px; padding:0 0 22px; overflow:hidden; gap:18px; }
 .public-shell .track-card > .club-track-visual { height:208px; min-height:208px; width:100%; }
 .public-shell .track-card > div,.public-shell .track-card > footer { margin-left:24px; margin-right:24px; }
 .public-shell .track-card > div { margin-top:0 !important; }
@@ -76,7 +117,7 @@
 .competition-feature-copy .eyebrow { color:var(--muted); }
 .competition-topics { display:flex; flex-wrap:wrap; gap:10px; margin:28px 0 35px; }
 .competition-topics span { display:flex; align-items:center; gap:8px; font-size:14px; color:var(--coral); background:var(--paper-2); padding:9px 12px; border-radius:5px; font-weight:650; }
-.public-shell .competition-row { position:relative; grid-template-columns:200px minmax(0,1fr) auto; background:#fff; border:1px solid #e0e7df; padding:24px; border-radius:10px; gap:28px; }
+.public-shell .competition-row { position:relative; grid-template-columns:200px minmax(0,1fr) auto; background:var(--surface); border:1px solid var(--line); padding:24px; border-radius:10px; gap:28px; }
 .competition-list-poster { width:200px; height:auto; border-radius:4px; grid-column:1; grid-row:1 / 3; }
 .public-shell .competition-row:has(.competition-list-poster) .competition-index { display:none; }
 .public-shell .competition-row:has(.competition-list-poster) .competition-main { grid-column:2; grid-row:1; }
@@ -98,8 +139,16 @@
 .track-detail-hero.visual-embodied-agent > img { object-fit:contain; background:var(--paper-2); }
 .problem-detail-hero { height:clamp(190px,26vw,320px); border-radius:8px; margin-bottom:25px; }
 .problem-detail-hero.visual-embodied-agent > img { object-fit:contain; background:var(--paper-2); }
-.public-shell .problem-directory.standalone > a { grid-template-columns:190px minmax(0,1fr) auto; gap:25px; background:#fff; border:1px solid #e0e6dd; border-radius:8px; margin-bottom:18px; overflow:hidden; padding:18px; }
-.problem-list-image { width:190px; height:130px; border-radius:5px; }
+/* Text-only problem rows have a flexible copy column and a fixed trailing arrow. */
+.public-shell .problem-directory.standalone > a { grid-template-columns:minmax(0,1fr) 24px; gap:24px; background:var(--surface); border:1px solid var(--line); border-radius:8px; margin-bottom:18px; overflow:hidden; padding:var(--problem-row-padding,22px 24px); }
+.public-shell .problem-directory.standalone > a:is(:hover,:focus-visible) { padding:var(--problem-row-padding,22px 24px); }
+.public-shell .problem-directory.standalone .problem-list-copy { grid-column:1; grid-row:1; min-width:0; }
+.public-shell .problem-directory.standalone > a > svg { grid-column:2; grid-row:1; justify-self:end; color:var(--quiet); }
+.public-shell .problem-directory.standalone .problem-heading { justify-content:flex-start; flex-wrap:wrap; gap:8px 14px; }
+.public-shell .problem-directory.standalone .problem-heading h3 { min-width:0; overflow-wrap:anywhere; line-height:1.5; }
+.public-shell .problem-directory.standalone .problem-heading .status-pill { display:inline-flex; flex-shrink:0; }
+.public-shell .problem-directory.standalone .problem-list-copy > p { max-width:80ch; overflow-wrap:anywhere; }
+.public-shell .problem-directory.standalone .problem-facts { flex-direction:row; flex-wrap:wrap; gap:8px 18px; }
 .problem-directory.standalone .problem-code-block { display:none; }
 .public-shell .problem-heading h3 { font-weight:750; }
 .club-about-intro { display:flex; align-items:center; gap:36px; max-width:1000px; margin:0 auto 42px; }
@@ -142,8 +191,7 @@
  .competition-overview:has(.competition-poster) > div,.competition-overview:has(.competition-poster) > dl { grid-column:1; }
  .public-shell .track-directory { grid-template-columns:1fr; }
  .track-directory .club-track-visual { height:200px; }
- .public-shell .problem-directory.standalone > a { grid-template-columns:1fr; gap:16px; }
- .problem-list-image { width:100%; height:180px; }
+ .public-shell .problem-directory.standalone > a { --problem-row-padding:18px; grid-template-columns:minmax(0,1fr) 20px; gap:14px; }
  .club-about-intro { display:block; margin-bottom:25px; }
  .club-about-intro > img { width:90px; height:90px; margin-bottom:20px; }
  .club-about-intro h2 { font-size:26px; }
@@ -157,7 +205,7 @@
 
 .public-shell:has(.home-updates) .flagship-section .track-grid { grid-template-columns:repeat(3,minmax(0,1fr)); gap:22px; }
 .public-shell:has(.home-updates) .flagship-section .track-card > .club-track-visual { margin:0; }
-.public-shell:has(.home-updates) .flagship-section .track-card:hover { background:var(--paper); }
+.public-shell:has(.home-updates) .flagship-section .track-card:hover { background:color-mix(in srgb, var(--home-paper-2, #e9eee8) 70%, transparent); }
 .public-shell:has(.home-updates) .flagship-section .track-card p { opacity:1; font-size:15px; }
 .public-shell:has(.home-updates) .flagship-section .track-card h3 { line-height:1.5; }
 .public-shell:has(.home-updates) .flagship-section .track-card::after { display:none; }
@@ -165,20 +213,24 @@
 .public-shell .home-manifesto .manifesto-card:first-child > span { color:var(--coral); }
 @media(max-width:700px) { .public-shell:has(.home-updates) .flagship-section .track-grid { grid-template-columns:1fr; } }
 
-/* Override the earlier alternating card colors. */
-.public-shell:has(.home-updates) .flagship-section .track-card:is(.track-coral,.track-ink,.track-sage,.track-sand) { background:#fff !important; }
+/* Text block matches the page background so only the visual reads as a card. */
+.public-shell:has(.home-updates) .flagship-section .track-card:is(.track-coral,.track-ink,.track-sage,.track-sand) { background:transparent !important; }
 .public-shell:has(.home-updates) .flagship-section .track-card .track-card-top { display:none; }
 .public-shell:has(.home-updates) .flagship-section .track-card > div { margin-top:0; padding-top:0; }
 .public-shell:has(.home-updates) .news-showcase .update-visual > .article-cover { position:absolute; inset:0; min-height:0; }
 .public-shell:has(.home-updates) .news-showcase .update-visual > .article-cover img { height:100%; min-height:0; }
-.public-shell:has(.home-updates) .news-showcase .update-featured-visual { height:360px; min-height:0; aspect-ratio:auto; }
-.public-shell:has(.home-updates) .news-showcase .update-featured-visual { height:190px; }
-.public-shell:has(.home-updates) .news-showcase .update-featured-visual { display:block !important; height:190px; }
+.public-shell:has(.home-updates) .news-showcase .update-featured-visual {
+  display:block !important;
+  height:auto;
+  min-height:0;
+  aspect-ratio:2.4 / 1;
+  overflow:hidden;
+  border-radius:10px 10px 0 0;
+}
 .public-shell:has(.home-updates) .news-showcase .update-featured-visual::before,
 .public-shell:has(.home-updates) .news-showcase .update-featured-visual::after,
 .public-shell:has(.home-updates) .news-showcase .update-featured-visual > span,
 .public-shell:has(.home-updates) .news-showcase .update-featured-visual > i { display:none !important; }
-.public-shell:has(.home-updates) .news-showcase .update-featured-visual { overflow:hidden; border-radius:10px 10px 0 0; }
 @media(max-width:700px){
  .public-shell:has(.home-updates) .flagship-section .track-grid { display:grid; overflow:visible; }
  .public-shell:has(.home-updates) .news-showcase .update-featured-visual { height:240px; }

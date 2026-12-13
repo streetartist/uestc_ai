@@ -76,7 +76,7 @@ export function EvaluationLogs({ run }: { run: EvaluationRun }) {
         <pre ref={output} tabIndex={0} aria-label={`${labels[selected.source] ?? selected.source}内容`}>{view.id === selected.id ? view.text || (loading ? "正在读取…" : "暂时没有输出。") : "正在读取…"}</pre>
         {view.id === selected.id && view.clipped && <small>屏幕展示最近 1 MiB 内容，可下载完整日志。</small>}
       </>}
-      {active && <small>运行中每 3 秒自动更新；输出不会影响测试次数。</small>}
+      {active && <small>运行中每 3 秒自动更新。</small>}
     </div>}
   </section>;
 }

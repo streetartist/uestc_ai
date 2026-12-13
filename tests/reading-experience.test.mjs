@@ -1,0 +1,142 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { createRequire } from "node:module";
+import test from "node:test";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import ts from "typescript";
+
+const require = createRequire(import.meta.url);
+function load(path, bindings = {}) {
+  const source = readFileSync(new URL("../app/" + path, import.meta.url), "utf8");
+  const { outputText } = ts.transpileModule(source, { compilerOptions: {
+    module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, jsx: ts.JsxEmit.ReactJSX, esModuleInterop: true,
+  } });
+  const result = {};
+  new Function("exports", "require", outputText)(result, key => bindings[key] ?? require(key));
+  return result;
+}
+
+const headings = load("lib/markdownHeadings.ts");
+const { Markdown } = load("components/Markdown.tsx", {
+  "@/app/lib/api": { resolveMarkdownUrl: url => url },
+  "@/app/home/HomeCover": { MissingCover: () => null },
+  "@/app/lib/markdownHeadings": headings,
+  "@/app/lib/markdownMathPlugins": load("lib/markdownMathPlugins.ts", { "./markdownHeadings": headings }),
+  "./ReadingDialog": { ReadingDialog: () => null },
+});
+
+test("reading formats preserve sanitized footnote links in both directions, tables, math and code", () => {
+  const md = [
+    "## 标准格式", "正文[^1]，再次引用[^1]。", "", "> [!TIP]", "> 提示内容", "",
+    "| 模型 | 得分 |", "| --- | ---: |", "| A | 86 |", "", "- [x] 训练", "",
+    "~~~python", "print(123)", "~~~", "", "$x^2$", "", "![示例](/demo.webp)", "",
+    "[^1]: 我是注释", "", "<script>alert(1)</script>",
+  ].join("\n");
+  const html = renderToStaticMarkup(createElement(Markdown, { reading: true }, md));
+  assert.match(html, /data-callout="tip"/);
+  assert.match(html, /markdown-table-scroll/);
+  assert.match(html, /type="checkbox"/);
+  assert.match(html, /复制代码/);
+  assert.match(html, /放大图片 示例/);
+  assert.match(html, /class="katex"/);
+  assert.doesNotMatch(html, /<script>/);
+  const hrefs = [...html.matchAll(/href="#([^"]+)"/g)].map(match => match[1]);
+  assert.equal(hrefs.length, 4);
+  for (const id of hrefs) assert.ok(html.includes('id="' + id + '"'), id);
+  assert.match(html, /查看注释 1/);
+  assert.match(html, /注释<\/h2>/);
+});
+
+test("notes remain anchored after unrelated edits and do not jump to ambiguous or removed text", () => {
+  const { parseReadingNotes, locateQuote } = load("lib/readingNotes.ts");
+  const note = { id: "note-1", start: 2, quote: "模型", text: "回去看一下实验设置" };
+  assert.deepEqual(parseReadingNotes(JSON.stringify([note])), [note]);
+  assert.deepEqual(parseReadingNotes(null), []);
+  assert.throws(() => parseReadingNotes('[{"quote":"旧记录"}]'));
+  assert.equal(locateQuote("原始模型与模型", note), 2);
+  assert.equal(locateQuote("改动后的模型", note), 4);
+  assert.equal(locateQuote("新模型与旧模型", note), -1);
+  assert.equal(locateQuote("已经删去", note), -1);
+});
+
+test("the arena replay list links to its match and preserves both scores, rating changes and total steps", () => {
+  const { MatchList } = load("arena/components/MatchList.tsx", {
+    "next/link": { __esModule: true, default: "a" },
+    "../types": load("arena/types.ts"),
+  });
+  const html = renderToStaticMarkup(createElement(MatchList, { matches: [{
+    id: "round-a", game_slug: "gomoku", mode: "pve", p1_name: "甲", p2_name: "乙",
+    p1_score: 1, p2_score: 0, total_steps: 29, p1_tag: "rule", p2_tag: "search",
+    p1_rating_before: 1560, p1_rating_after: 1569, p2_rating_before: 1500, p2_rating_after: 1491,
+    termination_reason: "黑方胜",
+  }] }));
+  assert.match(html, /href="\/arena\/matches\/round-a"/);
+  for (const label of ["五子棋大师赛", "1 : 0", "甲", "乙", "+9", "-9", "黑方胜", "29 步"]) assert.ok(html.includes(label));
+  assert.match(renderToStaticMarkup(createElement(MatchList, { matches: [] })), /role="status"/);
+});
+
+function renderHomepage(event) {
+  const articles = Array.from({ length: 9 }, (_, i) => ({ id: String(i), kind: "blog", slug: "a-" + i, title: "文章" + i }));
+  const { HomeSections } = load("home/HomeSections.tsx", {
+    "next/link": { __esModule: true, default: "a" },
+    "@/app/lib/catalog": load("lib/catalog.ts"),
+    "@/app/lib/time": { beijingDateTimeLocal: () => "" },
+    "@/app/lib/useApiResource": { useApiResource: path => ({
+      data: path === "/content" ? articles : path === "/competitions/" + event.slug ? event : [event],
+    }) },
+    "@/app/components/RevealSection": { RevealSection: "section" },
+    "@/app/components/TrackVideo": load("components/TrackVideo.tsx", {
+      "@/app/lib/trackVideoPlayback": load("lib/trackVideoPlayback.ts"),
+    }),
+    "./HomeCover": { HomeCover: ({src}) => typeof src === "string" ? src : null, ArticleCover: () => createElement("span", null, "封面") },
+  });
+  return renderToStaticMarkup(createElement(HomeSections));
+}
+
+test("homepage shows a lead and four more illustrated items, and expands up to three tracks", () => {
+  const event = { id: "c", slug: "c", config: {}, name: "赛事", tracks: [] };
+  for (const count of [1, 2, 3, 4]) {
+    event.tracks = Array.from({ length: count }, (_, i) => ({
+      id: String(i), slug: "track-" + i, name: "赛道" + i, problems: [{ id: String(i), slug: "q-" + i, title: "题目" + i }],
+    }));
+    const html = renderHomepage(event);
+    assert.equal(html.match(/封面/g)?.length, 5);
+    assert.equal(html.match(/class="lab-problem"/g)?.length, count > 3 ? 1 : count);
+    assert.equal(html.includes('aria-label="选择赛道"'), count > 3);
+    assert.equal(html.match(/href="\/problems"/g)?.length, 1);
+  }
+});
+
+test("homepage track demos use the original muted loops with separate controls and respect custom images", () => {
+  const slugs = ["wujie-human-activity-recognition", "wujie-open-world-agent", "wujie-robot-arm-agent"];
+  const event = { id: "c", slug: "wujie-cup-2026", config: {}, name: "无界杯", tracks: slugs.map((slug, i) => ({
+    id: String(i), slug: "track-" + i, name: "赛道" + i, problems: [{ id: String(i), slug, title: "题目" + i }],
+  })) };
+  const html = renderHomepage(event);
+  const videos = html.match(/<video [^>]*>/g);
+  assert.equal(videos.length, 3);
+  for (const [i, key] of ["deep-learning", "world-exploration", "embodied-agent"].entries()) {
+    for (const attr of ['src="/visuals/videos/' + key + '.mp4"', 'poster="/visuals/videos/' + key + '-poster.jpg"',
+      'muted=""', 'loop=""', 'playsinline=""', 'preload="none"']) assert.ok(videos[i].toLowerCase().includes(attr), attr);
+    assert.ok(html.includes('aria-label="播放赛道' + i + '演示视频"'));
+    assert.ok(html.includes('/problems/' + slugs[i] + '"'));
+  }
+  assert.doesNotMatch(html, /<a\b[^>]*>[^<]*<button/);
+  event.tracks[0].problems[0].cover_url = "/my-demo.gif";
+  event.tracks[1].problems[0].statement_md = "![截图](/screenshot.png)";
+  const custom = renderHomepage(event);
+  assert.equal(custom.match(/<video /g).length, 1);
+  assert.ok(custom.includes("/my-demo.gif") && custom.includes("/screenshot.png"));
+});
+
+test("member credits link each public article author once, excluding internal and unpublished names", () => {
+  const { articleAuthors } = load("lib/siteCredits.ts");
+  const item = { kind: "blog", status: "published", author: "青叶", slug: "first" };
+  assert.deepEqual(articleAuthors([
+    item, { ...item, slug: "older", author: " 青叶 " }, { ...item, author: "平台管理员" },
+    { ...item, author: null }, { ...item, author: "sample@example.invalid" },
+    { ...item, author: "甲", status: "draft" }, { ...item, author: "乙", kind: "work" },
+    { ...item, author: "丙", kind: "event", slug: "event" },
+  ]), [{ name: "青叶", slug: "first" }, { name: "丙", slug: "event" }]);
+});

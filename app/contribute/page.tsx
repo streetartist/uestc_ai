@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { FormEvent, useState } from "react";
+import { SignInPrompt } from "@/app/components/SignInPrompt";
 import { AppShell } from "@/app/components/AppShell";
 import { MarkdownEditor } from "@/app/components/MarkdownEditor";
 import { useSession } from "@/app/components/SessionProvider";
@@ -45,13 +46,18 @@ function ContributionForm({ item, saved }: { item?: ContentItem; saved: (id: str
   </form>;
 }
 export default function ContributePage() {
+  const params = useSearchParams();
+  const next = params.get("kind") === "work" ? "/contribute?kind=work" : "/contribute";
   const { user, loading: sessionLoading } = useSession();
   const { data, loading, error, reload } = useApiResource<ContentItem[]>(user ? "/me/contributions" : null);
   const [selected, setSelected] = useState<string | null>(null);
   const toast = useToast();
   const item = data?.find((entry) => entry.id === selected);
+  if (!sessionLoading && !user) return <SignInPrompt title={params.get("kind") === "work" ? "分享作品" : "分享文章与作品"} next={next} sticker="publish">
+    登录后即可撰写和保存草稿，提交审核后可以在个人主页查看进度。
+  </SignInPrompt>;
   return <AppShell title="文章与作品投稿" eyebrow="CONTRIBUTE" >
     {user && <div className="page-intro"><p>分享文章与独立作品，审核通过后公开。</p><Link className="outline-button" href={`/people/${user.id}`}>返回个人主页</Link></div>}
-    {sessionLoading ? <PageLoading /> : !user ? <div className="sign-in-required"><h2>登录后投稿</h2><Link className="primary-button" href="/login?next=/contribute">登录或注册</Link></div> : <div className="contribution-layout"><ContributionForm key={selected ?? "new"} item={item} saved={async (id) => { await reload(); setSelected(id); toast.success("投稿已保存，提交审核的内容通过后公开。"); }} /><aside className="form-panel"><h2>我的投稿</h2><button type="button" className="outline-button" onClick={() => setSelected(null)}>新建投稿</button>{loading ? <PageLoading /> : error ? <PageError message={error} retry={reload} /> : !data?.length ? <EmptyState title="还没有投稿" description="草稿、待审核及已发布内容会显示在这里。" /> : <div className="contribution-list">{data.map((entry) => <div key={entry.id}><button type="button" aria-pressed={selected === entry.id} onClick={() => setSelected(entry.id)}><strong>{entry.title}</strong><StatusPill tone={entry.status === "published" ? "live" : "warm"}>{statuses[entry.status] ?? entry.status}</StatusPill></button>{entry.status === "published" && <Link className="text-button" href={`/news/${entry.slug}`}>查看公开页面</Link>}</div>)}</div>}</aside></div>}
+    {sessionLoading ? <PageLoading /> : <div className="contribution-layout"><ContributionForm key={selected ?? "new"} item={item} saved={async (id) => { await reload(); setSelected(id); toast.success("投稿已保存，提交审核的内容通过后公开。"); }} /><aside className="form-panel"><h2>我的投稿</h2><button type="button" className="outline-button" onClick={() => setSelected(null)}>新建投稿</button>{loading ? <PageLoading /> : error ? <PageError message={error} retry={reload} /> : !data?.length ? <EmptyState title="还没有投稿" description="草稿、待审核及已发布内容会显示在这里。" /> : <div className="contribution-list">{data.map((entry) => <div key={entry.id}><button type="button" aria-pressed={selected === entry.id} onClick={() => setSelected(entry.id)}><strong>{entry.title}</strong><StatusPill tone={entry.status === "published" ? "live" : "warm"}>{statuses[entry.status] ?? entry.status}</StatusPill></button>{entry.status === "published" && <Link className="text-button" href={`/news/${entry.slug}`}>查看公开页面</Link>}</div>)}</div>}</aside></div>}
   </AppShell>;
 }

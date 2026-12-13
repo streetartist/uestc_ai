@@ -1,0 +1,9 @@
+
+:is(.markdown-body, .wmde-markdown) .katex-display {
+  max-width: 100%; overflow-x: auto; overflow-y: hidden; padding-block: 0.3em;
+}
+:is(.markdown-body, .wmde-markdown) .katex-display > .katex { text-align: center; }
+.markdown-formula-help { grid-column: 1 / -1; min-width: 0; font-size: var(--copy-2xs); }
+.markdown-formula-help summary { cursor: pointer; color: var(--coral-dark); }
+.markdown-formula-help p { margin: 8px 0; }
+.markdown-formula-help pre { overflow-x: auto; padding: 12px; background: var(--paper, #f1eee7); }

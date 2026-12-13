@@ -3,7 +3,6 @@
 import { useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import { KineticTypeBackdrop } from "./KineticTypeBackdrop";
 import { getFilmSceneLayout, getFilmSequence, getFilmWindowLayout } from "@/app/lib/scrollFilmLayout";
-import "./scroll-film-intro.css";
 
 function clamp(value: number) {
   return Math.min(1, Math.max(0, value));

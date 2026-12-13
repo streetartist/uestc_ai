@@ -39,7 +39,7 @@ function ProgressForm({ definition, entry, problemId, teamId, reload }: {
   }
   return <form className="checkpoint-form" onSubmit={save}>
     <header><h3>{definition.label}</h3><span>{definition.due_at ? `截止 ${formatBeijing(definition.due_at, { dateStyle: "medium", timeStyle: "short" })}` : "日期待公布"}</span></header>
-    <p>记录代码版本、练习结果和问题。不会运行测评，不消耗测试机会；正式提交仍需在上方完成。</p>
+    <p>记录代码版本、练习结果和问题，供交流反馈与进度跟踪；正式提交仍需在上方完成。</p>
     <label className="form-field"><span>固定代码版本地址（或上传 ZIP）</span><input type="url" placeholder="HTTPS 仓库 commit / release 地址" value={repository} onChange={(event) => setRepository(event.target.value)} disabled={busy || closed} /></label>
     <label className="form-field"><span>进度代码 ZIP · 最多20MB</span><input type="file" accept=".zip" disabled={busy || closed} onChange={(event) => setFile(event.target.files?.[0] ?? null)} /></label>
     {entry?.package_url && <a href={resolveMarkdownUrl(entry.package_url)}>下载已记录版本：{entry.package_name}</a>}

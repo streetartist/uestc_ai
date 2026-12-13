@@ -7,10 +7,12 @@ const read = (path) => readFile(new URL(`../${path}`, import.meta.url), "utf8");
 test("wiki link is defined once and opens in a new tab from the main nav and footer", async () => {
   const links = await read("app/lib/links.ts");
   assert.match(links, /WIKI_URL = "https:\/\/wiki\.uestcai\.top"/);
-  const shell = await read("app/components/AppShell.tsx");
+  const shell = (await Promise.all(["HomeHeader", "MobileNavigation", "HomeFooter"].map(file => read("app/home/" + file + ".tsx")))).join("\n");
+  assert.match(shell, /href: WIKI_URL, label: WIKI_LABEL/);
+  assert.match(shell, /href\.startsWith\("https:\/\/"\)\s*\? <a [^>]*target="_blank" rel="noopener noreferrer"/);
   assert.ok(!shell.includes("https://wiki.uestcai.top"), "URL must come from the constant");
   const anchors = shell.match(/<a [^>]*href=\{WIKI_URL\}[^>]*>/g) ?? [];
-  assert.equal(anchors.length, 2, "one link in the sidebar and one in the footer");
+  assert.equal(anchors.length, 2, "one link in each of the desktop and mobile headers");
   for (const anchor of anchors) {
     assert.match(anchor, /target="_blank"/);
     assert.match(anchor, /rel="noopener noreferrer"/);

@@ -28,7 +28,6 @@ export function VirtualAgentChat({ active, cwd, onExit }: { active: boolean; cwd
     sync(); preference.addEventListener("change", sync);
     return () => preference.removeEventListener("change", sync);
   }, []);
-  useEffect(() => { if (active) inputRef.current?.focus(); }, [active]);
   useEffect(() => {
     if (!active || !pending) return;
     const timer = window.setTimeout(() => dispatch({ type: "tick", id: pending.id }), 24);

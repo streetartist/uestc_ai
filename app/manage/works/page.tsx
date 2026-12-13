@@ -68,7 +68,20 @@ export default function ManageWorksPage() {
   return <AppShell title="作品展示" eyebrow="POST-COMPETITION SHOWCASE">
     {sessionLoading ? <PageLoading /> : !allowed ? <PageError message="当前账户没有作品发布权限。" /> : <>
       <div className="page-intro"><p>比赛结束后明确发布作品介绍。附件与指标分别选择是否公开，可随时撤回。</p></div>
-      <div className="form-panel"><label className="form-field"><span>赛事</span><select value={competitionId} onChange={event => { setCompetition(event.target.value); setWork(""); }}>{catalog.data?.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}</select></label><label className="form-field"><span>正式作品</span><select value={work?.id ?? ""} onChange={event => setWork(event.target.value)}>{works.data?.map(item => <option key={item.id} value={item.id}>{item.title} · {item.team_name}{item.publication?.published ? "（已公开）" : ""}</option>)}</select></label></div>
+      <div className="form-panel form-grid showcase-selection">
+        <label className="form-field"><span>赛事</span>
+          <select value={competitionId} disabled={!catalog.data?.length} onChange={event => { setCompetition(event.target.value); setWork(""); }}>
+            {!catalog.data?.length && <option value="">{catalog.loading ? "正在读取赛事…" : "暂无可选赛事"}</option>}
+            {catalog.data?.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}
+          </select>
+        </label>
+        <label className="form-field"><span>正式作品</span>
+          <select value={work?.id ?? ""} disabled={!works.data?.length} onChange={event => setWork(event.target.value)}>
+            {!works.data?.length && <option value="">{works.loading ? "正在读取作品…" : "暂无正式作品"}</option>}
+            {works.data?.map(item => <option key={item.id} value={item.id}>{item.title} · {item.team_name}{item.publication?.published ? "（已公开）" : ""}</option>)}
+          </select>
+        </label>
+      </div>
       {catalog.error || works.error || settings.error ? <PageError message={catalog.error || works.error || settings.error || "读取失败"} retry={() => void reload()} /> : catalog.loading || works.loading || settings.loading ? <PageLoading /> : !work || !settings.data ? <EmptyState title="还没有正式提交的作品" description="参赛作品正式提交后会出现在这里。" /> : <PublicationForm key={`${work.id}-${JSON.stringify(settings.data)}`} work={work} settings={settings.data} reload={reload} />}
     </>}
   </AppShell>;

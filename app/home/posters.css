@@ -1,0 +1,149 @@
+.paper-poster {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  container-type: size;
+  width: 100%;
+  height: 100%;
+  display: block;
+  color: #152039;
+  line-height: 1;
+  text-align: left;
+  user-select: none;
+}
+.paper-poster .status-mascot {
+  filter: drop-shadow(0 1.8cqmin 1.2cqmin #291e2024);
+}
+
+/* CSS paper folds stay sharp in both the lead story and the small changelog preview. */
+.poster-notice {
+  background: linear-gradient(120deg, #dbf5ff, #86c1ff 43%, #3256e6);
+}
+.poster-notice i {
+  position: absolute;
+  width: 112%;
+  height: 125%;
+  left: 4%;
+  top: 38%;
+  border-radius: 45% 0 0 0;
+  transform-origin: 55% 70%;
+  transform: rotate(calc((var(--n) - 14) * 4deg)) translateY(calc(var(--n) * 1cqh));
+  background: linear-gradient(125deg, #f1fcff 1%, #55acff 20%, #083ede 54%, #131d7e 86%);
+  border-top: .22cqmin solid #efffff;
+  box-shadow: 0 -1.2cqmin 2.5cqmin #00157450;
+}
+.poster-postcard {
+  background: linear-gradient(132deg, #fab375, #eb5826 64%, #9e261d);
+}
+.poster-postcard .postcard {
+  position: absolute;
+  width: 76%;
+  aspect-ratio: 1.5;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%) rotate(-13deg);
+  background: #fff3d5;
+  box-shadow: 0 .5cqmin #f6d79f, 0 4cqmin 6cqmin #6d1c1573;
+}
+.postcard::before {
+  content: "";
+  position: absolute;
+  inset: 15% 10% 15% 52%;
+  border-left: .32cqmin solid #a47950;
+  background: repeating-linear-gradient(transparent 0 27%, #bb8556 27% 29%) right bottom / 86% 62% no-repeat;
+}
+.postcard::after {
+  content: "";
+  position: absolute;
+  top: 11%;
+  right: 7%;
+  width: 11%;
+  aspect-ratio: .8;
+  border: .85cqmin dotted #fff3d5;
+  background: #e65937;
+  outline: .25cqmin solid #e8ba91;
+}
+.postcard .status-mascot { position: absolute; width: 48%; top: 17%; left: 2%; }
+.poster-walk {
+  background: radial-gradient(ellipse at 82% 46%, #bb6ce3, transparent 50%), linear-gradient(140deg, #100e37, #5534ab 54%, #1c134d);
+}
+.poster-bars {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  transform: skewY(-12deg);
+}
+.poster-bars i {
+  width: 1.3%;
+  border-radius: 2cqw;
+  background: linear-gradient(#7797ff, #ffd6fe 49%, #ffa7f5 51%, #a887ed33);
+}
+.poster-festival { background: #fff1ce; color: #34281e; }
+.poster-festival::before, .poster-festival::after {
+  position: absolute;
+  content: "";
+  inset: 0;
+  background: linear-gradient(140deg, #ffbb52 32%, #ed4925 73%);
+  clip-path: polygon(65% 0, 100% 0, 100% 100%, 35% 100%);
+}
+.poster-festival::after {
+  background: linear-gradient(145deg, #ff8648 45%, #d4351c 76%, #9c2c14);
+  clip-path: polygon(65% 0, 100% 0, 100% 100%);
+}
+.poster-festival b {
+  position: absolute;
+  left: 6%;
+  top: 50%;
+  transform: translateY(-50%);
+  font: 800 16cqw/.88 Arial, sans-serif;
+  letter-spacing: -.055em;
+}
+.poster-festival .status-mascot {
+  position: absolute;
+  z-index: 1;
+  width: min(44cqw, 300px);
+  top: 52%;
+  left: 76%;
+  transform: translate(-50%, -50%) rotate(9deg);
+}
+
+/* A single set of sticker prints for the four tracks. */
+.poster-challenge { background: var(--stock); }
+.poster-challenge[data-series="fold"] { --stock: #ffce99; color: #8d3c20; }
+.poster-challenge[data-series="sound"] { --stock: #ade4de; color: #165a61; }
+.poster-challenge[data-series="neon"] { --stock: #35326b; color: #facfff; }
+.poster-challenge[data-series="map"] { --stock: #b9d4fd; color: #224f89; }
+.poster-challenge::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(currentColor .35cqmin, transparent .45cqmin) center / 6cqmin 6cqmin;
+  opacity: .4;
+}
+.poster-challenge[data-series="fold"]::before {
+  background: repeating-linear-gradient(120deg, transparent 0 10cqmin, currentColor 10cqmin 10.35cqmin);
+  opacity: .23;
+}
+.poster-challenge[data-series="sound"] .poster-bars { opacity: .24; transform: none; }
+.poster-challenge[data-series="sound"] i { background: currentColor; width: .8%; }
+.poster-challenge[data-series="neon"]::before {
+  background: repeating-radial-gradient(circle, transparent 0 9cqmin, currentColor 9cqmin 9.45cqmin);
+  opacity: .24;
+}
+.poster-challenge small {
+  position: absolute;
+  top: 8%;
+  left: 7%;
+  font: 600 4.6cqmin/1 ui-monospace, monospace;
+  letter-spacing: .05em;
+}
+.poster-challenge > svg { position: absolute; right: 7%; top: 7%; width: 7cqmin; height: 7cqmin; }
+.poster-challenge .status-mascot {
+  position: absolute;
+  width: min(78cqmin, 270px);
+  left: 50%;
+  top: 54%;
+  transform: translate(-50%, -50%);
+}

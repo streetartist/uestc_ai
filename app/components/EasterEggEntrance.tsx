@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { advanceSequence, ENTRY_SEQUENCE } from "@/app/lib/easterEgg";
 import { EasterEggTerminal } from "@/app/components/EasterEggTerminal";
-import "./easter-egg.css";
+import { focusTerminalInput } from "@/app/lib/terminalFocus";
 
 
 const keyButtons = [
@@ -19,14 +19,17 @@ export function EasterEggEntrance() {
   const [unlocked, setUnlocked] = useState(false);
   const [minimized, setMinimized] = useState(false);
   const [maximized, setMaximized] = useState(false);
+  const [terminalOpen, setTerminalOpen] = useState(false);
 
   function open() {
     setMinimized(false);
+    setTerminalOpen(true);
     if (!dialogRef.current?.open) dialogRef.current?.showModal();
-    dialogRef.current?.querySelector<HTMLElement>("[data-terminal-input]")?.focus();
+    focusTerminalInput(dialogRef.current?.querySelector(".wt-window") ?? null);
   }
   function close() {
     setMinimized(false);
+    setTerminalOpen(false);
     dialogRef.current?.close();
   }
   function feed(code: string) {
@@ -50,6 +53,7 @@ export function EasterEggEntrance() {
       if (next.completed) {
         event.preventDefault();
         setUnlocked(true);
+        setTerminalOpen(true);
         if (!dialogRef.current?.open) dialogRef.current?.showModal();
       }
     };
@@ -63,7 +67,10 @@ export function EasterEggEntrance() {
 
   return <>
     {minimized && <button type="button" className="wt-restore" onClick={open} aria-label="恢复最小化的终端"><span aria-hidden="true">&gt;_</span> Windows Terminal <small>恢复</small></button>}
-    <dialog ref={dialogRef} className={`egg-dialog${unlocked ? " egg-dialog-terminal" : ""}${unlocked && maximized ? " egg-window-maximized" : ""}`} aria-labelledby="egg-title" onCancel={() => setMinimized(false)} onKeyDown={handleDialogKeyDown}>
+    <dialog ref={dialogRef} className={`egg-dialog${unlocked ? " egg-dialog-terminal" : ""}${unlocked && maximized ? " egg-window-maximized" : ""}`} aria-labelledby="egg-title" onCancel={() => { setMinimized(false); setTerminalOpen(false); }} onClose={(event) => { if (!event.currentTarget.open) {
+        setTerminalOpen(false);
+        if (!minimized) { setUnlocked(false); setMaximized(false); }
+      } }} onKeyDown={handleDialogKeyDown}>
       {!unlocked ? <>
         <div className="egg-topline"><span>UESTC / AI — SITE INFO</span><button type="button" aria-label="关闭站点信息" onClick={close}>关闭 ×</button></div>
         <section className="egg-content egg-diagnostic" aria-live="polite">
@@ -80,7 +87,7 @@ export function EasterEggEntrance() {
           <div className="egg-signal" role="status">校验进度 {progress} / {ENTRY_SEQUENCE.length}<span aria-hidden="true">{"●".repeat(progress)}{"○".repeat(ENTRY_SEQUENCE.length - progress)}</span></div>
         </section>
         <div className="egg-footnote">公开站点信息 · 本地键位检测</div>
-      </> : <EasterEggTerminal maximized={maximized} onMaximize={() => setMaximized((value) => !value)} onMinimize={() => { setMinimized(true); dialogRef.current?.close(); }} onClose={close} />}
+      </> : <EasterEggTerminal visible={terminalOpen} maximized={maximized} onMaximize={() => setMaximized((value) => !value)} onMinimize={() => { setMinimized(true); setTerminalOpen(false); dialogRef.current?.close(); }} onClose={close} />}
     </dialog>
   </>;
 }

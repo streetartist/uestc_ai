@@ -1,4 +1,5 @@
-import { AlertCircle, LoaderCircle, SearchX } from "lucide-react";
+import { AlertCircle } from "lucide-react";
+import { StatusMascot } from "@/app/components/StatusMascot";
 
 export function StatusPill({ children, tone = "neutral" }: {
   children: React.ReactNode;
@@ -8,7 +9,7 @@ export function StatusPill({ children, tone = "neutral" }: {
 }
 
 export function PageLoading({ label = "正在读取数据" }: { label?: string }) {
-  return <div className="page-state" aria-live="polite"><LoaderCircle className="spin" size={20} /><strong>{label}</strong><span>内容会在连接平台后自动显示。</span></div>;
+  return <div className="page-state page-state-mascot" role="status"><StatusMascot mood="loading" /><strong>{label}</strong><span>内容会在连接平台后自动显示。</span></div>;
 }
 
 export function PageError({ message, retry }: { message: string; retry?: () => void }) {
@@ -16,10 +17,9 @@ export function PageError({ message, retry }: { message: string; retry?: () => v
 }
 
 export function EmptyState({ title, description }: { title: string; description: string }) {
-  return <div className="page-state"><SearchX size={20} /><strong>{title}</strong><span>{description}</span></div>;
+  return <div className="page-state page-state-mascot"><StatusMascot mood="empty" /><strong>{title}</strong><span>{description}</span></div>;
 }
 
 export function FieldError({ children }: { children?: React.ReactNode }) {
   return children ? <span className="field-error" role="alert">{children}</span> : null;
 }
-

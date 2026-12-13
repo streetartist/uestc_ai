@@ -1,0 +1,47 @@
+.rank-tools .catalog-shortcut { max-width: min(24vw, 340px); text-align: right; }
+.rank-table {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+  font-size: var(--copy-md);
+  margin-top: 40px;
+  font-variant-numeric: tabular-nums;
+}
+.rank-table th, .rank-table td { text-align: left; padding-right: 20px; border-bottom: 1px solid var(--rule); }
+.rank-table th { padding-block: 16px; color: var(--faint); font-size: var(--copy-sm); font-weight: 400; }
+.rank-table td { padding-block: 28px; vertical-align: top; }
+.rank-table th:first-child { width: 10%; }
+.rank-table th:nth-child(2) { width: 40%; }
+.rank-table th:last-child, .rank-table td:last-child { text-align: right; padding-right: 0; width: 12%; }
+.rank-table small { display: block; font-size: var(--copy-sm); color: var(--faint); margin-top: 6px; }
+.rank-table .user-link { color: inherit; }
+.rank-work { display: inline-flex; align-items: baseline; gap: 8px; font-size: var(--copy-2xl); font-weight: 500; line-height: 1.4; }
+.rank-work:hover { text-decoration: underline; text-underline-offset: 4px; }
+.rank-place, .rank-score { font-size: calc(19px + var(--copy-step)); font-weight: 500; line-height: 1.3; }
+.rank-place[data-place="1"] { color: #f5cb79; }
+.rank-place[data-place="2"] { color: #bfcde4; }
+.rank-place[data-place="3"] { color: #e8a987; }
+@media (max-width: 940px) {
+  .rank-tools .catalog-shortcut { max-width: 100%; }
+  .rank-tools + .catalog-scene { margin-top: 19px; }
+}
+@media (max-width: 720px) {
+  .rank-tools .library-tracks { row-gap: 0; }
+  .rank-table { display: block; margin-top: 20px; }
+  .rank-table tbody, .rank-table thead { display: block; }
+  .rank-table tr {
+    display: grid;
+    grid-template-columns: 34px minmax(0, 1fr) 64px;
+    align-items: start;
+    gap: 8px;
+    padding: 20px 0;
+    border-bottom: 1px solid var(--rule);
+  }
+  .rank-table thead tr { padding: 10px 0; }
+  .rank-table :is(th,td):nth-child(n) { padding: 0; width: auto; border: none; }
+  .rank-table th:is(:nth-child(3),:nth-child(4)) { position: absolute; clip-path: inset(100%); }
+  .rank-table :is(th,td):last-child { grid-area: 1 / 3; }
+  .rank-table td:nth-child(3), .rank-table td:nth-child(4) { grid-column: 2 / -1; color: var(--faint); font-size: var(--copy-xs); }
+  .rank-table td:nth-child(n+3) small { display: inline; margin-left: 10px; font-size: inherit; }
+  .rank-place, .rank-score, .rank-work { font-size: var(--copy-xl); }
+}

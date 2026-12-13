@@ -1,0 +1,244 @@
+/* The marker's resting position is CSS. The transition hook only moves it between links. */
+.lab .lab-nav-indicator { pointer-events: none; transform-origin: left center; transition: none; }
+@media (prefers-reduced-motion: no-preference) {
+  /* Direct links and full loads (including sign-in redirects) can paint before React. */
+  .lab > #main-content:not([data-client-route]) {
+    animation: page-open .68s cubic-bezier(.28,.64,.2,1) backwards;
+  }
+  @keyframes page-open {
+    from { opacity: .18; translate: 0 clamp(48px, 7svh, 80px); }
+    to { opacity: 1; translate: none; }
+  }
+  /* Fast navigations never display progress. A slower one gets a single soft stroke. */
+  :root[data-route-pending] .lab-header::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 0;
+    height: 2px;
+    pointer-events: none;
+    opacity: 0;
+    transform-origin: left;
+    background: linear-gradient(90deg, transparent, #aae1ff 72%, #99f6d7);
+    animation: route-loading 2.35s cubic-bezier(.18,.65,.3,1) .14s both;
+  }
+  @keyframes route-loading {
+    0% { opacity: 0; transform: scaleX(.025); }
+    13% { opacity: .85; }
+    78% { opacity: .7; }
+    100% { opacity: 0; transform: scaleX(.94); }
+  }
+  .lab main[data-returning] { --content-offset: -34px; --label-offset: -14px; --cover-start: 70% 0 0; }
+  @keyframes content-arrive {
+    from { opacity: .05; translate: 0 var(--content-offset, 34px); }
+    to { opacity: 1; translate: 0 0; }
+  }
+  @keyframes label-arrive {
+    from { opacity: .38; translate: 0 var(--label-offset, 14px); }
+    to { opacity: 1; translate: 0 0; }
+  }
+  .lab :is(.catalog-title, .site-heading, .auth-layout > header, .sign-in-prompt h1) {
+    animation: label-arrive .52s var(--ease) backwards;
+  }
+  /* Filtering changes only the result region. Stable keys preserve the search field and focus. */
+  .lab :is(.journal, .library-results, .problem-directory, .track-directory) > :nth-of-type(-n+12):not(.sr-only),
+  .lab .rank-table {
+    animation: content-arrive .62s var(--ease) var(--item-delay, 60ms) backwards;
+  }
+  .lab :is(.journal, .library-results, .problem-directory, .track-directory) > :nth-of-type(2) { --item-delay: 135ms; }
+  .lab :is(.journal, .library-results, .problem-directory, .track-directory) > :nth-of-type(3) { --item-delay: 210ms; }
+  .lab :is(.journal, .library-results, .problem-directory, .track-directory) > :nth-of-type(4) { --item-delay: 275ms; }
+  .lab :is(.journal, .library-results, .problem-directory, .track-directory) > :nth-of-type(n+5) { --item-delay: 330ms; }
+  /* The cover crops open inside its reserved box. Keep links and controls clickable
+     throughout the animation, even on very fast consecutive navigations. */
+  @keyframes cover-open {
+    from { clip-path: inset(var(--cover-start, 0 0 70%)); scale: 1.115; }
+    to { clip-path: inset(0); scale: 1; }
+  }
+  .lab :is(.event-feature, .competition-overview, .public-detail-shell,
+           .journal article:nth-of-type(-n+4), .library-results > :nth-child(-n+6)) .lab-cover > .lab-cover-image {
+    animation: cover-open .82s cubic-bezier(.23,.72,.21,1) var(--item-delay, 80ms) backwards;
+  }
+  .lab .lab-cover:focus-within > .lab-cover-image { animation: none; }
+  .lab .auth-form[data-mode] :is(.registration-exempt,.field-error,.inline-alert),
+  .lab .auth-fields > .form-field {
+    animation: label-arrive .38s var(--ease) backwards;
+  }
+  .lab :is(.library-tracks, .lab-filters) button { position: relative; }
+  .lab :is(.library-tracks, .lab-filters) button[aria-pressed="true"]::after {
+    content: "";
+    position: absolute;
+    pointer-events: none;
+    transform-origin: center left;
+    animation: selection-glide .48s var(--ease) backwards;
+    translate: var(--marker-pull, 0) 0;
+  }
+  .lab .library-tracks button[aria-pressed="true"]::after {
+    inset: auto 0 2px;
+    height: 2px;
+    background: currentColor;
+  }
+  .lab .lab-filters button[aria-pressed="true"] { background: transparent; }
+  .lab .lab-filters button[aria-pressed="true"]::after {
+    inset: 0;
+    background: #ffffff24;
+    border-radius: inherit;
+  }
+  @keyframes selection-glide {
+    from { transform: translateX(var(--marker-from, 0)) scaleX(var(--marker-scale, 1)); }
+    to { transform: none; }
+  }
+  .lab .auth-form .segmented-control { position: relative; isolation: isolate; gap: 0; }
+  .lab .auth-form .segmented-control::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: 4px auto 4px 4px;
+    width: calc(50% - 4px);
+    border-radius: inherit;
+    background: var(--ink);
+    transition: translate .45s var(--ease), opacity .2s;
+  }
+  .lab .auth-form[data-mode="register"] .segmented-control::before { translate: 100% 0; }
+  .lab .auth-form[data-mode="reset"] .segmented-control::before { opacity: 0; }
+  .lab .auth-form .segmented-control button.selected { background: transparent; box-shadow: none; }
+  /* Data can arrive after the route transition, especially for signed-in pages.
+     Use opacity alone on surfaces containing fixed dialogs and sticky toolbars. */
+  @keyframes panel-arrive { from { opacity: .1; } to { opacity: 1; } }
+  .lab :is(.person-header, .person-overview, .person-settings, .person-cards,
+           .dashboard-section, .editor-layout, .manage-form, .problem-editor-layout,
+           .evaluation-editor, .work-layout, .submission-layout, .contribution-layout,
+           .reading-detail-page, .review-form, .form-panel, .ai-table-wrap,
+           .arena-table-wrap, .arena-two-col, .arena-matches-grid, .arena-code-block,
+           .page-state, .site-prompt, .dialog-layer) {
+    animation: panel-arrive .48s var(--ease) .06s backwards;
+  }
+  .lab .dialog-layer { animation-delay: 0s; animation-duration: .2s; }
+  .lab .confirm-dialog { animation: content-arrive .38s var(--ease) backwards; }
+  .lab :is(.workspace-page, .public-detail-shell, .person-page) :is(.page-intro, .section-header, .review-search, .form-panel > h2) {
+    animation: label-arrive .5s var(--ease) .08s backwards;
+  }
+  .lab .theme-switch-thumb { transition: transform .26s var(--ease); }
+  .lab :is(.library-tracks, .admin-tabs, .workspace-nav, .segmented-control,
+           .community-tabs, .ai-tabs, .arena-tabs) > :is(a,button) {
+    transition: color .2s, border-color .24s, background-color .24s;
+  }
+  .lab :is(.lab-button,.primary-button,.outline-button,.lab-event-action,.lab-login,.emote-choices button) {
+    transition: background-color .24s, border-color .24s, color .24s, scale .17s var(--ease);
+  }
+  .lab :is(.lab-button,.primary-button,.outline-button,.lab-event-action,.lab-login,.emote-choices button):active:not(:disabled) {
+    scale: .956;
+  }
+  .lab :is(.site-back,.catalog-shortcut,.lab-heading a,.primary-button,.lab-event-action,.track-directory a) > svg {
+    transition: translate .3s var(--ease), color .25s;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .lab :is(.catalog-shortcut,.lab-heading a,.primary-button,.lab-event-action,.track-directory a):hover > svg:last-child {
+      translate: 5px 0;
+    }
+    .lab .site-back:hover > svg { translate: -5px 0; }
+    .lab .emote-choices button img { transition: translate .45s var(--ease); }
+    .lab .emote-choices button:hover img { translate: 0 -6px; }
+  }
+}
+
+/* Horizontal gestures belong only to content with an adjacent selector.
+   Vertical scrolling, zoom, table scrolling and form controls remain native. */
+.lab :is(.library-tracks, .lab-filters) {
+  position: relative;
+  scroll-margin-top: calc(var(--bar) + 20px);
+}
+.lab main:has(:is(.library-tracks, .lab-filters, .emote-collection)) { overflow-x: clip; }
+.lab :is(.journal, .library-results, .catalog-scene, .catalog-state, .lab-track-content, .emote-current .status-mascot) {
+  /* The mascot image is normally decorative. Here it doubles as a swipe surface. */
+  pointer-events: auto;
+  touch-action: pan-y pinch-zoom;
+}
+.lab [data-dragging] { cursor: grabbing; user-select: none; }
+.lab [data-dragging] a { cursor: inherit; }
+
+/* A single boundary drives BOTH neighbors. Scrubbing back up reverses
+   the exact same frames, with no wheel handler, snap points or timers. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (timeline-scope: --news) and (animation-timeline: view()) {
+    .lab > main:has(.lab-hero) { timeline-scope: --news, --event, --tracks; }
+    .lab-news { view-timeline: --news block; }
+    .lab-poster { view-timeline: --event block; }
+    .lab-catalog { view-timeline: --tracks block; }
+    @keyframes bring-forward {
+      from { opacity: .2; translate: 0 clamp(52px, 8svh, 104px); scale: .95; }
+      to { opacity: 1; translate: none; scale: 1; }
+    }
+    @keyframes recede {
+      from { opacity: 1; translate: none; scale: 1; }
+      to { opacity: .54; translate: 0 -32px; scale: .94; }
+    }
+    .lab-hero, .lab-news, .lab-poster, .lab-catalog {
+      animation-duration: auto;
+      animation-timing-function: linear;
+      transform-origin: center 48%;
+    }
+    .lab-hero {
+      transform-origin: center bottom;
+      animation-name: recede;
+      animation-timeline: view(block 0px);
+      animation-range: exit 3% exit 69%;
+      animation-fill-mode: forwards;
+    }
+    .lab-news, .lab-poster {
+      animation-name: bring-forward, recede;
+      animation-timeline: --news, --event;
+      animation-range: entry 0% entry 46%, entry 10% entry 67%;
+      animation-fill-mode: both, forwards;
+    }
+    .lab-poster { animation-timeline: --event, --tracks; }
+    .lab-catalog {
+      animation-name: bring-forward;
+      animation-timeline: --tracks;
+      animation-range: entry 0% entry 43%;
+      animation-fill-mode: both;
+    }
+    .lab :is(.lab-hero, .lab-news, .lab-poster, .lab-catalog):has(:focus-visible) {
+      animation-name: none;
+    }
+    /* Long pages get the same pacing at section boundaries. Never transform
+       form or editor parents: they can contain viewport-positioned dialogs. */
+    @keyframes section-pass {
+      entry 0% { opacity: .26; translate: 0 60px; scale: .965; }
+      entry 42%, exit 65% { opacity: 1; translate: none; scale: 1; }
+      exit 100% { opacity: .45; translate: 0 -28px; scale: .965; }
+    }
+    .lab :is(.about-directions, .about-release, .about-feature, .about-community,
+             .catalog-guide, .detail-section, .event-tracks, .event-directory .event-feature,
+             .person-history, .emote-examples, .lab-footer-main, .lab-footer-bottom,
+             .work-main > section, .reading-detail-page .markdown-body > :is(h2,figure,blockquote),
+             .arena-step-card, .arena-match-card, .workspace-page .team-entry,
+             .workspace-page .content-section > .section-header, .workspace-page .dashboard-section > .section-header,
+             .community-cards > article, .workspace-page .page-intro, .work-aside > section,
+             .problem-content > section, .lab-poster figure, .lab-cards > a > .lab-cover):not(:has(:focus-visible)) {
+      animation: section-pass linear both;
+      animation-duration: auto;
+      animation-timeline: view(block var(--bar) 0px);
+    }
+    /* Route time controls the initial stagger, the viewport controls every
+       later entry from either side, even after filtering or scrolling back. */
+    .lab :is(.journal, .library-results, .problem-directory, .track-directory) > :is(article,a):not(:focus-within) {
+      animation-name: section-pass, content-arrive;
+      animation-timing-function: linear, var(--ease);
+      animation-duration: auto, .62s;
+      animation-delay: 0s, var(--item-delay, 60ms);
+      animation-fill-mode: both, backwards;
+      animation-timeline: view(block var(--bar) 0px), auto;
+    }
+    .lab :is(.journal, .library-results, .problem-directory, .track-directory) > :is(article,a):nth-of-type(n+13) {
+      animation-name: section-pass;
+    }
+    /* Each story gets its own entry on tall phone layouts. */
+    @media (max-width: 820px) {
+      .lab .lab-stories .lab-article:not(:focus-within) {
+        animation: section-pass linear both;
+        animation-duration: auto;
+        animation-timeline: view(block var(--bar) 0px);
+      }
+    }
+  }
+}

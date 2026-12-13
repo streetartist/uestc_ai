@@ -20,3 +20,9 @@
 
 
 历史参考：third_party/openai-codex/ 中的快照、LICENSE 与 NOTICE 仅作为先前方案的参考归档，不被当前虚拟 Agent 的界面或命令使用。
+
+## 表情、彩蛋与赛道示例
+
+`public/mascot/` 收录社团提供的 AI 娘表情及其衍生素材，`public/terminal/naiwa.png` 用于虚拟终端彩蛋。这些图片与站点标识不包含在软件的 MIT 授权范围内。
+
+`public/visuals/videos/` 中的赛道演示与静态封面来自 CUHK-X、MineDojo 与 LIBERO。来源和处理方式见 [sources.json](public/visuals/videos/sources.json)。素材的权利归各自权利人所有。

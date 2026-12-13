@@ -1,9 +1,12 @@
 "use client";
 
 import { PrefetchLink as Link } from "@/app/components/PrefetchLink";
-import { useParams } from "next/navigation";
-import { ArrowLeft, ArrowRight, Cpu, ExternalLink, FileCheck2, Gauge, Scale } from "lucide-react";
+import { useParams, useRouter } from "next/navigation";
+import { useEffect } from "react";
+import { ArrowLeft, ArrowRight, Cpu, ExternalLink, FileCheck2, Scale } from "lucide-react";
 import { AppShell } from "@/app/components/AppShell";
+import { HomeCover } from "@/app/home/HomeCover";
+import { hasInlineCover, problemCover } from "@/app/lib/catalog";
 import { Markdown } from "@/app/components/Markdown";
 import { useSession } from "@/app/components/SessionProvider";
 import { PageError, PageLoading, StatusPill } from "@/app/components/ui";
@@ -19,30 +22,45 @@ const fieldLabels: Record<string, string> = {
 export default function ProblemPage() {
   const params = useParams<{ competitionSlug: string; trackSlug: string; problemSlug: string }>();
   const { competitionSlug, trackSlug, problemSlug } = params;
+  const router = useRouter();
   const { user, loading: sessionLoading } = useSession();
   const { data, loading, error, reload } = useApiResource<ProblemDetail>(problemSlug ? `/problems/${problemSlug}` : null);
-  const { data: registrations, loading: registrationsLoading } = useApiResource<Registration[]>(user ? "/me/registrations" : null);
-  const registered = Boolean(registrations?.some((item) => item.competition_id === data?.competition.id && (item.track_id === data?.track.id || item.track_id === null)));
-  const callout = !user
-    ? { title: "准备好提交？", copy: "先登录，并为队伍报名当前赛道。", href: `/login?next=${encodeURIComponent(`/submit/${data?.slug ?? ""}`)}`, action: "登录后提交" }
-    : registered
-      ? { title: "队伍已报名", copy: "你的队伍已经报名这个赛道，可以直接提交或更新作品。", href: `/submit/${data?.slug ?? ""}`, action: "提交这个题目" }
-      : { title: "还差一步报名", copy: "你的队伍还没有报名这个赛道，报名后即可提交。", href: `/submit/${data?.slug ?? ""}`, action: "报名并提交" };
+  const { data: registrations } = useApiResource<Registration[]>(user ? "/me/registrations" : null);
+  const trackHref = data && !error && (data.slug === problemSlug || data.id === problemSlug)
+    ? `/competitions/${data.competition.slug}/tracks/${data.track.slug}` : null;
+  const canonicalHref = data && trackHref
+    && (competitionSlug !== data.competition.slug || trackSlug !== data.track.slug || problemSlug !== data.slug)
+    ? `${trackHref}/problems/${data.slug}`
+    : null;
+  useEffect(() => {
+    if (canonicalHref) router.replace(canonicalHref + window.location.search + window.location.hash);
+  }, [canonicalHref, router]);
+  const cover = data && problemCover(data.competition.slug, data);
+  const needsRegistration = user && data && registrations && !registrations.some(
+    (item) => item.competition_id === data.competition.id && (item.track_id === data.track.id || item.track_id === null),
+  );
+  const formHref = `/submit/${data?.slug ?? ""}`;
+  const calloutHref = !sessionLoading && !user ? `/login?next=${encodeURIComponent(formHref)}` : formHref;
   return (
-    <AppShell variant="detail" title={data?.title ?? "题目详情"} eyebrow={data?.code ?? "PROBLEM"} actions={<Link className="outline-button" href={`/competitions/${competitionSlug}/tracks/${trackSlug}`}><ArrowLeft size={15} />返回赛道</Link>}>
-      {loading ? <PageLoading /> : error || !data ? <PageError message={error || "题目不存在。"} retry={reload} /> : (
+    <AppShell variant="detail" title={data?.title ?? "题目详情"} eyebrow={data?.code ?? "PROBLEM"} actions={trackHref && !canonicalHref && <Link className="outline-button" href={trackHref}><ArrowLeft size={15} />返回赛道</Link>}>
+      {loading || canonicalHref ? <PageLoading /> : error || !data ? <PageError message={error || "题目不存在。"} retry={reload} /> : (
         <div className="problem-layout">
           <div className="problem-content">
             <div className="problem-summary"><StatusPill tone={data.status === "published" ? "live" : "warm"}>{data.status === "published" ? "正式赛题" : "候选题目"}</StatusPill><p>{data.summary}</p></div>
+            {cover && !hasInlineCover(cover, data.statement_md) && <div className="lab-cover"><HomeCover src={cover} /></div>}
             <Markdown>{stripRepeatedLead(data.statement_md ?? "题面正在整理。", data.title, data.summary)}</Markdown>
-            <section className="detail-section"><h2>提交材料</h2><div className="requirement-list">{(data.submission_schema.fields ?? []).map((field) => { const spec = data.submission_schema.field_definitions?.[field]; return <div key={field}><FileCheck2 size={16} /><span><strong>{spec?.label || fieldLabels[field] || field}{spec?.required ? "（必填）" : ""}</strong><small>{spec?.help || "在作品表单中填写"}</small></span></div>; })}{data.submission_schema.attachments?.map((item) => <div key={`attachment-${item.key}`}><FileCheck2 size={16} /><span><strong>{item.label}{item.min_count > 0 ? "（必交）" : "（可选）"}</strong><small>{item.extensions.map((ext) => `.${ext}`).join(" / ")}；{item.min_count}—{item.max_count} 个附件</small></span></div>)}</div></section>
+            <section className="detail-section"><h2>提交材料</h2><div className="requirement-list">{(data.submission_schema.fields ?? []).map((field) => { const spec = data.submission_schema.field_definitions?.[field]; return <div key={field}><FileCheck2 size={16} /><span><strong>{spec?.label || fieldLabels[field] || field}{spec?.required ? "（必填）" : ""}</strong><small>{spec?.help || "在作品表单中填写"}</small></span></div>; })}{data.submission_schema.attachments?.map((item) => <div key={`attachment-${item.key}`}><FileCheck2 size={16} /><span><strong>{item.label}{item.min_count > 0 ? "（必交）" : "（可选）"}</strong><small>{item.extensions.map((ext) => `.${ext}`).join(" / ")}；{item.min_count === item.max_count ? item.min_count : `${item.min_count}—${item.max_count}`} 个附件</small></span></div>)}</div></section>
             {data.evaluation_config?.adapter && <section className="detail-section"><h2>程序运行</h2><p>请随作品上传一个 .zip 程序包。运行任务：{data.evaluation_config.task}；运行 {data.evaluation_config.resources?.episodes} 次。运行指标会显示在作品页，供评委参考。</p></section>}
-            <section className="detail-section"><h2>{data.scoring_config.online_score_label ? `${data.scoring_config.online_score_label}评分构成` : "评分构成"}</h2>{data.scoring_config.external_score_label && <p>最终成绩：{data.scoring_config.online_score_label || "在线评审"} ×{100 - (data.scoring_config.external_weight_percent ?? 0)}% ＋{data.scoring_config.external_score_label} ×{data.scoring_config.external_weight_percent ?? 0}%。</p>}<div className="rubric-list">{Object.entries(data.judging_schema.rubric ?? {}).map(([name, weight]) => <div key={name}><span>{fieldLabels[name] ?? name}</span><i /><strong>{Math.round(weight * 100)}%</strong></div>)}</div></section>
+            <section className="detail-section"><h2>{data.scoring_config.online_score_label ? `${data.scoring_config.online_score_label}评分构成` : "评分构成"}</h2><p>人工评分项录入实际得分；自动评分项由测评结果计算。各项得分相加，不再按评委加权。</p><div className="rubric-list">{Object.entries(data.judging_schema.rubric ?? {}).map(([name, weight]) => <div key={name}><span>{fieldLabels[name] ?? name}</span><i /><strong>{Math.round(weight * 100)}%</strong></div>)}</div></section>
           </div>
           <aside className="problem-aside">
-            <dl className="facts-list"><div><dt><Gauge size={15} />难度</dt><dd>{data.difficulty}/5</dd></div><div><dt><Cpu size={15} />算力建议</dt><dd>{data.compute_note || "按题目说明"}</dd></div><div><dt><Scale size={15} />运行方式</dt><dd>{data.evaluation_config?.adapter ? "独立环境运行" : "上传材料"}</dd></div></dl>
+            <dl className="facts-list"><div><dt><Cpu size={15} />算力</dt><dd>{data.compute_note || "按题目说明"}</dd></div><div><dt><Scale size={15} />运行方式</dt><dd>{data.evaluation_config?.adapter ? "独立环境运行" : "上传材料"}</dd></div></dl>
             {data.source_url && <a className="source-link" href={data.source_url} target="_blank" rel="noreferrer">查看外部资料 <ExternalLink size={14} /></a>}
-            <div className="submit-callout"><span>{sessionLoading || (user && registrationsLoading) ? "正在确认报名状态…" : callout.title}</span><p>{callout.copy}</p><Link className="primary-button" href={callout.href}>{callout.action} <ArrowRight size={16} /></Link></div>
+            <div className="submit-callout">
+              <span>{needsRegistration ? "赛道报名" : "参赛表单"}</span>
+              <p>{needsRegistration ? "选择参赛队伍并确认报名。作品可以稍后提交。" : "在表单中报名赛道或填写作品资料。"}</p>
+              <Link className="primary-button" href={calloutHref}>{needsRegistration ? "前往报名" : "打开参赛表单"} <ArrowRight size={16} /></Link>
+            </div>
           </aside>
         </div>
       )}

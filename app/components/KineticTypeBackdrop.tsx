@@ -1,8 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { ParticleTextCanvas } from "./ParticleTextCanvas";
-import "./kinetic-type-backdrop.css";
+import { DeferredParticleCanvas as ParticleTextCanvas } from "./DeferredParticleCanvas";
 
 export function KineticTypeBackdrop({ progress = 1 }: { progress?: number }) {
   return (
