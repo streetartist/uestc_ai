@@ -1,14 +1,14 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { Check, ChevronDown, Link2, List, ArrowUp } from "lucide-react";
 import { copyText } from "@/app/lib/clipboard";
 import { Markdown } from "@/app/components/Markdown";
 import { ArticleNotes } from "./ArticleNotes";
 import { useSession } from "./SessionProvider";
-import { keepOutlineEntryVisible } from "@/app/lib/outlineScroll";
+import { chapterView, keepOutlineEntryVisible, outlineLabel } from "@/app/lib/outlineScroll";
 
-type OutlineItem = { id: string; text: string; level: 2 | 3 };
+type OutlineItem = { id: string; text: string; level: 2 | 3; label?: ReturnType<typeof outlineLabel> };
 
 export function readingMinutes(markdown: string) {
   const text = markdown.replace(/```[\s\S]*?```|~~~[\s\S]*?~~~/g, " ").replace(/[#>*_`~\-|[\]()]/g, " ");
@@ -23,6 +23,8 @@ export function ArticleReader({ articleId, markdown, className = "markdown-body 
   const notesKey = "uestc:article-notes:" + (user?.id || "guest") + ":" + articleId;
   // Keep rendered text nodes stable as progress and section highlighting change.
   const content = useMemo(() => <Markdown className={className} reading leadImage={leadImage}>{markdown}</Markdown>, [className, markdown, leadImage]);
+  const outlineId = useId();
+  const [expanded, setExpanded] = useState(true);
   const desktopOutline = useRef<HTMLOListElement>(null);
   const menu = useRef<HTMLDetailsElement>(null);
   const [copyState, setCopyState] = useState<"idle" | "copied" | "error">("idle");
@@ -43,6 +45,10 @@ export function ArticleReader({ articleId, markdown, className = "markdown-body 
   const [outline, setOutline] = useState<OutlineItem[]>([]);
   const [activeId, setActiveId] = useState("");
   const [progress, setProgress] = useState(0);
+  const [chaptersOnly, setChaptersOnly] = useState(false);
+  const { chapters, current } = useMemo(() => chapterView(outline, activeId), [outline, activeId]);
+  const canFilter = outline.length >= 10 && chapters.length > 1 && chapters.length < outline.length;
+  const filter = canFilter && chaptersOnly;
 
   useEffect(() => {
     const element = root.current;
@@ -73,6 +79,9 @@ export function ArticleReader({ articleId, markdown, className = "markdown-body 
     };
     const followHash = () => {
       destination = headings.find(heading => "#" + encodeURIComponent(heading.id) === window.location.hash);
+      // A smooth scroll may travel through dozens of headings. Keep the chosen
+      // link highlighted until the reader interrupts or resumes scrolling.
+      if (destination) setActiveId(destination.id);
       settleJump();
     };
     const followLink = (event: MouseEvent) => {
@@ -90,20 +99,27 @@ export function ArticleReader({ articleId, markdown, className = "markdown-body 
     };
     const gestures = ["wheel", "touchstart", "pointerdown", "keydown"] as const;
     const update = () => {
-      const top = window.innerWidth <= 820 ? 88 : 120;
-      let current = headings[0]?.id ?? "";
-      for (const heading of headings) {
-        if (heading.getBoundingClientRect().top > top + 16) break;
-        current = heading.id;
+      const top = headings.length ? parseFloat(getComputedStyle(headings[0]).scrollMarginTop) : 120;
+      if (!destination) {
+        let section = headings[0]?.id ?? "";
+        for (const heading of headings) {
+          if (heading.getBoundingClientRect().top > top + 16) break;
+          section = heading.id;
+        }
+        setActiveId(section);
       }
-      setActiveId(current);
       const bounds = body.getBoundingClientRect();
       const distance = bounds.height - Math.max(1, window.innerHeight - top);
       setProgress(distance > 0 ? Math.round(Math.min(1, Math.max(0, (top - bounds.top) / distance)) * 100) : bounds.top < window.innerHeight ? 100 : 0);
     };
     let frame = window.requestAnimationFrame(() => {
       frame = 0;
-      setOutline(headings.map(heading => ({ id: heading.id, text: heading.textContent?.trim() ?? "", level: heading.tagName === "H3" ? 3 : 2 })));
+      let chapter = 0;
+      setOutline(headings.map(heading => {
+        const text = heading.textContent?.trim() ?? "";
+        const level = heading.tagName === "H3" ? 3 : 2;
+        return { id: heading.id, text, level, label: level === 2 ? outlineLabel(text, ++chapter) : undefined };
+      }));
       update();
     });
     const schedule = () => {
@@ -137,29 +153,54 @@ export function ArticleReader({ articleId, markdown, className = "markdown-body 
   useEffect(() => {
     const list = desktopOutline.current;
     const entry = list?.querySelector<HTMLElement>('a[aria-current="location"]');
-    if (list && entry) keepOutlineEntryVisible(list, entry);
-  }, [activeId, outline]);
+    if (!list || !entry || !expanded) return;
+    // Keep the active entry visible on resize and when reopening a long outline.
+    const resize = new ResizeObserver(() => keepOutlineEntryVisible(list, entry));
+    resize.observe(list);
+    return () => resize.disconnect();
+  }, [activeId, outline, expanded, filter]);
 
   function sections(desktop = false) {
-    return <ol ref={desktop ? desktopOutline : undefined}>{outline.map(item => <li key={item.id} className={item.level === 3 ? "level-3" : "level-2"}><a href={`#${encodeURIComponent(item.id)}`} aria-current={activeId === item.id ? "location" : undefined}>{item.text}</a></li>)}</ol>;
+    const items = desktop && filter ? chapters : outline;
+    const selected = desktop && filter ? current : activeId;
+    return <ol id={desktop ? outlineId : undefined} ref={desktop ? desktopOutline : undefined}
+      hidden={desktop && !expanded}>
+      {items.map(item => {
+        const label = item.label;
+        return <li key={item.id} className={item.level === 3 ? "level-3" : "level-2"}>
+          <a href={`#${encodeURIComponent(item.id)}`} aria-current={selected === item.id ? "location" : undefined}
+            aria-label={label ? item.text : undefined}>
+            {label ? <>
+              <span className="toc-number" aria-hidden="true">{label.number}</span>
+              <span>{label.title}{label.detail && <span className="toc-detail">{label.detail}</span>}</span>
+            </> : item.text}
+          </a>
+        </li>;
+      })}
+    </ol>;
   }
 
   return <div className="article-reader" ref={root}>
     <div className="article-reader-main">
-      <div className="article-reader-meta">
-        {outline.length > 1 && <details ref={menu} className="article-toc-mobile" onKeyDown={event => {
+      <div className="article-reader-meta" role="group" aria-label="阅读工具">
+        {outline.length > 1 && <details ref={menu} className="article-toc-mobile" onToggle={event => {
+          const list = event.currentTarget.querySelector("ol");
+          const entry = list?.querySelector<HTMLElement>("a[aria-current]");
+          if (event.currentTarget.open && list && entry) keepOutlineEntryVisible(list, entry);
+        }} onKeyDown={event => {
           if (event.key === "Escape") {
             event.currentTarget.open = false;
             event.currentTarget.querySelector("summary")?.focus();
           }
         }}>
-          <summary>文章目录<ChevronDown size={15} aria-hidden="true" /></summary>
+          <summary><List size={17} aria-hidden="true" />文章目录<ChevronDown size={15} aria-hidden="true" /></summary>
           {sections()}
         </details>}
         {!loading && <ArticleNotes key={notesKey} reader={root} storageKey={notesKey} />}
-        <button type="button" onClick={copyArticle} aria-live="polite">
+        <button type="button" onClick={copyArticle} aria-live="polite" data-copied={copyState === "copied"}
+          title={copyState === "error" ? "请复制地址栏链接" : undefined}>
           {copyState === "copied" ? <Check size={15} aria-hidden="true" /> : <Link2 size={15} aria-hidden="true" />}
-          {copyState === "copied" ? "已复制" : copyState === "error" ? "请复制地址栏链接" : "复制链接"}
+          {copyState === "copied" ? "复制成功" : copyState === "error" ? "复制失败" : "复制链接"}
         </button>
       </div>
       {cover}
@@ -167,8 +208,27 @@ export function ArticleReader({ articleId, markdown, className = "markdown-body 
       <footer className="article-reader-end"><span>读到这里，下一次探索刚刚开始。</span><button className="text-button" onClick={() => root.current?.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth", block: "start" })}>回到正文顶部<ArrowUp size={15} aria-hidden="true" /></button></footer>
     </div>
     <aside className="article-reading-aside">
-      {outline.length > 1 && <nav className="article-toc" aria-label="文章目录"><strong><List size={16} aria-hidden="true" />本篇目录<span>{outline.length} 节</span></strong>{sections(true)}</nav>}
-      <div className="article-reading-progress"><div><span>阅读进度</span><span>{progress}%</span></div><div className="article-progress-track" role="progressbar" aria-label="文章阅读进度" aria-valuenow={progress} aria-valuemin={0} aria-valuemax={100}><span style={{ width: `${progress}%` }} /></div></div>
+      <div className="article-reading-progress">
+        <div>
+          {outline.length > 1 ?
+            <button type="button" aria-expanded={expanded} aria-controls={outlineId} onClick={() => setExpanded(open => !open)}>
+              本篇目录<ChevronDown size={16} aria-hidden="true" />
+            </button> : <span>阅读进度</span>}
+          <span>已读 {progress}%</span>
+        </div>
+        <div className="article-progress-track" role="progressbar" aria-label="文章阅读进度"
+          aria-valuenow={progress} aria-valuemin={0} aria-valuemax={100}>
+          <span style={{ transform: `scaleX(${progress / 100})` }} />
+        </div>
+      </div>
+      {outline.length > 1 && <nav className="article-toc" aria-label="文章目录">
+        {expanded && canFilter && <div className="toc-filter">
+          <span>{filter ? chapters.length + " 章" : outline.length + " 节"}</span>
+          <button type="button" aria-controls={outlineId} aria-pressed={filter}
+            onClick={() => setChaptersOnly(only => !only)}>只看章节<Check size={14} aria-hidden="true" /></button>
+        </div>}
+        {sections(true)}
+      </nav>}
     </aside>
   </div>;
 }
