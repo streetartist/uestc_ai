@@ -100,16 +100,6 @@
 }
 @media (width < 1440px) {
   .journal-detail-page .article-reading-aside { display: none; }
-  .journal-detail-page .article-reader-meta:has(.article-toc-mobile) {
-    position: sticky;
-    top: var(--bar);
-    background: var(--paper);
-    padding-block: 8px;
-    margin-block-start: 24px;
-  }
-  .journal-detail-page:has(.article-toc-mobile) .article-reader-main .article-body :is(h2, h3) {
-    scroll-margin-top: calc(var(--bar) + 76px);
-  }
 }
 .public-detail-shell .journal-detail-page .article-reader-main > .article-body {
   color: var(--ink-2);
