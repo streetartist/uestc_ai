@@ -47,51 +47,37 @@
 .journal-detail-page .article-reader-meta {
   position: relative;
   z-index: 3;
-  flex-wrap: nowrap;
-  gap: 12px;
-  margin-block: 26px clamp(32px, 3.8vw, 48px);
-  border-bottom: 1px solid var(--line);
-  padding: 4px 0;
+  gap: 10px;
+  margin-block: 32px clamp(36px, 4vw, 56px);
+  border: 0;
+  padding: 0;
 }
-.article-reader-meta .article-toc-mobile { margin-inline-end: auto; }
 .article-reader-meta > button, .article-reader-meta .article-toc-mobile summary {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
+  gap: 7px;
   min-height: 44px;
-  padding: 0 9px;
-  color: var(--ink-2);
-  border-radius: 8px;
+  padding: 8px 18px;
+  color: var(--ink);
+  border: 1px solid var(--line-dark);
+  border-radius: 99px;
   font: 500 var(--copy-xs)/1.35 var(--display-font);
-  white-space: nowrap;
+  transition: background .18s;
   cursor: pointer;
 }
-.article-reader-meta .article-toc-mobile summary {
-  margin-inline-start: -9px;
-  color: var(--ink);
-  list-style: none;
-}
-.article-reader-meta > button:last-child { margin-inline-end: -9px; }
-.article-reader-meta > button[data-copied="true"] { color: var(--coral-dark); }
-.article-reader-meta :is(button, summary):hover,
-.article-reader-meta .article-toc-mobile[open] summary {
-  background: var(--hover-fill);
-  color: var(--ink);
-}
+.article-reader-meta > button:hover { background: var(--hover-fill); }
+.article-reader-meta .article-toc-mobile summary { background: var(--ink); color: var(--paper); list-style: none; }
+.article-reader-meta .article-toc-mobile summary:hover { background: var(--action-hover); }
 .article-toc-mobile summary::-webkit-details-marker { display: none; }
-.article-reader-meta :is(button, summary):focus-visible { outline: 2px solid var(--coral); outline-offset: 1px; }
-.article-toc-mobile[open] summary svg:last-child { transform: rotate(180deg); }
-@media (prefers-reduced-motion: no-preference) {
-  .article-reader-meta :is(button, summary) { transition: color .16s, background-color .16s; }
-  .article-toc-mobile summary svg:last-child { transition: transform .2s var(--motion-ease); }
-}
+.article-toc-mobile summary:focus-visible { outline: 2px solid var(--coral); outline-offset: 3px; }
+.article-toc-mobile[open] summary svg { transform: rotate(180deg); }
 .article-reader-meta .article-toc-mobile ol {
   position: absolute;
   left: 0;
-  top: calc(100% + 6px);
+  top: calc(100% + 10px);
   width: min(430px, 100%);
-  max-height: min(55svh, 440px);
+  max-height: min(50svh, 400px);
   overflow: auto;
   overscroll-behavior: contain;
   scrollbar-width: thin;
@@ -117,13 +103,9 @@
   .journal-detail-page .article-reader-meta:has(.article-toc-mobile) {
     position: sticky;
     top: var(--bar);
-  }
-  .journal-detail-page .article-reader-meta:has(.article-toc-mobile)::before {
-    content: "";
-    position: absolute;
-    inset: 0 calc(50% - 50cqi);
-    z-index: -1;
     background: var(--paper);
+    padding-block: 8px;
+    margin-block-start: 24px;
   }
   .journal-detail-page:has(.article-toc-mobile) .article-reader-main .article-body :is(h2, h3) {
     scroll-margin-top: calc(var(--bar) + 76px);
@@ -187,17 +169,12 @@
   .journal-heading .reading-byline { gap: 6px 12px; font-size: var(--copy-2xs); }
   .journal-heading .reading-byline > a:first-child { padding-inline-end: 12px; }
   .journal-heading p { font-style: normal; }
-  .journal-detail-page .article-reader-meta { margin-block: 20px 30px; gap: 6px; }
+  .journal-detail-page .article-reader-meta { margin-block: 24px 34px; gap: 7px; }
   .article-reader-meta > button, .article-reader-meta .article-toc-mobile summary {
-    padding-inline: 5px;
+    padding-inline: clamp(9px, 3vw, 15px);
     gap: 5px;
     font-size: var(--copy-2xs);
   }
-  .article-reader-meta .article-toc-mobile summary { margin-inline-start: -5px; }
-  .article-reader-meta > button:last-child { margin-inline-end: -5px; }
-}
-@media (max-width: 440px) {
-  .article-toc-mobile summary svg:first-child { display: none; }
 }
 @media (max-width: 374px) {
   .article-reader-meta > button svg { display: none; }

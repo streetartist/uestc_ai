@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useId, useMemo, useRef, useState } from "react";
-import { Check, ChevronDown, Link2, List, ArrowUp } from "lucide-react";
+import { Check, ChevronDown, Link2, ArrowUp } from "lucide-react";
 import { copyText } from "@/app/lib/clipboard";
 import { Markdown } from "@/app/components/Markdown";
 import { ArticleNotes } from "./ArticleNotes";
@@ -182,7 +182,7 @@ export function ArticleReader({ articleId, markdown, className = "markdown-body 
 
   return <div className="article-reader" ref={root}>
     <div className="article-reader-main">
-      <div className="article-reader-meta" role="group" aria-label="阅读工具">
+      <div className="article-reader-meta">
         {outline.length > 1 && <details ref={menu} className="article-toc-mobile" onToggle={event => {
           const list = event.currentTarget.querySelector("ol");
           const entry = list?.querySelector<HTMLElement>("a[aria-current]");
@@ -193,14 +193,13 @@ export function ArticleReader({ articleId, markdown, className = "markdown-body 
             event.currentTarget.querySelector("summary")?.focus();
           }
         }}>
-          <summary><List size={17} aria-hidden="true" />文章目录<ChevronDown size={15} aria-hidden="true" /></summary>
+          <summary>文章目录<ChevronDown size={15} aria-hidden="true" /></summary>
           {sections()}
         </details>}
         {!loading && <ArticleNotes key={notesKey} reader={root} storageKey={notesKey} />}
-        <button type="button" onClick={copyArticle} aria-live="polite" data-copied={copyState === "copied"}
-          title={copyState === "error" ? "请复制地址栏链接" : undefined}>
+        <button type="button" onClick={copyArticle} aria-live="polite">
           {copyState === "copied" ? <Check size={15} aria-hidden="true" /> : <Link2 size={15} aria-hidden="true" />}
-          {copyState === "copied" ? "复制成功" : copyState === "error" ? "复制失败" : "复制链接"}
+          {copyState === "copied" ? "已复制" : copyState === "error" ? "请复制地址栏链接" : "复制链接"}
         </button>
       </div>
       {cover}
