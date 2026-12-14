@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Clock3, List, ArrowUp } from "lucide-react";
+import { Check, ChevronDown, Link2, List, ArrowUp } from "lucide-react";
+import { copyText } from "@/app/lib/clipboard";
 import { Markdown } from "@/app/components/Markdown";
 import { ArticleNotes } from "./ArticleNotes";
 import { useSession } from "./SessionProvider";
@@ -9,21 +10,36 @@ import { keepOutlineEntryVisible } from "@/app/lib/outlineScroll";
 
 type OutlineItem = { id: string; text: string; level: 2 | 3 };
 
-function readingMinutes(markdown: string) {
+export function readingMinutes(markdown: string) {
   const text = markdown.replace(/```[\s\S]*?```|~~~[\s\S]*?~~~/g, " ").replace(/[#>*_`~\-|[\]()]/g, " ");
   return Math.max(1, Math.round((text.match(/[\p{Script=Han}]/gu)?.length ?? 0) / 420 + (text.match(/[A-Za-z0-9]+/g)?.length ?? 0) / 220));
 }
 
-export function ArticleReader({ articleId, markdown, className = "markdown-body article-body", meta }: {
-  articleId: string; markdown: string; className?: string; meta?: React.ReactNode;
+export function ArticleReader({ articleId, markdown, className = "markdown-body article-body", cover, leadImage }: {
+  articleId: string; markdown: string; className?: string; cover?: React.ReactNode; leadImage?: string;
 }) {
   const root = useRef<HTMLDivElement>(null);
   const { user, loading } = useSession();
   const notesKey = "uestc:article-notes:" + (user?.id || "guest") + ":" + articleId;
   // Keep rendered text nodes stable as progress and section highlighting change.
-  const content = useMemo(() => <Markdown className={className} reading>{markdown}</Markdown>, [className, markdown]);
+  const content = useMemo(() => <Markdown className={className} reading leadImage={leadImage}>{markdown}</Markdown>, [className, markdown, leadImage]);
   const desktopOutline = useRef<HTMLOListElement>(null);
-  const minutes = useMemo(() => readingMinutes(markdown), [markdown]);
+  const menu = useRef<HTMLDetailsElement>(null);
+  const [copyState, setCopyState] = useState<"idle" | "copied" | "error">("idle");
+  useEffect(() => {
+    if (copyState === "idle") return;
+    const timer = window.setTimeout(() => setCopyState("idle"), 2300);
+    return () => window.clearTimeout(timer);
+  }, [copyState]);
+
+  async function copyArticle() {
+    try {
+      await copyText(window.location.origin + window.location.pathname);
+      setCopyState("copied");
+    } catch {
+      setCopyState("error");
+    }
+  }
   const [outline, setOutline] = useState<OutlineItem[]>([]);
   const [activeId, setActiveId] = useState("");
   const [progress, setProgress] = useState(0);
@@ -67,6 +83,11 @@ export function ArticleReader({ articleId, markdown, className = "markdown-body 
       if (menu?.classList.contains("article-toc-mobile")) menu.open = false;
       if (link.hash === window.location.hash) followHash();
     };
+    const dismissMenu = (event: Event) => {
+      if (menu.current?.open && event.target instanceof Node && !menu.current.contains(event.target)) {
+        menu.current.open = false;
+      }
+    };
     const gestures = ["wheel", "touchstart", "pointerdown", "keydown"] as const;
     const update = () => {
       const top = window.innerWidth <= 820 ? 88 : 120;
@@ -93,6 +114,8 @@ export function ArticleReader({ articleId, markdown, className = "markdown-body 
     resize.observe(body);
     followHash();
     element.addEventListener("click", followLink);
+    document.addEventListener("pointerdown", dismissMenu);
+    document.addEventListener("focusin", dismissMenu);
     window.addEventListener("hashchange", followHash);
     for (const gesture of gestures) window.addEventListener(gesture, cancelJump, { passive: true });
     window.addEventListener("scroll", schedule, { passive: true });
@@ -102,12 +125,14 @@ export function ArticleReader({ articleId, markdown, className = "markdown-body 
       window.cancelAnimationFrame(frame);
       resize.disconnect();
       element.removeEventListener("click", followLink);
+      document.removeEventListener("pointerdown", dismissMenu);
+      document.removeEventListener("focusin", dismissMenu);
       window.removeEventListener("hashchange", followHash);
       for (const gesture of gestures) window.removeEventListener(gesture, cancelJump);
       window.removeEventListener("scroll", schedule);
       window.removeEventListener("resize", schedule);
     };
-  }, [markdown]);
+  }, [markdown, leadImage]);
 
   useEffect(() => {
     const list = desktopOutline.current;
@@ -122,10 +147,22 @@ export function ArticleReader({ articleId, markdown, className = "markdown-body 
   return <div className="article-reader" ref={root}>
     <div className="article-reader-main">
       <div className="article-reader-meta">
-        <span><Clock3 size={15} aria-hidden="true" />约 {minutes} 分钟读完</span>{meta}
+        {outline.length > 1 && <details ref={menu} className="article-toc-mobile" onKeyDown={event => {
+          if (event.key === "Escape") {
+            event.currentTarget.open = false;
+            event.currentTarget.querySelector("summary")?.focus();
+          }
+        }}>
+          <summary>文章目录<ChevronDown size={15} aria-hidden="true" /></summary>
+          {sections()}
+        </details>}
         {!loading && <ArticleNotes key={notesKey} reader={root} storageKey={notesKey} />}
+        <button type="button" onClick={copyArticle} aria-live="polite">
+          {copyState === "copied" ? <Check size={15} aria-hidden="true" /> : <Link2 size={15} aria-hidden="true" />}
+          {copyState === "copied" ? "已复制" : copyState === "error" ? "请复制地址栏链接" : "复制链接"}
+        </button>
       </div>
-      {outline.length > 1 && <details className="article-toc-mobile"><summary><List size={16} aria-hidden="true" />文章目录<span>{outline.length} 节</span></summary>{sections()}</details>}
+      {cover}
       {content}
       <footer className="article-reader-end"><span>读到这里，下一次探索刚刚开始。</span><button className="text-button" onClick={() => root.current?.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth", block: "start" })}>回到正文顶部<ArrowUp size={15} aria-hidden="true" /></button></footer>
     </div>

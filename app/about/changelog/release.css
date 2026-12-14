@@ -18,9 +18,9 @@
   letter-spacing: -.015em;
   font-weight: 500;
 }
-.release-text p { margin-top: 8px; font-size: var(--copy-md); line-height: 1.65; color: #b8bcc5; }
+.release-text p { margin-top: 8px; font-size: var(--copy-md); line-height: 1.65; color: var(--ink-2); }
 .release-text p span { display: inline-block; max-width: 100%; white-space: pre-wrap; }
-.release-entry:is(:hover, :focus-visible) .release-text > :is(svg, span) { color: white; }
+.release-entry:is(:hover, :focus-visible) .release-text > :is(svg, span) { color: var(--ink); }
 .release-art {
   position: relative;
   display: block;
@@ -32,15 +32,13 @@
 }
 .release-brand {
   position: absolute;
-  inset: 9% auto auto 8%;
-  display: flex;
-  align-items: center;
-  gap: .42em;
+  inset: 0;
+  padding: 10cqw 8cqw;
+  background: linear-gradient(120deg, #dbf5ff, #86c1ff 43%, #3256e6);
   color: #0a1836;
   font: 600 5cqw/1 Arial, sans-serif;
   letter-spacing: -.055em;
 }
-.release-brand svg { width: 1.55em; height: auto; }
 .release-covers {
   height: 100%;
   display: flex;
@@ -73,7 +71,7 @@
     pointer-events: none;
   }
   .release-entry[data-preview="true"] .release-art { opacity: 1; pointer-events: auto; z-index: 1; }
-  .release-entry[data-preview="true"] .release-text > :is(svg, span) { color: white; }
+  .release-entry[data-preview="true"] .release-text > :is(svg, span) { color: var(--ink); }
   .release-covers { gap: 6%; }
   .release-covers > span { width: 34%; }
   .release-covers > span:first-child, .release-covers > span > span { display: block; }

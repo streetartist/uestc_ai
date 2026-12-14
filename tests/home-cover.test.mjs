@@ -23,7 +23,7 @@ function mount() {
     "./PaperCover": { PaperCover: "poster" },
   };
   vm.runInNewContext(compiled, { exports, require: (id) => imports[id] });
-  return (src, alternates) => exports.HomeCover({ src, alternates });
+  return (src, alternates, options) => exports.HomeCover({ src, alternates, ...options });
 }
 
 test("a broken cover tries each distinct fallback in order, without a loop", () => {
@@ -64,4 +64,20 @@ test("sample layouts are distinct from image URLs", () => {
   assert.equal(cover({ poster: "postcard" }).type, "poster");
   const userImage = cover("/uploads/postcard.webp");
   assert.equal(userImage.type(userImage.props).type, "img");
+});
+
+test("small article cards request previews only for owned uploads and retry the original", () => {
+  const url = "/api/markdown-assets/00000000-0000-4000-a123-000000000000";
+  const file = mount()(url, [], { thumbnail: true, eager: true });
+  const img = file.type(file.props);
+  assert.equal(img.props.src, url + "?preview=card");
+  assert.equal(img.props.loading, "eager");
+  img.props.onError();
+  assert.equal(file.type(file.props).props.src, url);
+  for (const src of [url + "?token=demo", "https://example.org" + url, "/uploads/cover.png"]) {
+    const unchanged = mount()(src, [], { thumbnail: true });
+    assert.equal(unchanged.type(unchanged.props).props.src, src);
+  }
+  const large = mount()(url);
+  assert.equal(large.type(large.props).props.src, url);
 });

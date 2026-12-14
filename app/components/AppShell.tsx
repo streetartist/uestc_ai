@@ -13,6 +13,7 @@ type AppShellProps = {
   children: React.ReactNode;
   title: string;
   eyebrow?: string;
+  heading?: React.ReactNode;
   back?: { href: string; label: string };
   actions?: React.ReactNode;
   variant?: "detail";
@@ -47,7 +48,7 @@ export function WorkspaceAccess({ message }: { message: string }) {
   </div>;
 }
 
-export function AppShell({ children, title, eyebrow, actions, back, variant }: AppShellProps) {
+export function AppShell({ children, title, eyebrow, heading, actions, back, variant }: AppShellProps) {
   const pathname = usePathname();
   const area = pathname.split("/")[1];
   const workspace = ["manage", "admin", "editor", "review", "dashboard"].includes(area);
@@ -55,14 +56,14 @@ export function AppShell({ children, title, eyebrow, actions, back, variant }: A
   return <LabShell pageTitle={title}>
     <div className={`lab-wrap site-page${detail ? " public-detail-shell" : " workspace-page"}`} data-area={area}>
       {workspace && <WorkspaceNav pathname={pathname} />}
-      <header className="site-heading">
+      {heading ?? <header className="site-heading">
         <div>
           {back && <Link className="site-back" href={back.href}><ArrowLeft size={16} />{back.label}</Link>}
           {eyebrow && <span className="site-context">{eyebrow}</span>}
           <h1>{title}</h1>
         </div>
         {actions && <div className="page-title-actions">{actions}</div>}
-      </header>
+      </header>}
       {children}
     </div>
   </LabShell>;

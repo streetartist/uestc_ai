@@ -6,7 +6,7 @@ import { Check, Copy, ZoomIn, ZoomOut } from "lucide-react";
 import { ReadingDialog } from "./ReadingDialog";
 import { resolveMarkdownUrl } from "@/app/lib/api";
 import { markdownRehypePlugins, markdownRemarkPlugins } from "@/app/lib/markdownMathPlugins";
-import { rehypeHeadingIds } from "@/app/lib/markdownHeadings";
+import { rehypeHeadingIds, rehypeLeadFigure } from "@/app/lib/markdownHeadings";
 
 function MarkdownImage({ src, alt, zoomable, ...props }: React.ComponentPropsWithoutRef<"img"> & { zoomable?: boolean }) {
   const url = typeof src === "string" ? resolveMarkdownUrl(src) : src;
@@ -29,7 +29,7 @@ function MarkdownImage({ src, alt, zoomable, ...props }: React.ComponentPropsWit
   } : {};
   return <>
     {/* eslint-disable-next-line @next/next/no-img-element */}
-    <img {...props} {...action} src={url} alt={alt ?? ""} loading="lazy" onError={() => setBroken(url)} />
+    <img {...props} {...action} src={url} alt={alt ?? ""} loading={props.loading ?? "lazy"} onError={() => setBroken(url)} />
     {view && <ReadingDialog title={alt || "查看图片"} close={() => setView(null)} wide>
       <div className="reader-image-stage" data-zoomed={view === "zoom"}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -120,17 +120,27 @@ export const markdownComponents: Components = {
 export const readerComponents: Components = {
   ...markdownComponents,
   a: ReaderLink,
-  img: ({ src, alt, title }) => <MarkdownImage src={src} alt={alt} title={title} zoomable />,
+  p: ({ node, children }) => {
+    const only = node?.children.length === 1 ? node.children[0] : null;
+    if (only?.type !== "element" || only.tagName !== "img") return <p>{children}</p>;
+    const caption = String(only.properties.title || only.properties.alt || "").trim();
+    return <figure className="reading-figure">
+      {children}
+      {caption && !/^(?:image|图片|截图|图像)\s*\d*$|\.(?:png|jpe?g|gif|webp)$/i.test(caption) &&
+        <figcaption>{caption}</figcaption>}
+    </figure>;
+  },
+  img: ({ src, alt, title, loading }) => <MarkdownImage src={src} alt={alt} title={title} loading={loading} zoomable />,
   pre: ReaderCode,
 };
 
-export function Markdown({ children, className = "markdown-body", reading = false }: {
-  children: string; className?: string; reading?: boolean;
+export function Markdown({ children, className = "markdown-body", reading = false, leadImage }: {
+  children: string; className?: string; reading?: boolean; leadImage?: string;
 }) {
   return (
     <article className={className}>
       <ReactMarkdown components={reading ? readerComponents : markdownComponents}
-        remarkPlugins={markdownRemarkPlugins} rehypePlugins={[...markdownRehypePlugins, rehypeHeadingIds]}>
+        remarkPlugins={markdownRemarkPlugins} rehypePlugins={[...markdownRehypePlugins, rehypeHeadingIds, [rehypeLeadFigure, leadImage]]}>
         {children}
       </ReactMarkdown>
     </article>

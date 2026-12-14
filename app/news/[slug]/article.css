@@ -1,0 +1,166 @@
+/* The title, prose and captions share a measure. Figures can use the full page. */
+.lab .lab-wrap.public-detail-shell[data-area="news"] {
+  --measure: 748px;
+  --reading-serif: Georgia, "Times New Roman", "Songti SC", "Noto Serif CJK SC", "Source Han Serif SC", "Microsoft YaHei", serif;
+  width: min(1040px, 100% - 2 * var(--edge));
+  padding-top: clamp(44px, 5.5vw, 88px);
+}
+.journal-heading,
+.journal-detail-page .article-reader-meta,
+.public-detail-shell .journal-detail-page .article-reader-main > .article-body,
+.journal-detail-page .article-reader-end,
+.journal-detail-page .reading-figure figcaption {
+  max-width: var(--measure);
+  margin-inline: auto;
+}
+.journal-heading .reading-byline {
+  justify-content: flex-start;
+  gap: 6px 16px;
+  margin-bottom: clamp(22px, 2.8vw, 38px);
+  line-height: 1.5;
+  font-size: var(--copy-xs);
+}
+.journal-heading .reading-byline > a:first-child {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--ink);
+  padding-inline-end: 16px;
+  border-inline-end: 1px solid var(--line);
+}
+.journal-heading a:hover { text-decoration: underline; text-underline-offset: .24em; }
+.journal-heading h1 {
+  font-size: clamp(34px, 4.2vw, 50px);
+  font-weight: 680;
+  line-height: 1.22;
+  letter-spacing: -.035em;
+  text-wrap: balance;
+}
+.journal-heading p {
+  max-width: 34em;
+  margin: 18px 0 0;
+  color: var(--ink-2);
+  font: italic 400 clamp(19px, 1.6vw, 22px)/1.65 var(--reading-serif);
+  text-wrap: balance;
+}
+
+.journal-detail-page .article-reader-meta {
+  position: relative;
+  z-index: 3;
+  gap: 10px;
+  margin-block: 32px clamp(36px, 4vw, 56px);
+  border: 0;
+  padding: 0;
+}
+.article-reader-meta > button, .article-reader-meta .article-toc-mobile summary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 44px;
+  padding: 8px 18px;
+  color: var(--ink);
+  border: 1px solid var(--line-dark);
+  border-radius: 99px;
+  font: 500 var(--copy-xs)/1.35 var(--display-font);
+  transition: background .18s;
+  cursor: pointer;
+}
+.article-reader-meta > button:hover { background: var(--hover-fill); }
+.article-reader-meta .article-toc-mobile summary { background: var(--ink); color: var(--paper); list-style: none; }
+.article-reader-meta .article-toc-mobile summary:hover { background: var(--action-hover); }
+.article-toc-mobile summary::-webkit-details-marker { display: none; }
+.article-toc-mobile summary:focus-visible { outline: 2px solid var(--coral); outline-offset: 3px; }
+.article-toc-mobile[open] summary svg { transform: rotate(180deg); }
+.article-reader-meta .article-toc-mobile ol {
+  position: absolute;
+  left: 0;
+  top: calc(100% + 10px);
+  width: min(430px, 100%);
+  max-height: min(50svh, 400px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  padding: 10px;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: var(--paper);
+  box-shadow: 0 16px 40px #141a251c;
+}
+.journal-detail-page .article-reader { grid-template-columns: minmax(0, 1fr) 0; gap: 0; }
+.journal-detail-page .article-reader-main { container-type: inline-size; }
+.journal-detail-page .article-reading-aside {
+  width: min(234px, 50vw - 568px);
+  margin-inline-start: 28px;
+}
+@media (max-width: 1559px) {
+  .journal-detail-page .article-reading-aside { display: none; }
+}
+.public-detail-shell .journal-detail-page .article-reader-main > .article-body {
+  color: var(--ink-2);
+  font: 400 clamp(18px, 1.42vw, 20px)/1.85 var(--reading-serif);
+}
+.public-detail-shell .journal-detail-page .article-body :is(h1,h2,h3,h4,h5,h6) {
+  font-family: var(--display-font);
+  font-weight: 650;
+  color: var(--ink);
+  letter-spacing: -.025em;
+  line-height: 1.42;
+  margin-block: 2.2em .76em;
+  padding: 0;
+}
+.public-detail-shell .journal-detail-page .article-body h2 { font-size: clamp(24px, 2.15vw, 29px); }
+.public-detail-shell .journal-detail-page .article-body h3 { font-size: clamp(20px, 1.8vw, 23px); }
+.journal-detail-page .article-body strong { color: var(--ink); font-weight: 650; }
+.journal-detail-page .article-body :is(.reading-figure, .markdown-table-scroll) {
+  width: 100cqi;
+  max-width: none;
+  margin: clamp(32px, 4vw, 60px) calc(50% - 50cqi);
+  font-family: var(--display-font);
+}
+.journal-detail-page .article-body .reading-figure > img {
+  display: block;
+  margin: 0 auto;
+  max-height: min(85svh, 960px);
+  object-fit: contain;
+  border-radius: 10px;
+  background: var(--surface);
+  outline: 1px solid var(--line);
+  outline-offset: -1px;
+}
+.journal-detail-page .reading-cover { max-width: none; }
+.journal-detail-page .reading-cover > .lab-cover-image { object-fit: contain; }
+.journal-detail-page .article-reader-main .article-body > .reading-figure:first-child { margin-top: 0; }
+.journal-detail-page .article-body > blockquote:not([data-callout]) p { white-space: pre-line; }
+.journal-detail-page .reading-figure figcaption {
+  margin-top: 14px;
+  color: var(--muted);
+  font-size: var(--copy-2xs);
+  line-height: 1.65;
+}
+.journal-detail-page .article-body .markdown-table-scroll {
+  background: var(--surface);
+  padding: clamp(8px, 1.6vw, 24px);
+  font-variant-numeric: tabular-nums;
+}
+.journal-detail-page .article-body .markdown-table-scroll :is(td, th) {
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  padding: 13px 16px;
+  background: transparent;
+}
+.journal-detail-page .markdown-table-scroll tbody tr:last-child td { border-bottom: 0; }
+@media (max-width: 700px) {
+  .journal-heading .reading-byline { gap: 6px 12px; font-size: var(--copy-2xs); }
+  .journal-heading .reading-byline > a:first-child { padding-inline-end: 12px; }
+  .journal-heading p { font-style: normal; }
+  .journal-detail-page .article-reader-meta { margin-block: 24px 34px; gap: 7px; }
+  .article-reader-meta > button, .article-reader-meta .article-toc-mobile summary {
+    padding-inline: clamp(9px, 3vw, 15px);
+    gap: 5px;
+    font-size: var(--copy-2xs);
+  }
+}
+@media (max-width: 374px) {
+  .article-reader-meta > button svg { display: none; }
+}

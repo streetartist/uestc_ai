@@ -14,7 +14,14 @@
   width: 100%;
   max-width: none;
   margin-inline: 0;
-  padding-inline: max(var(--edge), env(safe-area-inset-left)) max(var(--edge), env(safe-area-inset-right));
+  --bar-edge: var(--edge);
+  padding-inline: max(var(--bar-edge), env(safe-area-inset-left)) max(var(--bar-edge), env(safe-area-inset-right));
+}
+@media (max-width: 440px) {
+  .lab .lab-header .lab-bar { --bar-edge: clamp(4px, 10vw - 28px, 14px); }
+}
+@media (min-width: 981px) and (max-width: 1100px) {
+  .lab .lab-header :is(.lab-nav, .lab-account) { gap: clamp(9px, 8vw - 70px, 16px); }
 }
 .lab .lab-header .lab-brand img, .lab .lab-footer-lockup img { width: calc(36px * var(--ui-scale)); height: auto; }
 .lab-header .lab-brand { gap: calc(10px * var(--ui-scale)); }

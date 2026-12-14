@@ -1,9 +1,14 @@
 from __future__ import annotations
 
 import mimetypes
+from functools import lru_cache
+from io import BytesIO
 from pathlib import Path
 
-from flask import Blueprint, current_app, jsonify, request, send_from_directory
+from flask import Blueprint, current_app, jsonify, request, send_file, send_from_directory
+from PIL import Image, ImageOps
+from werkzeug.utils import safe_join
+
 from ..extensions import db
 from ..models import Content, MarkdownAsset, new_id
 from ..security import current_user, require_user
@@ -74,6 +79,44 @@ def upload_markdown_asset():
     return jsonify(asset.to_dict()), 201
 
 
+@lru_cache(maxsize=32)
+def _card_webp(path: str, mtime_ns: int, size: int) -> bytes | None:
+    # A single bounded variant per file version. Never cache an access decision.
+    if size <= 16 * 1024:
+        return None
+    try:
+        with Image.open(path, formats=("JPEG", "PNG", "WEBP", "GIF")) as image:
+            if image.width * image.height > 16_000_000 or getattr(image, "is_animated", False):
+                return None
+            image.thumbnail((800, 800), Image.Resampling.LANCZOS)
+            card = ImageOps.exif_transpose(image)
+            output = BytesIO()
+            card.save(output, "WEBP", quality=82, method=4)
+            if output.tell() < min(size, 320 * 1024):
+                return output.getvalue()
+    except (OSError, SyntaxError, ValueError, Image.DecompressionBombError):
+        # A malformed or unsupported upload must not break article listings.
+        return None
+    return None
+
+
+def _card_response(asset: MarkdownAsset):
+    path = safe_join(current_app.config["UPLOAD_FOLDER"], asset.storage_name)
+    if path is None:
+        return None
+    try:
+        stat = Path(path).stat()
+    except OSError:
+        return None
+    data = _card_webp(path, stat.st_mtime_ns, stat.st_size)
+    if data is None:
+        return None
+    return send_file(
+        BytesIO(data), mimetype="image/webp", download_name=f"{asset.id}-card.webp",
+        max_age=86400, etag=f"{asset.id}-{stat.st_mtime_ns}-card", last_modified=stat.st_mtime,
+    )
+
+
 @markdown_assets_bp.get("/markdown-assets/<asset_id>")
 def serve_markdown_asset(asset_id: str):
     asset = db.session.get(MarkdownAsset, asset_id)
@@ -87,14 +130,18 @@ def serve_markdown_asset(asset_id: str):
             allowed = Content.query.filter(Content.status == "published", Content.body_md.contains(f"/api/markdown-assets/{asset.id}")).first() is not None
         if not allowed:
             return jsonify({"error": "markdown asset not found"}), 404
-    response = send_from_directory(
-        current_app.config["UPLOAD_FOLDER"],
-        asset.storage_name,
-        as_attachment=asset.kind != "image",
-        download_name=asset.original_name,
-        mimetype=asset.content_type,
-        max_age=86400,
-    )
+    response = None
+    if asset.kind == "image" and request.args.get("preview") == "card":
+        response = _card_response(asset)
+    if response is None:
+        response = send_from_directory(
+            current_app.config["UPLOAD_FOLDER"],
+            asset.storage_name,
+            as_attachment=asset.kind != "image",
+            download_name=asset.original_name,
+            mimetype=asset.content_type,
+            max_age=86400,
+        )
     response.headers["X-Content-Type-Options"] = "nosniff"
     if asset.visibility == "private":
         response.headers["Cache-Control"] = "private, no-store"

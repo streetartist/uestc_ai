@@ -38,7 +38,7 @@
 }
 .site-page blockquote[data-callout="tip"] { --callout: var(--sage); }
 .site-page blockquote[data-callout="warning"] { --callout: var(--sand); }
-.site-page blockquote[data-callout="important"] { --callout: #c3abff; }
+.site-page blockquote[data-callout="important"] { --callout: var(--violet); }
 .site-page blockquote[data-callout="caution"] { --callout: var(--danger); }
 .site-page blockquote[data-callout] > strong:first-child { color: var(--callout); font-size: .9em; }
 .site-page blockquote[data-callout] > p { margin-block: .4em 0; }
@@ -67,7 +67,7 @@
   color: var(--ink-2);
   cursor: pointer;
 }
-.reader-code-block button:hover, .reader-notes-open:hover, .reading-dialog button:hover { background: #ffffff0d; color: var(--ink); }
+.reader-code-block button:hover, .reader-notes-open:hover, .reading-dialog button:hover { background: var(--hover-fill); color: var(--ink); }
 .public-detail-shell .reading-detail-page .article-body .reader-code-block pre {
   border: 0;
   margin: 0;
@@ -77,7 +77,6 @@
   white-space: pre;
   scrollbar-width: thin;
 }
-.reader-notes-open { margin-inline-start: auto; }
 .reader-add-note {
   position: fixed;
   z-index: 80;

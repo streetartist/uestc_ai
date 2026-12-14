@@ -81,14 +81,14 @@
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: clamp(32px, 5vw, 90px);
 }
-.about-directions svg { width: clamp(50px, 4vw, 68px); color: #e3e6ea; }
+.about-directions svg { width: clamp(50px, 4vw, 68px); color: var(--ink); }
 .about-directions h2 { margin-top: 24px; font-size: clamp(22px, 1.7vw, 28px); }
 .about-directions p {
   margin-top: 12px;
   max-width: 23em;
   font-size: calc(clamp(16px, 1.1vw, 18px) + var(--copy-step));
   line-height: 1.75;
-  color: #bdc1c9;
+  color: var(--ink-2);
   text-wrap: balance;
 }
 .about-resources {
@@ -128,7 +128,7 @@
   gap: 4px;
 }
 .about-team dd a { justify-content: space-between; min-height: 44px; margin-block: -6px; }
-.about-team dd a:is(:hover, :focus-visible) .about-github { color: white; }
+.about-team dd a:is(:hover, :focus-visible) .about-github { color: var(--ink); }
 .article-credits { margin-bottom: clamp(32px, 3.5vw, 56px); }
 .about-team .article-credits dl { margin-bottom: 10px; }
 .about-team .article-credits dl > div { grid-template-columns: 5.5em minmax(0, 1fr); align-items: baseline; }

@@ -42,7 +42,7 @@
   margin-top: 16px;
 }
 .event-track-grid h3 span { flex: none; color: var(--faint); font-size: 14px; font-weight: 400; }
-.event-track-grid p { color: #c2c5cd; font-size: var(--copy-sm); line-height: 1.7; margin-top: 9px; text-wrap: balance; }
+.event-track-grid p { color: var(--ink-2); font-size: var(--copy-sm); line-height: 1.7; margin-top: 9px; text-wrap: balance; }
 @media (max-width: 1160px) {
   .event-feature { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px; }
   .event-feature .lab-event-art { aspect-ratio: 1.12; }

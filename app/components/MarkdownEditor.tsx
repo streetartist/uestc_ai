@@ -1,6 +1,7 @@
 "use client";
 
-import { ChangeEvent, ClipboardEvent, useId, useMemo, useRef, useState } from "react";
+import { ChangeEvent, ClipboardEvent, useId, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { getActiveTheme, subscribeThemePreference } from "@/app/lib/theme";
 import MDEditor, { type ContextStore } from "@uiw/react-md-editor/nohighlight";
 import * as commands from "@uiw/react-md-editor/commands-cn";
 import "@uiw/react-md-editor/markdown-editor.css";
@@ -54,6 +55,7 @@ export function MarkdownEditor({ label, value, onChange, required = false, heigh
   const editorRef = useRef<ContextStore | null>(null);
   const inputRef = useRef<HTMLInputElement | null>(null);
   const selectionRef = useRef<{ start: number; end: number } | null>(null);
+  const theme = useSyncExternalStore(subscribeThemePreference, getActiveTheme, () => "dark" as const);
   const [uploading, setUploading] = useState(false);
   const [uploadError, setUploadError] = useState("");
   const [uploadedName, setUploadedName] = useState("");
@@ -129,7 +131,7 @@ export function MarkdownEditor({ label, value, onChange, required = false, heigh
           </button>
         </div>
       </div>
-      <div className="markdown-editor-shell" data-color-mode="dark">
+      <div className="markdown-editor-shell" data-color-mode={theme}>
         <MDEditor
           ref={editorRef}
           value={value}
@@ -142,7 +144,7 @@ export function MarkdownEditor({ label, value, onChange, required = false, heigh
           preview="live"
           visibleDragbar
           highlightEnable={false}
-          data-color-mode="dark"
+          data-color-mode={theme}
           textareaProps={{
             id: editorId,
             name,

@@ -18,6 +18,10 @@ export function getThemePreference(): ThemePreference {
   return typeof document === "undefined" ? "system" : parseThemePreference(document.documentElement.dataset.themePreference);
 }
 
+export function getActiveTheme(): "light" | "dark" {
+  return typeof document !== "undefined" && document.documentElement.dataset.theme === "light" ? "light" : "dark";
+}
+
 function applyTheme(preference: ThemePreference) {
   const systemDark = window.matchMedia?.("(prefers-color-scheme: dark)").matches ?? false;
   document.documentElement.dataset.theme = resolveTheme(preference, systemDark);

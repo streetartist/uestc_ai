@@ -5,7 +5,6 @@ import { PaperCover } from "@/app/home/PaperCover";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { StatusMascot } from "@/app/components/StatusMascot";
-import { LabMark } from "@/app/home/LabMark";
 import "./release.css";
 
 const changes = [
@@ -31,10 +30,7 @@ const changes = [
     title: "首页页脚重新分组",
     description: ["从页脚进入赛事、社区", "和个人工作台，", "或在「工具」里找到 ", "API 平台和 Wiki。"],
     href: "/#footer",
-    preview: <>
-      <PaperCover poster="notice" />
-      <span className="release-brand"><LabMark />UESTC AI</span>
-    </>,
+    preview: <span className="release-brand">UESTC AI</span>,
   },
 ];
 

@@ -73,12 +73,20 @@ test("storage failures do not prevent manual changes", t => {
   assert.equal(theme.getThemePreference(), "dark");
 });
 
-test("dark text and status palettes meet normal-text contrast", async () => {
+test("light and dark text and status palettes meet normal-text contrast", async () => {
   const css = await readFile(new URL("../app/night-mode.css", import.meta.url), "utf8");
   const luminance = hex => {
     const rgb = hex.match(/[\da-f]{2}/gi).map(value => { const c = parseInt(value, 16) / 255; return c <= .04045 ? c / 12.92 : ((c + .055) / 1.055) ** 2.4; });
     return .2126 * rgb[0] + .7152 * rgb[1] + .0722 * rgb[2];
   };
+  const globals = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
+  const light = globals.match(/:root\[data-theme="light"\]\s*\{([^}]+)\}/)[1];
+  const palette = Object.fromEntries([...light.matchAll(/--([\w-]+):\s*#([a-f0-9]{6});/g)].map(([, key, color]) => [key, color]));
+  for (const text of ["ink", "ink-2", "muted", "quiet", "coral", "sage", "danger", "sand"]) {
+    for (const surface of ["paper", "paper-2", "surface"]) {
+      assert.ok((luminance(palette[surface]) + .05) / (luminance(palette[text]) + .05) >= 4.5, text + " on " + surface);
+    }
+  }
   for (const [text, background] of [["f1f1f3", "141416"], ["aaabb3", "1c1c1f"], ["9698a1", "242427"], ["202024", "e5e5e9"], ["c0c1c9", "222226"], ["bcd7b9", "263f30"], ["efd3a0", "3b3222"], ["f3b1a8", "432c2d"]]) {
     assert.ok(css.includes(`#${text}`) && css.includes(`#${background}`), "Check the palette used in the stylesheet");
     const [a, b] = [luminance(text), luminance(background)].sort((x, y) => y - x);

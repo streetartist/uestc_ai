@@ -86,9 +86,9 @@
 
 .arena-tag { display: inline-flex; align-items: center; gap: 4px; font-size: var(--copy-2xs); padding: 3px 9px; background: var(--paper-2); color: var(--ink-2); white-space: nowrap; border-radius: 99px; }
 .arena-tag.tag-official { color: var(--accent); background: #adcaff12; }
-.arena-tag.tag-search { color: #a9c8ff; }
-.arena-tag.tag-rl { color: #cca6ff; }
-.arena-tag.tag-llm { color: #72dfce; }
+.arena-tag.tag-search { color: var(--coral); }
+.arena-tag.tag-rl { color: var(--violet); }
+.arena-tag.tag-llm { color: var(--sage); }
 .arena-tag.tag-hybrid { color: var(--sand); }
 .arena-tag.tag-online { color: var(--sage); background: var(--tone-good); }
 .arena-delta-pos { color: var(--sage); }
@@ -103,7 +103,7 @@
 .lab .arena-tab:focus-visible { outline-offset: -2px; }
 .arena-filters { display: flex; max-width: 100%; align-items: center; gap: 4px; flex-wrap: wrap; }
 .arena-filter-btn { padding: 8px 13px; border-radius: 99px; font-size: var(--copy-lg); color: var(--muted); white-space: nowrap; }
-.arena-filter-btn:hover { color: var(--ink); background: #ffffff0b; }
+.arena-filter-btn:hover { color: var(--ink); background: var(--hover-fill); }
 .arena-filter-btn[aria-pressed="true"] { background: var(--paper-2); color: var(--ink); }
 .arena-workspace { min-inline-size: 0; margin: 0; padding: 0; border: 0; }
 .arena-workspace:disabled :is(input,select,textarea) { cursor: not-allowed; }
@@ -157,9 +157,9 @@
   color: var(--ink);
 }
 
-.arena-rank-1 { color: #efc888; }
-.arena-rank-2 { color: #c5cfdd; }
-.arena-rank-3 { color: #e3a17b; }
+.arena-rank-1 { color: var(--gold); }
+.arena-rank-2 { color: var(--silver); }
+.arena-rank-3 { color: var(--bronze); }
 
 .arena-rating-val {
   font-family: var(--display-font);
@@ -402,7 +402,7 @@
   position: relative;
   max-width: 100%;
   min-width: 0;
-  background: #0a0c10;
+  background: var(--surface);
   color: var(--ink-2);
   border-radius: 12px;
   scrollbar-width: thin;
@@ -477,7 +477,7 @@
 .arena-token-banner {
   background: var(--tone-warm);
   color: var(--sand);
-  border: 1px solid #efc88855;
+  border: 1px solid var(--line-dark);
   padding: 14px 16px;
   display: flex;
   flex-direction: column;

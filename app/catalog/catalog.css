@@ -36,7 +36,7 @@
   gap: 8px;
   text-align: center;
 }
-.catalog-state p { color: #c2c5cd; max-width: 32em; }
+.catalog-state p { color: var(--ink-2); max-width: 32em; }
 @media (prefers-reduced-motion: no-preference) {
   .catalog-title { animation: lab-enter .65s var(--ease) backwards; }
 }

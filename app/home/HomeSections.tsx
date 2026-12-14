@@ -25,10 +25,10 @@ function Heading({ children, href, label }: { children: string; href: string; la
   </header>;
 }
 
-function Story({ item, illustrated = false }: { item: ContentItem; illustrated?: boolean }) {
+function Story({ item, illustrated = false, thumbnail }: { item: ContentItem; illustrated?: boolean; thumbnail?: boolean }) {
   return <Link className="lab-article" href={`/news/${item.slug}`} data-reveal-item>
     {illustrated && <div className="lab-cover">
-      <ArticleCover item={item} />
+      <ArticleCover item={item} thumbnail={thumbnail} />
     </div>}
     <div className="lab-caption">
       <h3>{item.title}</h3>
@@ -54,7 +54,7 @@ function News({ data, loading, error, reload }: ReturnType<typeof useApiResource
       : <>
         <div className={illustrated.length >= 3 ? "lab-stories lab-featured" : "lab-stories"}
           style={{ "--story-rows": illustrated.length - 1 } as CSSProperties}>
-          {illustrated.map((item) => <Story key={item.id} item={item} illustrated />)}
+          {illustrated.map((item, index) => <Story key={item.id} item={item} illustrated thumbnail={index > 0} />)}
         </div>
         {remaining.length > 0 && <div className="lab-headlines">
           {remaining.map((item) => <Story key={item.id} item={item} />)}

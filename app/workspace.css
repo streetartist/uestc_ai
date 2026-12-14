@@ -90,7 +90,7 @@
   font: 400 var(--copy-md)/1.5 var(--display-font);
   transition: border-color .18s;
 }
-.site-page input::placeholder, .site-page textarea::placeholder { color: #858b97; }
+.site-page input::placeholder, .site-page textarea::placeholder { color: var(--quiet); }
 .site-page :is(select, select option) { background: var(--surface); color: var(--fg); }
 .site-page select:disabled { cursor: not-allowed; opacity: .7; }
 /* Keep the native select, including keyboard and touch support. */
@@ -106,7 +106,7 @@
   .workspace-page select::picker-icon { color: var(--muted); margin-inline-start: auto; }
   .workspace-page select::picker(select) {
     color: var(--ink);
-    background: #14161b;
+    background: var(--surface);
     border: 1px solid var(--line-dark);
     border-radius: 12px;
     box-shadow: 0 12px 36px #0006;
@@ -128,7 +128,7 @@
   .workspace-page select option::checkmark { color: var(--accent); order: 1; margin-left: auto; }
   .workspace-page select:not([multiple], [size]) option:is(:hover,:focus-visible,:checked) {
     color: var(--ink);
-    background: #ffffff10;
+    background: var(--hover-fill);
   }
 }
 .site-page :is(input, textarea, select):focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
@@ -149,8 +149,8 @@
   --color-border-default: var(--line);
   --color-border-muted: var(--line);
   --color-accent-fg: var(--coral-dark);
-  --color-neutral-muted: #ffffff12;
-  color-scheme: dark;
+  --color-neutral-muted: var(--hover-fill);
+  color-scheme: inherit;
 }
 .markdown-editor-shell .w-md-editor {
   background: var(--surface);
@@ -168,14 +168,14 @@
 }
 .markdown-editor-shell .w-md-editor-toolbar > ul:last-child { margin-left: auto; }
 .markdown-editor-shell .w-md-editor-content { flex: 1 1 auto; min-height: 0; }
-.markdown-editor-shell .w-md-editor-input { background: #0b0d11; }
+.markdown-editor-shell .w-md-editor-input { background: var(--paper); }
 .markdown-editor-shell .w-md-editor-text-input { color: var(--ink); caret-color: var(--ink); }
 .markdown-editor-shell .w-md-editor-text-input:focus-visible { outline: none; }
 .markdown-editor-shell .w-md-editor:focus-within { border-color: var(--coral); }
 .markdown-editor-shell .w-md-editor-preview { box-shadow: inset 1px 0 var(--line); }
 .markdown-editor-shell .wmde-markdown table tr { color: var(--ink-2); background: transparent; }
 .markdown-editor-shell .wmde-markdown table th { color: var(--ink); background: var(--paper-2); }
-.markdown-editor-shell .wmde-markdown table tr:nth-child(2n) { background: #ffffff04; }
+.markdown-editor-shell .wmde-markdown table tr:nth-child(2n) { background: var(--hover-fill); }
 .markdown-editor-shell .wmde-markdown :is(h1,h2) { line-height: 1.4; }
 .markdown-editor-field .markdown-editor-label { flex-wrap: wrap; gap: 6px; }
 .markdown-editor-field .markdown-formula-help { grid-column: 1 / -1; min-width: 0; }
@@ -269,7 +269,7 @@
 .workspace-page .search-field { border: 0; background: transparent; position: relative; }
 .workspace-page .search-field svg { position: absolute; left: 15px; }
 .site-page.workspace-page .search-field input[type="search"] { padding-left: 42px; }
-.workspace-page :is(.manage-competition-list,.managed-problems,.weighted-review-list) > a:hover { background: #ffffff06; }
+.workspace-page :is(.manage-competition-list,.managed-problems,.weighted-review-list) > a:hover { background: var(--hover-fill); }
 .workspace-page .manage-form-header, .workspace-page .track-manage-head { gap: 18px; flex-wrap: wrap; }
 .workspace-page :is(.manage-row-actions,.editor-head-actions,.reviewer-bulk-actions,.ai-button-row) { flex-wrap: wrap; }
 .workspace-page .manage-competition-list > a { padding-block: 32px; }
@@ -329,7 +329,7 @@
   background: var(--surface);
   padding: 16px 18px;
 }
-.reviewer-settings .form-grid > div:has(input:checked) { border-color: #aecbff80; }
+.reviewer-settings .form-grid > div:has(input:checked) { border-color: var(--coral); }
 .reviewer-settings .checkbox-field { display: flex; align-items: center; gap: 12px; cursor: pointer; overflow-wrap: anywhere; }
 .reviewer-settings .checkbox-field input { width: 17px; height: 17px; flex: none; accent-color: var(--accent); }
 .reviewer-settings .checkbox-field strong { font-weight: 500; }

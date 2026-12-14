@@ -102,10 +102,10 @@
   transition: background-color .2s, color .2s, border-color .2s;
 }
 .lab .primary-button { background: var(--fg); border-color: transparent; color: var(--bg); }
-.lab .primary-button:hover:not(:disabled) { background: #d8dbe1; border-color: transparent; color: var(--bg); }
-:is(.lab, .confirm-dialog) .outline-button:hover:not(:disabled) { background: #ffffff10; color: var(--ink); border-color: #ffffff80; }
+.lab .primary-button:hover:not(:disabled) { background: var(--action-hover); border-color: transparent; color: var(--bg); }
+:is(.lab, .confirm-dialog) .outline-button:hover:not(:disabled) { background: var(--hover-fill); color: var(--ink); border-color: var(--line-dark); }
 :is(.lab, .confirm-dialog) .danger-button { color: var(--danger); border-color: #fb8e8e66; }
-:is(.lab, .confirm-dialog) .danger-button:hover:not(:disabled) { background: #ff77771c; color: #ffbbbb; }
+:is(.lab, .confirm-dialog) .danger-button:hover:not(:disabled) { background: #ff77771c; color: var(--danger); }
 .lab .compact-button { min-height: 40px; padding: 8px 18px; font-size: var(--copy-sm); }
 .lab .text-button { color: var(--ink-2); font-size: var(--copy-sm); font-weight: 450; }
 .lab :is(.text-button,.user-link):hover { color: var(--fg); text-decoration: underline; text-underline-offset: 4px; }
@@ -152,7 +152,7 @@
 .toast { background: var(--surface); color: var(--ink); border-radius: 12px; font-size: var(--copy-sm); }
 .toast-success { border-left-color: var(--sage); }
 .toast-success > svg { color: var(--sage); }
-.confirm-dialog { background: #15171d; color: var(--ink); border: 1px solid var(--line); border-radius: 20px; }
+.confirm-dialog { background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-radius: 20px; }
 .confirm-dialog h2 { font-family: inherit; font-weight: 500; }
 .confirm-dialog p { font-size: var(--copy-md); }
 .confirm-dialog .field-error { background: #ff777714; }

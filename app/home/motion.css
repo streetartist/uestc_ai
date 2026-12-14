@@ -36,7 +36,7 @@
     from { opacity: .38; translate: 0 var(--label-offset, 14px); }
     to { opacity: 1; translate: 0 0; }
   }
-  .lab :is(.catalog-title, .site-heading, .auth-layout > header, .sign-in-prompt h1) {
+  .lab :is(.catalog-title, .site-heading, .journal-heading, .auth-layout > header, .sign-in-prompt h1) {
     animation: label-arrive .52s var(--ease) backwards;
   }
   /* Filtering changes only the result region. Stable keys preserve the search field and focus. */
@@ -55,7 +55,7 @@
     to { clip-path: inset(0); scale: 1; }
   }
   .lab :is(.event-feature, .competition-overview, .public-detail-shell,
-           .journal article:nth-of-type(-n+4), .library-results > :nth-child(-n+6)) .lab-cover > .lab-cover-image {
+           .library-results > :nth-child(-n+6)) .lab-cover > .lab-cover-image {
     animation: cover-open .82s cubic-bezier(.23,.72,.21,1) var(--item-delay, 80ms) backwards;
   }
   .lab .lab-cover:focus-within > .lab-cover-image { animation: none; }

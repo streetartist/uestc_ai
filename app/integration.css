@@ -23,7 +23,7 @@
   width: var(--theme-cell);
   height: var(--theme-height);
   border-radius: 50%;
-  background: var(--surface);
+  background: var(--paper);
   box-shadow: 0 1px 4px #00000015, inset 0 0 0 1px #00000005;
   transform: translateX(calc(var(--theme-slot) * var(--theme-cell)));
   pointer-events: none;
@@ -38,19 +38,39 @@
 :root[data-theme-preference="light"] .theme-switch-option[data-mode="light"],
 :root[data-theme-preference="system"] .theme-switch-option[data-mode="system"],
 :root[data-theme-preference="dark"] .theme-switch-option[data-mode="dark"] { color: var(--ink); }
-.sidebar-account .theme-switch { margin-right: 3px; }
-@media (min-width: 821px) { .workspace-shell .topbar-actions > .theme-switch { display: none; } }
-@media (max-width: 820px) { .theme-switch { --theme-cell: 34px; --theme-height: 36px; } }
+/* Keep the three preferences accessible without opening the account menu. */
+.lab-header .theme-switch { align-self: center; }
+:root[data-theme="dark"] .theme-switch-thumb { background: #40444e; }
+@media (max-width: 980px) {
+  .theme-switch { --theme-cell: 36px; --theme-height: 36px; }
+}
+@media (max-width: 440px) {
+  .lab .lab-header .lab-bar { gap: 6px; }
+  .lab .lab-header .lab-account { gap: 6px; }
+  .lab .lab-header .lab-brand { font-size: 18px; gap: 5px; }
+  .lab .lab-header .lab-burger { width: 38px; height: 38px; }
+  .lab .lab-header :is(.lab-login,.lab-account-placeholder) { min-width: 52px; }
+  .theme-switch { --theme-cell: 32px; --theme-height: 34px; }
+}
+@media (max-width: 359px) {
+  .lab .lab-header .lab-brand { font-size: 16px; gap: 3px; }
+  .lab .lab-header .lab-brand img { width: 21px; }
+  .lab .lab-header .lab-bar { gap: 4px; }
+  .lab .lab-header .lab-account { gap: 4px; }
+  .lab .lab-header .lab-burger { width: 34px; height: 34px; }
+  .lab .lab-header .lab-login, .lab .lab-header .lab-account-placeholder { min-width: 46px; }
+  .lab .lab-header .lab-user > svg { display: none; }
+  .theme-switch { --theme-cell: 28px; --theme-height: 32px; }
+}
 .lab .auth-fields { display: grid; min-width: 0; gap: inherit; border: 0; padding: 0; margin: 0; }
 .lab .auth-form { display: grid; }
 .lab .auth-layout { grid-template-columns: minmax(0,1fr); }
 @media (min-width: 800px) { .lab .auth-layout { grid-template-columns: minmax(0,1fr) 1px minmax(0,1fr); } }
 .lab-nav { gap: clamp(17px, 2vw, 42px); }
-.lab-footer-bottom .theme-switch { justify-self: end; }
 
 @media (min-width: 981px) and (max-width: 1220px) {
   .lab .lab-bar { width: 94%; gap: 12px; }
-  .lab .lab-nav, .lab .lab-account { gap: 16px; font-size: var(--copy-sm); }
+  .lab .lab-nav, .lab .lab-account { font-size: var(--copy-sm); }
 }
 .lab .auth-fields { align-content: start; }
 .lab .auth-layout .auth-form { border: none; }

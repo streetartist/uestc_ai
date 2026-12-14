@@ -4,7 +4,6 @@ import {
   BookMarked, BookOpen, Cable, FileText, FolderArchive, LogIn, MapPin, Newspaper,
   PenLine, Scale, Swords, Trophy, UserRound, Users,
 } from "lucide-react";
-import { ThemeSwitch } from "@/app/components/ThemeSwitch";
 import { FooterCodeDivider } from "@/app/components/FooterCodeDivider";
 import { EasterEggEntrance } from "@/app/components/EasterEggEntrance";
 import { useSession } from "@/app/components/SessionProvider";
@@ -78,7 +77,6 @@ export function HomeFooter() {
           <span>作者：{siteAuthor}</span>
           <span>前端协助 <a href={frontendContributor.href} target="_blank" rel="noopener noreferrer">{frontendContributor.name}</a></span>
         </p>
-        <ThemeSwitch />
       </div>
     </div>
     <EasterEggEntrance />

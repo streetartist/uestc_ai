@@ -136,7 +136,8 @@ test("members identifies the website team, preserves credits and links to the ch
 test("changelog links to each feature even before the interactive preview loads", async () => {
   const main = await renderAboutSection("/about/changelog", "更新日志");
   assert.match(main, /poster-festival/);
-  assert.match(main, /poster-notice/);
+  assert.match(main, /<span class="release-brand">UESTC AI<\/span>/);
+  assert.doesNotMatch(main, /poster-notice/);
   assert.match(main, /<time datetime="2026-12-12"/i);
   for (const [href, title] of [
     ["/#competitions", "在首页浏览赛道和题目"],
@@ -336,7 +337,11 @@ test("appearance controls and theme initialization ship with the first HTML and 
   const html = await response.text();
   const head = html.slice(0, html.indexOf("</head>"));
   assert.match(head, /<script[^>]*>[^<]*uestc-ai-appearance[^<]*<\/script>/);
-  assert.match(html, /aria-label="外观模式"/);
+  const header = html.match(/<header class="lab-header"[\s\S]*?<\/header>/)?.[0] ?? "";
+  assert.match(header, /aria-label="外观模式"/);
+  assert.match(header, /type="radio"[^>]*aria-label="浅色模式"/);
+  assert.match(header, /type="radio"[^>]*aria-label="跟随系统"/);
+  assert.equal(html.match(/aria-label="外观模式"/g)?.length, 1);
   assert.match(html, /role="radiogroup" aria-label="外观模式"/);
   assert.match(html, /type="radio"[^>]*aria-label="深色模式"/);
   const css = (await Promise.all([...head.matchAll(/<link\b[^>]*\brel="stylesheet"[^>]*>/g)].map(async ([tag]) => {
@@ -344,5 +349,6 @@ test("appearance controls and theme initialization ship with the first HTML and 
     return readFile(new URL(`../dist/client${new URL(href, "http://localhost").pathname}`, import.meta.url), "utf8");
   }))).join("\n");
   assert.ok(css.includes(".theme-switch"));
+  assert.match(css, /color-scheme:\s*light/);
   assert.match(css, /color-scheme:\s*dark/);
 });

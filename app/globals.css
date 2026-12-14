@@ -21,6 +21,13 @@
   --tone-good: #81ebbc12;
   --tone-warm: #ffc27712;
   --tone-bad: #ff77771a;
+  --hover-fill: #ffffff10;
+  --active-fill: #ffffff1f;
+  --action-hover: #dce7f8;
+  --gold: #f5cb79;
+  --silver: #bfcde4;
+  --bronze: #e8a987;
+  --violet: #c3abff;
   --display-font: "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
   /* One step for text and controls, independent of headings and layout scale. */
   --copy-step: 2px;
@@ -35,6 +42,34 @@
 }
 
 
+:root[data-theme="light"] {
+  color-scheme: light;
+  --paper: #ffffff;
+  --paper-2: #f0f2f5;
+  --surface: #f8f9fb;
+  --ink: #101114;
+  --ink-2: #30343c;
+  --muted: #535b67;
+  --quiet: #606775;
+  --line: #161c2726;
+  --line-dark: #161c275c;
+  --coral: #1b56af;
+  --coral-dark: #104490;
+  --sage: #116943;
+  --sand: #85500a;
+  --danger: #b02731;
+  --tone-good: #e6f6ed;
+  --tone-warm: #fff3dc;
+  --tone-bad: #ffebec;
+  --hover-fill: #16233d0c;
+  --active-fill: #16233d17;
+  --action-hover: #303847;
+  --gold: #845000;
+  --silver: #485c7a;
+  --bronze: #934722;
+  --violet: #6942ae;
+}
+
 * { box-sizing: border-box; }
 html { background: var(--paper); scroll-behavior: smooth; }
 body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--display-font); font-size: var(--copy-lg); line-height: 1.65; }
@@ -43,7 +78,7 @@ button { color: inherit; cursor: pointer; }
 button:disabled { cursor: not-allowed; opacity: .48; }
 a { color: inherit; text-decoration: none; }
 button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px solid var(--coral); outline-offset: 3px; }
-::selection { background: #2857bc; color: var(--ink); }
+::selection { background: #2857bc; color: #fff; }
 .sr-only { clip: rect(0, 0, 0, 0); clip-path: inset(50%); height: 1px; overflow: hidden; position: absolute; white-space: nowrap; width: 1px; }
 
 .account-avatar { align-items: center; background: var(--coral); border-radius: 50%; color: var(--paper); display: flex; flex: 0 0 31px; font-size: 13px; height: 31px; justify-content: center; width: 31px; }

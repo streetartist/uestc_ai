@@ -70,3 +70,24 @@ export function rehypeHeadingIds() {
     visit(tree);
   };
 }
+
+// Series essays can promote the opening illustration to the masthead. Move
+// the sanitized node, keeping its caption and zoom target, never a second URL.
+export function rehypeLeadFigure(src?: string) {
+  return (tree: Root) => {
+    if (!src) return;
+    let sections = 0;
+    for (const [index, node] of tree.children.entries()) {
+      if (node.type !== "element") continue;
+      if (/^h[12]$/.test(node.tagName) && ++sections > 1) break;
+      if (node.tagName !== "p" || node.children.length !== 1) continue;
+      const image = node.children[0];
+      if (image.type !== "element" || image.tagName !== "img") continue;
+      if (image.properties.src !== src) break;
+      image.properties.loading = "eager";
+      tree.children.splice(index, 1);
+      tree.children.unshift(node);
+      break;
+    }
+  };
+}

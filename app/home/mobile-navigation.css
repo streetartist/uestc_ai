@@ -14,14 +14,14 @@ html:has(.mobile-navigation[open]) { overflow: hidden; }
     place-items: center;
     width: 44px;
     height: 44px;
-    border: 1px solid #ffffff29;
+    border: 1px solid var(--line);
     border-radius: 50%;
     background: transparent;
   }
-  .lab-burger:is(:hover, :focus-visible), .mobile-close:is(:hover, :focus-visible) { background: #ffffff14; }
+  .lab-burger:is(:hover, :focus-visible), .mobile-close:is(:hover, :focus-visible) { background: var(--hover-fill); }
 }
 .mobile-navigation {
-  --menu-bg: #111216;
+  --menu-bg: var(--surface);
   --menu-circle: clamp(44px, 7vw, 58px);
   position: fixed;
   inset: 0;
@@ -58,7 +58,7 @@ html:has(.mobile-navigation[open]) { overflow: hidden; }
   width: var(--menu-circle);
   height: var(--menu-circle);
   border-radius: 50%;
-  background: #ffffff08;
+  background: var(--hover-fill);
 }
 .mobile-close { display: grid; }
 .mobile-close svg { width: 24px; height: 24px; }
@@ -69,7 +69,7 @@ html:has(.mobile-navigation[open]) { overflow: hidden; }
   place-items: center;
   width: 34px;
   height: 24px;
-  border: 1px solid #ffffff1a;
+  border: 1px solid var(--line);
   border-radius: 30px;
 }
 .mobile-sections { margin-top: clamp(10px, 1.7vw, 16px); }
@@ -83,14 +83,14 @@ html:has(.mobile-navigation[open]) { overflow: hidden; }
   text-align: left;
 }
 .mobile-navigation [aria-expanded="true"] svg { transform: rotate(180deg); }
-.mobile-navigation :is(button, a):is(:hover, :focus-visible) span { background: #ffffff14; }
+.mobile-navigation :is(button, a):is(:hover, :focus-visible) span { background: var(--hover-fill); }
 .mobile-navigation :is(a, button) { scroll-margin-top: calc(102px + env(safe-area-inset-top)); }
 .mobile-submenu {
   display: grid;
   grid-template-rows: 1fr;
   font-size: calc(clamp(17px, 2.25vw, 20px) + var(--copy-step));
   font-weight: 400;
-  color: #c2c5cd;
+  color: var(--ink-2);
 }
 .mobile-submenu[inert] { grid-template-rows: 0fr; opacity: 0; }
 .mobile-submenu > div { min-height: 0; overflow: hidden; }
@@ -102,11 +102,11 @@ html:has(.mobile-navigation[open]) { overflow: hidden; }
   min-height: clamp(48px, 7vw, 58px);
   padding: 6px 5px;
 }
-.mobile-submenu :is(a, button):is(:hover, :focus-visible), .mobile-submenu [aria-current] { color: white; }
+.mobile-submenu :is(a, button):is(:hover, :focus-visible), .mobile-submenu [aria-current] { color: var(--ink); }
 .mobile-submenu [aria-current="page"] { text-decoration: underline; text-underline-offset: .3em; }
 .lab .mobile-submenu :is(a, button):focus-visible { outline-offset: -2px; }
 .mobile-shortcuts {
-  border-top: 1px solid #ffffff1a;
+  border-top: 1px solid var(--line);
   margin-top: clamp(18px, 3.7vw, 32px);
   padding-top: clamp(10px, 1.8vw, 16px);
 }

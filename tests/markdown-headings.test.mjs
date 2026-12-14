@@ -10,7 +10,7 @@ import rehypeSanitize from "rehype-sanitize";
 
 const source = await readFile(new URL("../app/lib/markdownHeadings.ts", import.meta.url), "utf8");
 const compiled = ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 } }).outputText;
-const { rehypeHeadingIds } = await import(`data:text/javascript;base64,${Buffer.from(compiled).toString("base64")}`);
+const { rehypeHeadingIds, rehypeLeadFigure } = await import(`data:text/javascript;base64,${Buffer.from(compiled).toString("base64")}`);
 const render = markdown => renderToStaticMarkup(createElement(ReactMarkdown, { remarkPlugins: [remarkGfm], rehypePlugins: [rehypeSanitize, rehypeHeadingIds] }, markdown));
 const ids = html => [...html.matchAll(/<h[1-6] id="([^"]+)"/g)].map(match => match[1]);
 
@@ -32,4 +32,18 @@ test("heading IDs remain safe after sanitization and empty headings get usable a
   const html = render("## ***\n\n## ***\n\n<script>alert('x')</script>\n\n## 正常标题");
   assert.deepEqual(ids(html), ["section", "section-2", "正常标题"]);
   assert.doesNotMatch(html, /<script\b/i);
+});
+
+test("a series cover moves once, preserving linked images and later sections", () => {
+  const series = markdown => renderToStaticMarkup(createElement(ReactMarkdown, {
+    rehypePlugins: [rehypeSanitize, [rehypeLeadFigure, "/image"]],
+  }, markdown));
+  const html = series("Intro\n\n## Topic\n\n![caption](/image)\n\nEnd");
+  assert.equal(html.match(/<img /g)?.length, 1);
+  assert.ok(html.indexOf("<img ") < html.indexOf("Intro"));
+  assert.match(html, /alt="caption"/);
+  for (const markdown of ["Intro ![inline](/image)", "Intro\n\n[![link](/image)](/source)", "Intro\n\n## A\n\n## B\n\n![late](/image)"]) {
+    const body = series(markdown);
+    assert.ok(body.indexOf("Intro") < body.indexOf("<img "));
+  }
 });

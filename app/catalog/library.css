@@ -4,11 +4,11 @@
   align-items: center;
   gap: 11px;
   color: var(--faint);
-  border-bottom: 1px solid #ffffff38;
+  border-bottom: 1px solid var(--line-dark);
   min-height: 44px;
   transition: color .2s, border-color .2s;
 }
-.library-search:focus-within { color: white; border-color: currentColor; }
+.library-search:focus-within { color: var(--ink); border-color: currentColor; }
 .library-search input {
   min-width: 0;
   flex: 1;
@@ -45,9 +45,9 @@
 .library-options { flex: none; position: relative; gap: 22px; }
 .library-control { font-size: var(--copy-sm); gap: 6px; min-height: 44px; font-weight: 500; }
 .library-control[aria-expanded="true"] { color: var(--faint); }
-.library-views button { display: grid; width: 34px; height: 42px; place-items: center; color: #767981; }
+.library-views button { display: grid; width: 34px; height: 42px; place-items: center; color: var(--quiet); }
 .library-views { margin-right: -8px; }
-.library-tools button:is([aria-pressed="true"], :hover) { color: white; }
+.library-tools button:is([aria-pressed="true"], :hover) { color: var(--ink); }
 .library-summary {
   display: flex;
   align-items: center;
@@ -74,11 +74,11 @@
 .catalog-shortcut:hover { text-decoration: underline; text-underline-offset: .28em; }
 .catalog-select { position: relative; min-width: 0; max-width: min(28vw, 330px); }
 .catalog-select select {
-  appearance: none; cursor: pointer; color-scheme: dark; min-width: 0; height: 44px;
+  appearance: none; cursor: pointer; color-scheme: inherit; min-width: 0; height: 44px;
   background: transparent; padding-right: 19px; text-overflow: ellipsis;
 }
 .catalog-select select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-.catalog-select option { color: var(--fg); background: #202125; }
+.catalog-select option { color: var(--fg); background: var(--surface); }
 .catalog-select svg { position: absolute; right: 0; pointer-events: none; }
 @media (max-width: 940px) {
   .catalog-select { max-width: 100%; }

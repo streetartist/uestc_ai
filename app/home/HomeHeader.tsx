@@ -4,6 +4,7 @@ import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useRef } from "react";
 import { ArrowUpRight, ChevronDown, LogOut, Menu, UserRound } from "lucide-react";
 import { baseNavigation, useSiteNavigation } from "@/app/components/siteNavigation";
+import { ThemeSwitch } from "@/app/components/ThemeSwitch";
 import { ClubWordmark } from "./ClubWordmark";
 import { MobileNavigation } from "@/app/home/MobileNavigation";
 
@@ -86,6 +87,7 @@ export function HomeHeader() {
         <a className="lab-platform" href={API_PLATFORM_URL}>API 平台<ArrowUpRight size={15} /></a>
         <a className="lab-platform lab-wiki" href={WIKI_URL} target="_blank" rel="noopener noreferrer">{WIKI_LABEL}<ArrowUpRight size={15} /></a>
         <Link className="lab-workspace" href="/dashboard">工作台</Link>
+        <ThemeSwitch />
         {loading ? <span className="lab-account-placeholder" aria-label="正在确认账户" /> : !user &&
           <Link className="lab-login" href="/login">登录</Link>}
         {user && <div className="lab-menu" ref={menu}>
