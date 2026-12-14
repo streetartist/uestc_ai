@@ -1,8 +1,7 @@
-import Image from "next/image";
 import { useState, type ReactNode } from "react";
 import { StatusMascot } from "@/app/components/StatusMascot";
 import { resolveMarkdownUrl } from "@/app/lib/api";
-import { storyCover, storyImages, type PaperPoster } from "@/app/lib/catalog";
+import { isUploadedImage, storyCover, storyImages, type PaperPoster } from "@/app/lib/catalog";
 import type { ContentItem } from "@/app/lib/domain";
 import { useApiResource } from "@/app/lib/useApiResource";
 import { PaperCover } from "./PaperCover";
@@ -15,28 +14,43 @@ export function MissingCover({ broken = false, still }: { broken?: boolean; stil
   </span>;
 }
 
-type CoverOptions = { thumbnail?: boolean; eager?: boolean };
-const uploadedImage = /^\/api\/markdown-assets\/[\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12}$/i;
+type CoverOptions = { preview?: "card" | "article"; eager?: boolean };
+type CoverSource = { src: string; srcSet?: string; sizes?: string };
 
-function CoverFile({ urls, fallback, eager }: { urls: string[]; fallback?: ReactNode; eager?: boolean }) {
+function CoverFile({ files, fallback, eager }: { files: CoverSource[]; fallback?: ReactNode; eager?: boolean }) {
   const [index, setIndex] = useState(0);
-  const src = urls[index];
-  if (!src) return fallback ?? <MissingCover broken />;
-  return <Image key={src} className="lab-cover-image" src={src} alt="" unoptimized width={1672} height={941}
-    loading={eager ? "eager" : "lazy"} onError={() => setIndex(index + 1)} />;
+  const file = files[index];
+  if (!file) return fallback ?? <MissingCover broken />;
+  // eslint-disable-next-line @next/next/no-img-element
+  return <img key={file.src} className="lab-cover-image" {...file} alt="" width={1672} height={941}
+    loading={eager ? "eager" : "lazy"} decoding="async" onError={() => setIndex(index + 1)} />;
 }
 
-export function HomeCover({ src, alternates = [], fallback, thumbnail, eager }: CoverOptions & {
+export function HomeCover({ src, alternates = [], fallback, preview, eager }: CoverOptions & {
   src?: string | PaperPoster | null; alternates?: string[]; fallback?: ReactNode;
 }) {
   if (src && typeof src === "object") return <PaperCover {...src} />;
-  const resolved = [src, ...alternates].flatMap(value => {
-    const url = value?.trim();
-    // Only our own uploads support this variant. Preserve signed and external URLs.
-    return thumbnail && url && uploadedImage.test(url) ? [url + "?preview=card", url] : [url];
-  }).map(url => resolveMarkdownUrl(url));
-  const urls = Array.from(new Set(resolved.filter((url): url is string => !!url)));
-  return urls.length ? <CoverFile key={JSON.stringify(urls)} urls={urls} fallback={fallback} eager={eager} /> : fallback ?? <MissingCover />;
+  const files = new Map<string, CoverSource>();
+  for (const value of [src, ...alternates]) {
+    const path = value?.trim();
+    if (!path) continue;
+    const url = resolveMarkdownUrl(path);
+    if (!url || files.has(url)) continue;
+    if (preview && isUploadedImage(path)) {
+      const card = url + "?preview=card";
+      const article = url + "?preview=article";
+      if (preview === "card") {
+        files.set(card, { src: card, srcSet: url + "?preview=thumb 512w, " + card + " 800w",
+          sizes: (eager ? "" : "auto, ") + "(max-width: 640px) 94vw, (max-width: 980px) 33vw, max(292px, 22.2vw)" });
+      } else {
+        files.set(article, { src: article, srcSet: card + " 800w, " + article + " 1440w", sizes: "min(94vw, 1040px)" });
+      }
+    }
+    files.set(url, { src: url });
+  }
+  if (!files.size) return fallback ?? <MissingCover />;
+  const sources = Array.from(files.values());
+  return <CoverFile key={JSON.stringify(sources)} files={sources} fallback={fallback} eager={eager} />;
 }
 
 // Public listings omit the body. Only read the article when its thumbnail
@@ -47,7 +61,7 @@ function ArticleImages({ item, failed, ...options }: CoverOptions & { item: Cont
   );
   if (loading) return null;
   const [first, ...rest] = storyImages(data ?? item, failed);
-  if (!first) return <MissingCover broken={!!failed} still={options.thumbnail} />;
+  if (!first) return <MissingCover broken={!!failed} still={options.preview === "card"} />;
   return <HomeCover src={first} alternates={rest} {...options} />;
 }
 

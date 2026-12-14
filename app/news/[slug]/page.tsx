@@ -43,7 +43,7 @@ export default function ArticlePage() {
         <ArticleReader key={data.id} articleId={data.id} markdown={markdown}
           leadImage={series && inline && typeof cover === "string" ? cover : undefined}
           cover={cover && !inline &&
-            <div className="lab-cover reading-cover"><HomeCover src={cover} eager /></div>} />
+            <div className="lab-cover reading-cover"><HomeCover src={cover} preview="article" eager /></div>} />
       </div>}
   </AppShell>;
 }

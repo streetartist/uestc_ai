@@ -48,7 +48,7 @@ export function Journal() {
       <section className="journal" key={kind} aria-label="最新资讯">
         <span className="sr-only" role="status">共 {items.length} 篇内容</span>
         {items.map((item, index) => <article key={item.id}>
-          <div className="lab-cover"><ArticleCover item={item} thumbnail eager={index < 3} /></div>
+          <div className="lab-cover"><ArticleCover item={item} preview="card" eager={index < 3} /></div>
           <div className="journal-copy">
             <div className="journal-meta">
               <span>{categories.get(item.kind) ?? "文章"}</span>

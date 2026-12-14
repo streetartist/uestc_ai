@@ -20,6 +20,7 @@ function load(path, bindings = {}) {
 const headings = load("lib/markdownHeadings.ts");
 const { Markdown } = load("components/Markdown.tsx", {
   "@/app/lib/api": { resolveMarkdownUrl: url => url },
+  "@/app/lib/catalog": load("lib/catalog.ts"),
   "@/app/home/HomeCover": { MissingCover: () => null },
   "@/app/lib/markdownHeadings": headings,
   "@/app/lib/markdownMathPlugins": load("lib/markdownMathPlugins.ts", { "./markdownHeadings": headings }),
@@ -139,4 +140,23 @@ test("member credits link each public article author once, excluding internal an
     { ...item, author: "甲", status: "draft" }, { ...item, author: "乙", kind: "work" },
     { ...item, author: "丙", kind: "event", slug: "event" },
   ]), [{ name: "青叶", slug: "first" }, { name: "丙", slug: "event" }]);
+});
+
+test("article figures select mobile and desktop previews without requesting both or changing external URLs", () => {
+  const url = "/api/markdown-assets/d7211006-8ac5-4e9e-92ac-8d51b702a794";
+  const other = url.replace("d721", "a111");
+  const text = ["![图一](" + url + ")", "![图二](" + other + ")", "![外链](https://example.org" + url + ")",
+    "![签名](" + url + "?key=test)"].join("\n\n");
+  const html = renderToStaticMarkup(createElement(Markdown, { reading: true, leadImage: url }, text));
+  const images = [...html.matchAll(/<img [^>]*>/g)].map(m => m[0]);
+  assert.equal(images.length, 4);
+  assert.equal((html.match(/<picture>/g) ?? []).length, 2);
+  assert.ok(html.includes('media="(max-width: 600px)" srcSet="' + url + '?preview=card"'));
+  assert.ok(images[0].includes('src="' + url + '?preview=article"'));
+  assert.match(images[0], /loading="eager"/);
+  assert.match(images[0], /fetchPriority="high"/i);
+  assert.match(images[1], /loading="lazy"/);
+  assert.ok(images[2].includes('src="https://example.org' + url + '"'));
+  assert.ok(images[3].includes('src="' + url + '?key=test"'));
+  assert.doesNotMatch(renderToStaticMarkup(createElement(Markdown, {}, text)), /\?preview=/);
 });

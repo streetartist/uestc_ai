@@ -116,8 +116,10 @@ html:has(.reading-dialog[open]) { overflow: hidden; }
 .reading-dialog[data-wide="true"] { width: min(92vw, 1520px); max-height: 94dvh; }
 .reading-dialog[data-wide="true"] h2 { font-size: 16px; color: var(--ink-2); }
 .reader-image-stage { overflow: auto; max-height: 70dvh; scrollbar-width: thin; }
-.reader-image-stage img { display: block; max-height: 70dvh; max-width: 100%; margin-inline: auto; cursor: zoom-in; }
-.reader-image-stage[data-zoomed="true"] img { min-width: 155%; max-width: none; max-height: none; cursor: zoom-out; }
+.reader-image-stage + footer [role="status"] { margin-right: auto; color: var(--muted); font-size: var(--copy-sm); }
+.reader-image-stage img[hidden] { display: none; }
+.reader-image-stage :is(img:not([hidden]), canvas) { display: block; max-height: 70dvh; max-width: 100%; margin-inline: auto; cursor: zoom-in; }
+.reader-image-stage[data-zoomed="true"] :is(img, canvas) { min-width: 155%; max-width: none; max-height: none; cursor: zoom-out; }
 .reader-notes-help, .reader-note-list p { color: var(--muted); font-size: var(--copy-sm); line-height: 1.65; }
 .reader-note-list, .reader-note-form { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; margin-top: 20px; }
 .reader-note-list button { display: grid; justify-content: stretch; padding: 14px; text-align: left; background: var(--paper-2); }

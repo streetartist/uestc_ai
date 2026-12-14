@@ -28,7 +28,7 @@ function Heading({ children, href, label }: { children: string; href: string; la
 function Story({ item, illustrated = false, thumbnail }: { item: ContentItem; illustrated?: boolean; thumbnail?: boolean }) {
   return <Link className="lab-article" href={`/news/${item.slug}`} data-reveal-item>
     {illustrated && <div className="lab-cover">
-      <ArticleCover item={item} thumbnail={thumbnail} />
+      <ArticleCover item={item} preview={thumbnail ? "card" : "article"} />
     </div>}
     <div className="lab-caption">
       <h3>{item.title}</h3>

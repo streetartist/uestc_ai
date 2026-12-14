@@ -79,20 +79,30 @@ def upload_markdown_asset():
     return jsonify(asset.to_dict()), 201
 
 
-@lru_cache(maxsize=32)
-def _card_webp(path: str, mtime_ns: int, size: int) -> bytes | None:
-    # A single bounded variant per file version. Never cache an access decision.
+# Bound the dimensions, encoder work and cache size independently of query input.
+# (maximum bounds, WebP quality, byte limit). Never cache an access decision.
+_PREVIEWS = {
+    "thumb": ((512, 512), 78, 160 * 1024),
+    "card": ((800, 800), 82, 320 * 1024),
+    "article": ((1440, 1920), 86, 512 * 1024),
+}
+
+
+@lru_cache(maxsize=48)
+def _preview_webp(path: str, mtime_ns: int, size: int, variant: str) -> bytes | None:
+    bounds, quality, limit = _PREVIEWS[variant]
     if size <= 16 * 1024:
         return None
     try:
         with Image.open(path, formats=("JPEG", "PNG", "WEBP", "GIF")) as image:
             if image.width * image.height > 16_000_000 or getattr(image, "is_animated", False):
                 return None
-            image.thumbnail((800, 800), Image.Resampling.LANCZOS)
-            card = ImageOps.exif_transpose(image)
+            # Resize before transposing so we never need a full-size rotated copy.
+            rotated = image.getexif().get(274) in (5, 6, 7, 8)
+            image.thumbnail(bounds[::-1] if rotated else bounds, Image.Resampling.LANCZOS)
             output = BytesIO()
-            card.save(output, "WEBP", quality=82, method=4)
-            if output.tell() < min(size, 320 * 1024):
+            ImageOps.exif_transpose(image).save(output, "WEBP", quality=quality, method=4)
+            if output.tell() < min(size, limit):
                 return output.getvalue()
     except (OSError, SyntaxError, ValueError, Image.DecompressionBombError):
         # A malformed or unsupported upload must not break article listings.
@@ -100,7 +110,7 @@ def _card_webp(path: str, mtime_ns: int, size: int) -> bytes | None:
     return None
 
 
-def _card_response(asset: MarkdownAsset):
+def _preview_response(asset: MarkdownAsset, variant: str):
     path = safe_join(current_app.config["UPLOAD_FOLDER"], asset.storage_name)
     if path is None:
         return None
@@ -108,12 +118,12 @@ def _card_response(asset: MarkdownAsset):
         stat = Path(path).stat()
     except OSError:
         return None
-    data = _card_webp(path, stat.st_mtime_ns, stat.st_size)
+    data = _preview_webp(path, stat.st_mtime_ns, stat.st_size, variant)
     if data is None:
         return None
     return send_file(
-        BytesIO(data), mimetype="image/webp", download_name=f"{asset.id}-card.webp",
-        max_age=86400, etag=f"{asset.id}-{stat.st_mtime_ns}-card", last_modified=stat.st_mtime,
+        BytesIO(data), mimetype="image/webp", download_name=f"{asset.id}-{variant}.webp",
+        max_age=86400, etag=f"{asset.id}-{stat.st_mtime_ns}-{variant}", last_modified=stat.st_mtime,
     )
 
 
@@ -131,8 +141,9 @@ def serve_markdown_asset(asset_id: str):
         if not allowed:
             return jsonify({"error": "markdown asset not found"}), 404
     response = None
-    if asset.kind == "image" and request.args.get("preview") == "card":
-        response = _card_response(asset)
+    variant = request.args.get("preview", "")
+    if asset.kind == "image" and variant in _PREVIEWS:
+        response = _preview_response(asset, variant)
     if response is None:
         response = send_from_directory(
             current_app.config["UPLOAD_FOLDER"],

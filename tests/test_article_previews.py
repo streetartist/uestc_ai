@@ -51,24 +51,61 @@ class ArticlePreviewTests(unittest.TestCase):
         with visitor.get(self.upload(invalid) + "?preview=card") as result:
             self.assertEqual(result.data, invalid)
 
+    def test_fixed_variants_have_distinct_cache_keys_and_keep_the_original(self):
+        self.register(self.member, "reader@std.uestc.edu.cn", "Reader")
+        visitor = self.app.test_client()
+        source = self.cover()
+        url = self.upload(source)
+        etags = set()
+        for kind, expected in [("thumb", (512, 288)), ("article", (1440, 810)), ("card", (800, 450))]:
+            with self.subTest(kind=kind), visitor.get(url + "?preview=" + kind) as response:
+                self.assertEqual(response.mimetype, "image/webp")
+                self.assertLess(len(response.data), len(source))
+                self.assertNotIn(response.headers["ETag"], etags)
+                etags.add(response.headers["ETag"])
+                with Image.open(io.BytesIO(response.data)) as image:
+                    self.assertEqual(image.size, expected)
+        with visitor.get(url) as original:
+            self.assertEqual(original.data, source)
+
+    def test_tiny_images_animations_and_non_images_are_unchanged(self):
+        self.register(self.member, "animation@std.uestc.edu.cn", "Animation")
+        visitor = self.app.test_client()
+        gif = io.BytesIO()
+        frame = Image.new("RGB", (900, 800), "coral")
+        frame.save(gif, "GIF", save_all=True, append_images=[Image.new("RGB", frame.size, "white")],
+                   duration=200, loop=0, comment=b"animation" * 2100)
+        self.assertGreater(len(gif.getvalue()), 16384)
+        tiny = io.BytesIO()
+        Image.new("RGB", (32, 32), "teal").save(tiny, "PNG")
+        for data, filename in [(gif.getvalue(), "loop.gif"), (tiny.getvalue(), "tiny.png"),
+                               (self.cover(), "document.pdf")]:
+            url = self.upload(data, filename)
+            for kind in ("thumb", "card", "article"):
+                with self.subTest(kind=kind, name=filename), visitor.get(url + "?preview=" + kind) as result:
+                    self.assertEqual(result.data, data)
+
     def test_cached_private_cover_follows_publication(self):
         self.register(self.member, "cover@std.uestc.edu.cn", "Cover")
         visitor = self.app.test_client()
         url = self.upload(self.cover(), private=True)
-        preview = url + "?preview=card"
-        self.assertEqual(visitor.get(preview).status_code, 404)
-        with self.member.get(preview) as allowed:
-            self.assertEqual(allowed.mimetype, "image/webp")
-            self.assertEqual(allowed.headers["Cache-Control"], "private, no-store")
-        self.assertEqual(visitor.get(preview).status_code, 404)
+        previews = [url + "?preview=" + kind for kind in ("thumb", "card", "article")]
+        for preview in previews:
+            self.assertEqual(visitor.get(preview).status_code, 404)
+            with self.member.get(preview) as allowed:
+                self.assertEqual(allowed.mimetype, "image/webp")
+                self.assertEqual(allowed.headers["Cache-Control"], "private, no-store")
+            self.assertEqual(visitor.get(preview).status_code, 404)
         data = {"kind": "blog", "title": "New post", "body_md": f"![image]({url})", "status": "pending"}
         item = self.member.post("/api/me/contributions", json=data).get_json()
         self.login(self.admin, "admin@uestcai.top")
         path = f"/api/content/{item['id']}"
         self.admin.patch(path, json={"status": "published"})
-        with visitor.get(preview) as published:
-            self.assertEqual(published.mimetype, "image/webp")
-            self.assertEqual(published.headers["Cache-Control"], "private, no-store")
+        for preview in previews:
+            with visitor.get(preview) as published:
+                self.assertEqual(published.mimetype, "image/webp")
+                self.assertEqual(published.headers["Cache-Control"], "private, no-store")
         self.admin.patch(path, json={"status": "rejected"})
-        self.assertEqual(visitor.get(preview).status_code, 404)
+        for preview in previews:
+            self.assertEqual(visitor.get(preview).status_code, 404)
         self.assertEqual(visitor.get(url).status_code, 404)

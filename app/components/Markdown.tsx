@@ -4,41 +4,74 @@ import ReactMarkdown from "react-markdown";
 import type { Components } from "react-markdown";
 import { Check, Copy, ZoomIn, ZoomOut } from "lucide-react";
 import { ReadingDialog } from "./ReadingDialog";
+import { isUploadedImage } from "@/app/lib/catalog";
 import { resolveMarkdownUrl } from "@/app/lib/api";
 import { markdownRehypePlugins, markdownRemarkPlugins } from "@/app/lib/markdownMathPlugins";
 import { rehypeHeadingIds, rehypeLeadFigure } from "@/app/lib/markdownHeadings";
 
-function MarkdownImage({ src, alt, zoomable, ...props }: React.ComponentPropsWithoutRef<"img"> & { zoomable?: boolean }) {
-  const url = typeof src === "string" ? resolveMarkdownUrl(src) : src;
-  const [broken, setBroken] = useState<typeof url>();
-  const [view, setView] = useState<"fit" | "zoom" | null>(null);
-  if (!url || broken === url) return <span className="lab-cover markdown-missing" role="img"
+function ImageDialog({ src, alt, preview, close }: {
+  src: string; alt: string; preview?: HTMLImageElement; close: () => void;
+}) {
+  const [zoom, setZoom] = useState(false);
+  const [state, setState] = useState<"loading" | "ready" | "failed">("loading");
+  const toggle = () => setZoom(!zoom);
+  // Private images are no-store. Paint the already decoded preview in the
+  // dialog while the original arrives, without requesting that preview again.
+  const paint = (canvas: HTMLCanvasElement | null) => {
+    if (!canvas || !preview?.naturalWidth) return;
+    const scale = Math.min(1, 1920 / Math.max(preview.naturalWidth, preview.naturalHeight));
+    canvas.width = Math.max(1, Math.round(preview.naturalWidth * scale));
+    canvas.height = Math.max(1, Math.round(preview.naturalHeight * scale));
+    canvas.getContext("2d")?.drawImage(preview, 0, 0, canvas.width, canvas.height);
+  };
+  return <ReadingDialog title={alt || "查看图片"} close={close} wide>
+    <div className="reader-image-stage" data-zoomed={zoom}>
+      {preview && state !== "ready" && <canvas ref={paint} onClick={toggle} role="img" aria-label={alt || "预览图"} />}
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src={src} alt={alt} onClick={toggle} hidden={state !== "ready"} fetchPriority="high"
+        onLoad={() => setState("ready")} onError={() => setState("failed")} />
+    </div>
+    <footer>
+      {state === "loading" && <span role="status">正在加载原图…</span>}
+      {state === "failed" && <a href={src} target="_blank" rel="noreferrer">原图加载失败，重新打开</a>}
+      <button type="button" onClick={toggle}>
+        {zoom ? <><ZoomOut size={16} />适应窗口</> : <><ZoomIn size={16} />放大查看</>}
+      </button>
+    </footer>
+  </ReadingDialog>;
+}
+
+function MarkdownImage({ src, alt, zoomable, preview, ...props }: React.ComponentPropsWithoutRef<"img"> & {
+  zoomable?: boolean; preview?: boolean;
+}) {
+  const url = typeof src === "string" ? resolveMarkdownUrl(src) : undefined;
+  const [failed, setFailed] = useState<{ url: string; original: boolean }>();
+  const [view, setView] = useState<HTMLImageElement | null>(null);
+  if (!url || (failed?.url === url && failed.original)) return <span className="lab-cover markdown-missing" role="img"
     aria-label={alt ? `图片未找到，${alt}` : "图片未找到"}><MissingCover broken /></span>;
-  const toggle = () => setView(view === "zoom" ? "fit" : "zoom");
+  const optimized = preview && typeof src === "string" && isUploadedImage(src) && failed?.url !== url;
   const action = zoomable ? {
     role: "button", tabIndex: 0, "aria-label": "放大图片 " + (alt ?? ""),
-    onClick: (event: React.MouseEvent) => {
-      if (!(event.target as Element).closest("a")) setView("fit");
+    onClick: (event: React.MouseEvent<HTMLImageElement>) => {
+      if (!event.currentTarget.closest("a")) setView(event.currentTarget);
     },
-    onKeyDown: (event: React.KeyboardEvent) => {
-      if ((event.key === "Enter" || event.key === " ") && !(event.target as Element).closest("a")) {
+    onKeyDown: (event: React.KeyboardEvent<HTMLImageElement>) => {
+      if ((event.key === "Enter" || event.key === " ") && !event.currentTarget.closest("a")) {
         event.preventDefault();
-        setView("fit");
+        setView(event.currentTarget);
       }
     },
   } : {};
+  // eslint-disable-next-line @next/next/no-img-element
+  const image = <img {...props} {...action} src={optimized ? url + "?preview=article" : url} alt={alt ?? ""}
+    loading={props.loading ?? "lazy"} decoding="async" fetchPriority={props.loading === "eager" ? "high" : "auto"}
+    onError={() => setFailed({ url, original: !optimized })} />;
   return <>
-    {/* eslint-disable-next-line @next/next/no-img-element */}
-    <img {...props} {...action} src={url} alt={alt ?? ""} loading={props.loading ?? "lazy"} onError={() => setBroken(url)} />
-    {view && <ReadingDialog title={alt || "查看图片"} close={() => setView(null)} wide>
-      <div className="reader-image-stage" data-zoomed={view === "zoom"}>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={url} alt={alt ?? ""} onClick={toggle} />
-      </div>
-      <footer><button type="button" onClick={toggle}>
-        {view === "zoom" ? <><ZoomOut size={16} />适应窗口</> : <><ZoomIn size={16} />放大查看</>}
-      </button></footer>
-    </ReadingDialog>}
+    {optimized ? <picture>
+      <source media="(max-width: 600px)" srcSet={url + "?preview=card"} />
+      {image}
+    </picture> : image}
+    {view && <ImageDialog src={url} alt={alt ?? ""} preview={optimized ? view : undefined} close={() => setView(null)} />}
   </>;
 }
 
@@ -134,12 +167,17 @@ export const readerComponents: Components = {
   pre: ReaderCode,
 };
 
+const articleComponents: Components = {
+  ...readerComponents,
+  img: ({ src, alt, title, loading }) => <MarkdownImage src={src} alt={alt} title={title} loading={loading} zoomable preview />,
+};
+
 export function Markdown({ children, className = "markdown-body", reading = false, leadImage }: {
   children: string; className?: string; reading?: boolean; leadImage?: string;
 }) {
   return (
     <article className={className}>
-      <ReactMarkdown components={reading ? readerComponents : markdownComponents}
+      <ReactMarkdown components={reading ? articleComponents : markdownComponents}
         remarkPlugins={markdownRemarkPlugins} rehypePlugins={[...markdownRehypePlugins, rehypeHeadingIds, [rehypeLeadFigure, leadImage]]}>
         {children}
       </ReactMarkdown>

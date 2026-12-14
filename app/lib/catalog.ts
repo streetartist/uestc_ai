@@ -77,6 +77,12 @@ export function hasInlineCover(cover: string | PaperPoster | null | undefined, m
     .some(url => url && imageKey(url) === imageKey(cover));
 }
 
+// Only plain, same-origin upload paths support preview variants. Do not
+// rewrite signed URLs, external images or links with an existing query.
+export function isUploadedImage(url: string) {
+  return /^\/api\/markdown-assets\/[\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12}$/i.test(url);
+}
+
 export function storyImages(item: ContentItem, failed?: string) {
   const images = uniqueImages([item.cover_url, item.cover_image_url, ...bodyImages(item.body_md)]);
   return failed ? images.filter(url => imageKey(url) !== imageKey(failed)) : images;

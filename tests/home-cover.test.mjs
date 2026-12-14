@@ -4,6 +4,12 @@ import test from "node:test";
 import vm from "node:vm";
 import * as runtime from "react/jsx-runtime";
 import ts from "typescript";
+import * as markdown from "mdast-util-from-markdown";
+
+const catalog = {};
+vm.runInNewContext(ts.transpileModule(await readFile(new URL("../app/lib/catalog.ts", import.meta.url), "utf8"), {
+  compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
+}).outputText, { exports: catalog, require: () => markdown });
 
 const source = await readFile(new URL("../app/home/HomeCover.tsx", import.meta.url), "utf8");
 const compiled = ts.transpileModule(source, {
@@ -16,7 +22,7 @@ function mount() {
   const imports = {
     react: { useState: () => [index, (value) => { index = value; }] },
     "react/jsx-runtime": runtime,
-    "next/image": { default: "img" },
+    "@/app/lib/catalog": catalog,
     "@/app/components/StatusMascot": { StatusMascot: "picture" },
     "@/app/lib/api": { resolveMarkdownUrl: (src) => src },
     "./cover.css": {},
@@ -68,16 +74,24 @@ test("sample layouts are distinct from image URLs", () => {
 
 test("small article cards request previews only for owned uploads and retry the original", () => {
   const url = "/api/markdown-assets/00000000-0000-4000-a123-000000000000";
-  const file = mount()(url, [], { thumbnail: true, eager: true });
+  const file = mount()(url, [], { preview: "card", eager: true });
   const img = file.type(file.props);
   assert.equal(img.props.src, url + "?preview=card");
   assert.equal(img.props.loading, "eager");
+  assert.equal(img.props.srcSet, url + "?preview=thumb 512w, " + url + "?preview=card 800w");
   img.props.onError();
   assert.equal(file.type(file.props).props.src, url);
+  assert.equal(file.type(file.props).props.srcSet, undefined);
   for (const src of [url + "?token=demo", "https://example.org" + url, "/uploads/cover.png"]) {
-    const unchanged = mount()(src, [], { thumbnail: true });
+    const unchanged = mount()(src, [], { preview: "card" });
     assert.equal(unchanged.type(unchanged.props).props.src, src);
   }
+  const hero = mount()(url, [], { preview: "article" });
+  const main = hero.type(hero.props);
+  assert.equal(main.props.src, url + "?preview=article");
+  assert.equal(main.props.srcSet, url + "?preview=card 800w, " + url + "?preview=article 1440w");
+  main.props.onError();
+  assert.equal(hero.type(hero.props).props.src, url);
   const large = mount()(url);
   assert.equal(large.type(large.props).props.src, url);
 });
