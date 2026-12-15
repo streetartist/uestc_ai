@@ -1,4 +1,3 @@
-import Image from "next/image";
 import Link from "next/link";
 import { useEffect } from "react";
 import { ArrowDown, ArrowRight, ArrowUpRight } from "lucide-react";
@@ -39,8 +38,11 @@ export function NeuralHero() {
 
   return <section className="lab-hero" aria-labelledby="lab-title">
     <div className="lab-stage">
-      <Image className="lab-mascot" src="/ai-mascot.webp" alt="电子科技大学 AI 社吉祥物"
-        width={2048} height={2048} unoptimized priority draggable={false} />
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img className="lab-mascot" src="/ai-mascot.webp" alt="电子科技大学 AI 社吉祥物"
+        srcSet="/ai-mascot-560.webp 560w, /ai-mascot-1024.webp 1024w"
+        sizes="(max-width: 720px) min(100vw, 630px), (max-width: 980px) 33vw, min(23vw, 457px)"
+        width={2048} height={2048} fetchPriority="high" loading="eager" decoding="async" draggable={false} />
       <NetworkDisplay />
     </div>
     <div className="lab-wrap lab-hero-body">

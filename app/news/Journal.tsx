@@ -15,9 +15,9 @@ const categories = new Map([
   ["", "全部"], ["announcement", "公告"], ["blog", "文章"], ["research", "题目调研"], ["event", "活动"],
 ]);
 
-export function Journal() {
+export function Journal({ initial }: { initial: ContentItem[] | null }) {
   const params = useSearchParams();
-  const { data, loading, error, reload } = useApiResource<ContentItem[]>("/content");
+  const { data, loading, error, reload } = useApiResource<ContentItem[]>("/content", initial);
   const current = params.get("kind") ?? "";
   const kind = categories.has(current) ? current : "";
   const query = params.get("query") ?? "";
@@ -54,7 +54,7 @@ export function Journal() {
               <span>{categories.get(item.kind) ?? "文章"}</span>
               {item.published_at && <time dateTime={item.published_at}>{formatBeijing(item.published_at, { dateStyle: "long" })}</time>}
             </div>
-            <h2><Link href={`/news/${item.slug}`}>{item.title}<ArrowUpRight size={20} strokeWidth={1.5} /></Link></h2>
+            <h2><Link prefetch={false} href={`/news/${item.slug}`}>{item.title}<ArrowUpRight size={20} strokeWidth={1.5} /></Link></h2>
             {item.excerpt && <p>{item.excerpt}</p>}
             <div className="journal-author"><UserLink id={item.author_id} name={item.author ?? "UESTC AI 社"} /></div>
           </div>

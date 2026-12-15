@@ -5,16 +5,19 @@ import { api, formatApiError } from "@/app/lib/api";
 import { fetchResource, isCacheableResource, isResourceSessionChanging, peekResource, subscribeResourceInvalidation } from "@/app/lib/resourceCache";
 
 type ResourceState<T> = { path: string | null; data: T | null; loading: boolean; error: string; refreshError: string };
-function initialState<T>(path: string | null): ResourceState<T> {
-  const data = peekResource<T>(path);
+function initialState<T>(path: string | null, initial?: T | null): ResourceState<T> {
+  const data = initial ?? peekResource<T>(path);
   return { path, data, loading: Boolean(path && data === null), error: "", refreshError: "" };
 }
 function accessDenied(error: unknown) {
   return [401, 403, 404].includes((error as { status?: number } | null)?.status ?? 0);
 }
 
-export function useApiResource<T>(path: string | null) {
-  const [state, setState] = useState<ResourceState<T>>(() => initialState(path));
+export function useApiResource<T>(path: string | null, initial?: T | null) {
+  // A public server render can satisfy this mount. Never share its data with
+  // other requests or restore it after a path change or session invalidation.
+  const seededPath = useRef(initial == null ? null : path);
+  const [state, setState] = useState<ResourceState<T>>(() => initialState(path, initial));
   const requestId = useRef(0);
 
   const reload = useCallback(async () => {
@@ -59,11 +62,15 @@ export function useApiResource<T>(path: string | null) {
       }
     }
     const unsubscribe = path ? subscribeResourceInvalidation(path, (paused) => {
+      seededPath.current = null;
       requestId.current += 1;
       setState({ path, data: null, loading: true, error: "", refreshError: "" });
       if (!paused) void Promise.resolve().then(load);
     }) : () => {};
-    void Promise.resolve().then(load);
+    if (seededPath.current !== path) {
+      seededPath.current = null;
+      void Promise.resolve().then(load);
+    }
     const revalidate = () => {
       if (path && isCacheableResource(path) && !document.hidden && !isResourceSessionChanging()) void load();
     };

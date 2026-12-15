@@ -41,6 +41,7 @@
   gap: var(--gutter);
 }
 .about-feature-text { width: min(100%, 22em); margin-inline: auto; }
+#vision-title { font-size: clamp(28px, 2.55vw, 38px); line-height: 1.25; letter-spacing: -.025em; }
 .about-feature-text p { margin-top: 20px; text-wrap: pretty; }
 .about-feature-text .lab-event-actions { margin-top: 20px; justify-content: flex-start; }
 .about-vision, .about-resources .lab-cover-image, .team-stickers a {

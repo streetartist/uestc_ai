@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { access, readFile, readdir } from "node:fs/promises";
+import { createServer } from "node:http";
 import test from "node:test";
 
 async function render(pathname = "/") {
@@ -63,6 +64,13 @@ test("homepage pairs the mascot with an interactive neural network and links pas
   const mascot = html.match(/<img\b[^>]*class="lab-mascot"[^>]*>/)?.[0] ?? "";
   assert.match(mascot, /src="\/ai-mascot\.webp"/);
   assert.match(mascot, /alt="电子科技大学 AI 社吉祥物"/);
+  assert.match(mascot, /srcSet="\/ai-mascot-560\.webp 560w, \/ai-mascot-1024\.webp 1024w"/i);
+  assert.match(mascot, /fetchPriority="high"/i);
+  for (const width of [560, 1024]) {
+    const file = await readFile(new URL("../public/ai-mascot-" + width + ".webp", import.meta.url));
+    assert.equal(file.toString("ascii", 8, 12), "WEBP");
+    assert.ok(file.length < 180_000);
+  }
   await access(new URL("../public/ai-mascot.webp", import.meta.url));
   assert.match(html, /aria-label="全连接神经网络演示"/);
   assert.equal((html.match(/class="dnn-node dnn-input"/g) ?? []).length, 3);
@@ -298,7 +306,7 @@ test("public detail pages keep actions available on mobile and use readable type
   const layout = await readFile(new URL("../app/layout.tsx", import.meta.url), "utf8");
   const css = await readFile(new URL("../app/public-detail.css", import.meta.url), "utf8");
   const paths = [
-    "../app/news/[slug]/page.tsx",
+    "../app/news/[slug]/NewsArticle.tsx",
     "../app/works/[id]/page.tsx",
     "../app/competitions/[competitionSlug]/page.tsx",
     "../app/competitions/[competitionSlug]/tracks/[trackSlug]/page.tsx",
@@ -336,6 +344,7 @@ test("appearance controls and theme initialization ship with the first HTML and 
   const response = await render();
   const html = await response.text();
   const head = html.slice(0, html.indexOf("</head>"));
+  assert.match(head, /<meta name="color-scheme" content="light dark"/);
   assert.match(head, /<script[^>]*>[^<]*uestc-ai-appearance[^<]*<\/script>/);
   const header = html.match(/<header class="lab-header"[\s\S]*?<\/header>/)?.[0] ?? "";
   assert.match(header, /aria-label="外观模式"/);
@@ -349,6 +358,34 @@ test("appearance controls and theme initialization ship with the first HTML and 
     return readFile(new URL(`../dist/client${new URL(href, "http://localhost").pathname}`, import.meta.url), "utf8");
   }))).join("\n");
   assert.ok(css.includes(".theme-switch"));
-  assert.match(css, /color-scheme:\s*light/);
-  assert.match(css, /color-scheme:\s*dark/);
+  assert.match(css, /color-scheme:\s*light only/);
+  assert.match(css, /color-scheme:\s*dark only/);
+});
+
+test("Node sends the public journal and lead picture in the first HTML without client scripts", {
+  skip: process.env.DEPLOY_TARGET !== "node",
+}, async t => {
+  const cover = "/api/markdown-assets/d7211006-8ac5-4e9e-92ac-8d51b702a794";
+  const item = { id: "article-id", slug: "test-story", title: "科研主题周 第13期 | 测试文章",
+    kind: "blog", author: "社员", excerpt: "摘要", body_md: "![首图](" + cover + ")\n\n公开正文",
+    cover_image_url: cover, status: "published", review_note: "internal-review-note" };
+  const server = createServer((req, res) => {
+    res.setHeader("Content-Type", "application/json");
+    res.end(JSON.stringify(req.url === "/api/content" ? [item] : item));
+  });
+  const before = process.env.UESTC_NEWS_ORIGIN;
+  t.after(() => {
+    if (before === undefined) delete process.env.UESTC_NEWS_ORIGIN;
+    else process.env.UESTC_NEWS_ORIGIN = before;
+    server.close();
+  });
+  await new Promise((resolve, reject) => server.once("error", reject).listen(0, "127.0.0.1", resolve));
+  process.env.UESTC_NEWS_ORIGIN = "http://127.0.0.1:" + server.address().port;
+  const index = await (await render("/news")).text();
+  const detail = await (await render("/news/test-story")).text();
+  assert.ok(index.split("</main>")[0].includes(cover + "?preview=thumb"));
+  assert.ok(!index.includes("公开正文"));
+  assert.ok(detail.split("</main>")[0].includes(cover + "?preview=article"));
+  assert.ok(detail.split("</main>")[0].includes("公开正文"));
+  assert.ok(!index.includes("internal-review-note") && !detail.includes("internal-review-note"));
 });

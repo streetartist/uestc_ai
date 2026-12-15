@@ -33,6 +33,15 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="zh-CN" suppressHydrationWarning><head><script dangerouslySetInnerHTML={{ __html: themeInitScript }} /></head><body><ThemeController /><ToastProvider><SessionProvider>{children}</SessionProvider></ToastProvider></body></html>
+    <html lang="zh-CN" suppressHydrationWarning>
+      <head>
+        <meta name="color-scheme" content="light dark" />
+        <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
+      </head>
+      <body>
+        <ThemeController />
+        <ToastProvider><SessionProvider>{children}</SessionProvider></ToastProvider>
+      </body>
+    </html>
   );
 }

@@ -133,6 +133,12 @@
   outline: 1px solid var(--line);
   outline-offset: -1px;
 }
+/* Reserve space before the browser decides which offscreen figures to load.
+   Once dimensions are available, use each image's own aspect ratio. */
+.journal-detail-page .reading-figure picture img[loading="lazy"] {
+  width: 100%;
+  aspect-ratio: auto 16 / 9;
+}
 .journal-detail-page .reading-cover { max-width: none; }
 .journal-detail-page .reading-cover > .lab-cover-image { object-fit: contain; }
 .journal-detail-page .article-reader-main .article-body > .reading-figure:first-child { margin-top: 0; }

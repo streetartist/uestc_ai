@@ -3,7 +3,8 @@
 @import "./release-community.css" layer(release);
 
 :root {
-  color-scheme: dark;
+  /* The site supplies both palettes. Avoid a second automatic color inversion. */
+  color-scheme: dark only;
   --paper: #050609;
   --paper-2: #1a1c22;
   --surface: #101216;
@@ -43,7 +44,7 @@
 
 
 :root[data-theme="light"] {
-  color-scheme: light;
+  color-scheme: light only;
   --paper: #ffffff;
   --paper-2: #f0f2f5;
   --surface: #f8f9fb;
