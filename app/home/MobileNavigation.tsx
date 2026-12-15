@@ -24,6 +24,7 @@ const groups = [
     { href: "/about", label: "社团介绍" },
     { href: "/about/members", label: "认识成员" },
     { href: "/about/changelog", label: "更新日志" },
+    { href: "/about/links", label: "友情链接" },
   ] },
 ];
 

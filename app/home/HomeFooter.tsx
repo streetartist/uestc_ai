@@ -1,7 +1,7 @@
 import { PrefetchLink as Link } from "@/app/components/PrefetchLink";
 import { API_PLATFORM_URL, WIKI_LABEL, WIKI_URL } from "@/app/lib/links";
 import {
-  BookMarked, BookOpen, Cable, FileText, FolderArchive, LogIn, MapPin, Newspaper,
+  BookMarked, BookOpen, Cable, FileText, FolderArchive, Link2, LogIn, MapPin, Newspaper,
   PenLine, Scale, Swords, Trophy, UserRound, Users,
 } from "lucide-react";
 import { FooterCodeDivider } from "@/app/components/FooterCodeDivider";
@@ -24,6 +24,7 @@ const groups = [
     { href: "/about", label: "关于我们", icon: Users },
     { href: "/about/members", label: "认识成员", icon: UserRound },
     { href: "/about/changelog", label: "更新日志", icon: FileText },
+    { href: "/about/links", label: "友情链接", icon: Link2 },
   ] },
   { title: "参与", links: [
     { href: "/competitions", label: "加入赛事", icon: Trophy },

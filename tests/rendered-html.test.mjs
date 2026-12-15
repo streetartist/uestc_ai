@@ -43,7 +43,7 @@ test("server-renders the UESTC AI community homepage", async () => {
   for (const label of ["探索", "社区", "参与", "工具", "账户"]) {
     assert.ok(footer.includes("<h2>" + label + "</h2>"), label);
   }
-  for (const href of ["/about/members", "/about/changelog", "https://api.uestcai.top", "https://wiki.uestcai.top", "/dashboard", "/login"]) {
+  for (const href of ["/about/members", "/about/changelog", "/about/links", "https://api.uestcai.top", "https://wiki.uestcai.top", "/dashboard", "/login"]) {
     assert.ok(footer.includes('href="' + href + '"'), href);
   }
   assert.doesNotMatch(html, /class="(?:scroll-film|kinetic-type-backdrop|manifesto-card)/);
@@ -108,7 +108,7 @@ test("about shares the homepage navigation and presents the club mission and way
   assert.match(main, /社团探索方向[\s\S]*模型研究[\s\S]*应用开发[\s\S]*互动创作/);
   assert.doesNotMatch(main, /鸟鸣|提取旋律|sound-study|播放进度/);
   assert.doesNotMatch(main, /AI 生成插画|src="\/(about|home)\//);
-  for (const href of ["/works", "/news", "/competitions", "/api-platform", "/contribute", "https://wiki.uestcai.top"]) {
+  for (const href of ["/works", "/news", "/competitions", "/api-platform", "/contribute", "/about/links", "https://wiki.uestcai.top"]) {
     assert.ok(main.includes('href="' + href + '"'), href);
   }
 });
@@ -141,6 +141,27 @@ test("members identifies the website team, preserves credits and links to the ch
   assert.match(main, /src="\/mascot\/love\.webp"/);
 });
 
+test("friend links are available before hydration with local artwork and safe external anchors", async () => {
+  const main = await renderAboutSection("/about/links", "友情链接");
+  assert.match(main, /src="\/mascot\/love-still\.webp"/);
+  assert.doesNotMatch(main, /<(?:img|source)\b[^>]*src(?:set)?="https?:/i);
+  assert.match(main, /aria-label="搜索友链"/);
+  assert.match(main, /aria-pressed="true">全部<\/button>[\s\S]*校园社区[\s\S]*开源项目[\s\S]*社团站点/);
+  const directory = main.match(/<section\b[^>]*aria-label="站点列表"[\s\S]*?<\/section>/)?.[0] ?? "";
+  const links = directory.match(/<a\b[^>]*>/g) ?? [];
+  assert.equal(links.length, 9);
+  assert.equal((directory.match(/class="friend-mark" aria-hidden="true"/g) ?? []).length, links.length);
+  assert.equal((directory.match(/<h2>[^<]+<\/h2><p>[^<]+<\/p>/g) ?? []).length, links.length);
+  const urls = links.map(link => link.match(/href="([^"]+)"/)?.[1]);
+  assert.equal(new Set(urls).size, links.length);
+  for (const link of links) {
+    assert.match(link, /href="https:\/\//);
+    assert.match(link, /target="_blank"/);
+    assert.match(link, /rel="noopener noreferrer"/);
+  }
+  assert.match(main, /交换友链[\s\S]*复制本站信息[\s\S]*github\.com\/streetartist\/uestc_ai\/issues\/new\?/);
+});
+
 test("changelog links to each feature even before the interactive preview loads", async () => {
   const main = await renderAboutSection("/about/changelog", "更新日志");
   assert.match(main, /poster-festival/);
@@ -155,6 +176,34 @@ test("changelog links to each feature even before the interactive preview loads"
     const link = main.match(/<a\b[^>]*>[\s\S]*?<\/a>/g)?.find(item => item.includes('href="' + href + '"'));
     assert.ok(link?.includes(title), href);
   }
+});
+
+test("changelog groups major and minor updates by day and keeps the earlier notes accessible", async () => {
+  const main = await renderAboutSection("/about/changelog", "更新日志");
+  const dates = Array.from(main.matchAll(/<time datetime="([\d-]+)"/gi), match => match[1]);
+  assert.deepEqual(dates, [...new Set(dates)].sort().reverse());
+  for (const date of ["2026-12-16", "2026-12-15", "2026-12-14", "2026-12-12", "2026-11-08", "2026-11-07", "2026-10-18", "2026-09-21"]) {
+    assert.ok(dates.includes(date), date);
+  }
+  for (const month of new Set(dates.map(date => date.slice(0, 7)))) {
+    assert.ok(main.includes('href="#month-' + month + '"') && main.includes('id="month-' + month + '"'), month);
+  }
+  const days = main.match(/<section class="release-day"[\s\S]*?<\/section>/g) ?? [];
+  assert.equal(days.length, dates.length);
+  days.forEach((day, index) => {
+    const id = "release-" + dates[index];
+    assert.ok(day.includes('aria-controls="' + id + '-changes"'));
+    assert.ok(day.includes('id="' + id + '-changes"'));
+    assert.ok(day.includes('id="' + id + '-headline"'));
+    assert.match(day, /class="release-toggle"[^>]*aria-expanded="false"/);
+  });
+  const byDate = date => days.find(day => day.includes('datetime="' + date + '"') || day.includes('dateTime="' + date + '"')) ?? "";
+  assert.match(byDate("2026-12-16"), /新增友情链接[\s\S]*href="\/about\/links"/);
+  assert.doesNotMatch(main, /本地预览|本地副本/);
+  assert.match(byDate("2026-12-15"), /大更新[\s\S]*两张插图[\s\S]*小更新[\s\S]*省流量/);
+  assert.match(byDate("2026-11-08"), /认识社区，也看见每一步变化。[\s\S]*公开成员与详情[\s\S]*让首页的每一次滚动，更自然。[\s\S]*会流动的 Q 版水印/);
+  assert.match(byDate("2026-11-07"), /把下一场挑战，放到眼前。[\s\S]*斜向层叠的赛道卡片/);
+  assert.doesNotMatch(main, /<img\b[^>]*src="https?:/i);
 });
 
 for (const [path, title, resource] of [

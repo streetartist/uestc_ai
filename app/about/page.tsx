@@ -117,6 +117,9 @@ export default function AboutPage() {
           <span>无论你来自哪个专业，</span><span>都欢迎你带着自己的问题来。</span><br />
           <span>我们一起做实验，把发现写下来，</span><span>留给下一个好奇的人。</span>
         </p>
+        <div className="lab-event-actions">
+          <Link href="/about/links">友情链接<ChevronRight size={15} aria-hidden="true" /></Link>
+        </div>
       </header>
       <div className="about-resources">
         {resources.map(({ href, title, category, mood }) => {

@@ -181,3 +181,25 @@
   .lab:has(.lab-about) .back-to-top { min-width: 44px; padding: 0; }
   .lab:has(.lab-about) .back-to-top span { display: none; }
 }
+
+/* The top bar already carries the brand on phones. */
+@media (max-width: 720px) {
+  .lab .lab-wrap.lab-about:is(.friend-page, :has(> .about-release)) {
+    width: calc(100% - 2 * clamp(16px, 4.5vw, 28px));
+    padding-block: 20px 36px;
+    gap: 16px;
+  }
+  .lab-about:is(.friend-page, :has(> .about-release)) .about-intro {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    min-height: 44px;
+    gap: 8px;
+  }
+  .lab-about:is(.friend-page, :has(> .about-release)) .about-intro > :is(span, p) { display: none; }
+  .lab-about:is(.friend-page, :has(> .about-release)) .about-intro h1 {
+    margin-top: 0;
+    font-size: clamp(29px, 8vw, 36px);
+    line-height: 1.2;
+  }
+}
