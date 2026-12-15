@@ -83,6 +83,19 @@ export function isUploadedImage(url: string) {
   return /^\/api\/markdown-assets\/[\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12}$/i.test(url);
 }
 
+// The widest article column is 1040 CSS pixels. Supply one set of candidates
+// for the browser preload scanner, standalone covers and inline figures.
+export function articleImageSources(url: string, max: "card" | "reader" | "article" = "article") {
+  const card = url + "?preview=card 800w";
+  const reader = card + ", " + url + "?preview=reader 1080w";
+  const candidates = {
+    card: url + "?preview=thumb 512w, " + card,
+    reader,
+    article: reader + ", " + url + "?preview=article 1440w",
+  };
+  return { src: url + "?preview=" + max, srcSet: candidates[max], sizes: "min(94vw, 1040px)" };
+}
+
 export function storyImages(item: ContentItem, failed?: string) {
   const images = uniqueImages([item.cover_url, item.cover_image_url, ...bodyImages(item.body_md)]);
   return failed ? images.filter(url => imageKey(url) !== imageKey(failed)) : images;

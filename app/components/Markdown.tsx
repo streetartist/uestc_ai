@@ -1,10 +1,11 @@
 import { isValidElement, useState } from "react";
+import { preload } from "react-dom";
 import { MissingCover } from "@/app/home/HomeCover";
 import ReactMarkdown from "react-markdown";
 import type { Components } from "react-markdown";
 import { Check, Copy, ZoomIn, ZoomOut } from "lucide-react";
 import { ReadingDialog } from "./ReadingDialog";
-import { isUploadedImage } from "@/app/lib/catalog";
+import { articleImageSources, isUploadedImage } from "@/app/lib/catalog";
 import { resolveMarkdownUrl } from "@/app/lib/api";
 import { markdownRehypePlugins, markdownRemarkPlugins } from "@/app/lib/markdownMathPlugins";
 import { rehypeHeadingIds, rehypeLeadFigure } from "@/app/lib/markdownHeadings";
@@ -41,6 +42,14 @@ function ImageDialog({ src, alt, preview, close }: {
   </ReadingDialog>;
 }
 
+// Do not let a small OS zoom step (e.g. 112.5%) turn every desktop figure
+// into the largest download. The final <img> remains the high-density fallback.
+const pictureSizes = [
+  { media: "(max-width: 600px)", max: "card" },
+  { media: "(width > 600px) and (max-resolution: 1.5dppx)", max: "reader" },
+  { media: "(width > 600px) and (resolution > 1.5dppx)", max: "article" },
+] as const;
+
 function MarkdownImage({ src, alt, zoomable, preview, ...props }: React.ComponentPropsWithoutRef<"img"> & {
   zoomable?: boolean; preview?: boolean;
 }) {
@@ -50,6 +59,15 @@ function MarkdownImage({ src, alt, zoomable, preview, ...props }: React.Componen
   if (!url || (failed?.url === url && failed.original)) return <span className="lab-cover markdown-missing" role="img"
     aria-label={alt ? `图片未找到，${alt}` : "图片未找到"}><MissingCover broken /></span>;
   const optimized = preview && typeof src === "string" && isUploadedImage(src) && failed?.url !== url;
+  const sources = optimized ? pictureSizes.map(({ media, max }) => ({ media, ...articleImageSources(url, max) })) : [];
+  // React skips automatic preloads inside <picture>. Match each source exactly
+  // so the browser fetches just its selected variant, before the JS modules.
+  if (props.loading === "eager") {
+    for (const { src, media, srcSet, sizes } of sources) {
+      preload(src, { as: "image", fetchPriority: "high", media, imageSrcSet: srcSet, imageSizes: sizes });
+    }
+  }
+  const fallback = sources.at(-1);
   const action = zoomable ? {
     role: "button", tabIndex: 0, "aria-label": "放大图片 " + (alt ?? ""),
     onClick: (event: React.MouseEvent<HTMLImageElement>) => {
@@ -63,12 +81,14 @@ function MarkdownImage({ src, alt, zoomable, preview, ...props }: React.Componen
     },
   } : {};
   // eslint-disable-next-line @next/next/no-img-element
-  const image = <img {...props} {...action} src={optimized ? url + "?preview=article" : url} alt={alt ?? ""}
+  const image = <img {...props} {...action} src={fallback?.src ?? url}
+    srcSet={fallback?.srcSet} sizes={fallback?.sizes} alt={alt ?? ""}
     loading={props.loading ?? "lazy"} decoding="async" fetchPriority={props.loading === "eager" ? "high" : "auto"}
     onError={() => setFailed({ url, original: !optimized })} />;
   return <>
-    {optimized ? <picture>
-      <source media="(max-width: 600px)" srcSet={url + "?preview=card"} />
+    {fallback ? <picture>
+      {sources.slice(0, -1).map(({ media, srcSet, sizes }) =>
+        <source key={media} media={media} srcSet={srcSet} sizes={sizes} />)}
       {image}
     </picture> : image}
     {view && <ImageDialog src={url} alt={alt ?? ""} preview={optimized ? view : undefined} close={() => setView(null)} />}
@@ -172,13 +192,13 @@ const articleComponents: Components = {
   img: ({ src, alt, title, loading }) => <MarkdownImage src={src} alt={alt} title={title} loading={loading} zoomable preview />,
 };
 
-export function Markdown({ children, className = "markdown-body", reading = false, leadImage }: {
-  children: string; className?: string; reading?: boolean; leadImage?: string;
+export function Markdown({ children, className = "markdown-body", reading = false, leadImage, hasCover = false }: {
+  children: string; className?: string; reading?: boolean; leadImage?: string; hasCover?: boolean;
 }) {
   return (
     <article className={className}>
       <ReactMarkdown components={reading ? articleComponents : markdownComponents}
-        remarkPlugins={markdownRemarkPlugins} rehypePlugins={[...markdownRehypePlugins, rehypeHeadingIds, [rehypeLeadFigure, leadImage]]}>
+        remarkPlugins={markdownRemarkPlugins} rehypePlugins={[...markdownRehypePlugins, rehypeHeadingIds, [rehypeLeadFigure, leadImage, reading && !hasCover]]}>
         {children}
       </ReactMarkdown>
     </article>

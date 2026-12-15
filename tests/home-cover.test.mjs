@@ -86,10 +86,11 @@ test("small article cards request previews only for owned uploads and retry the 
     const unchanged = mount()(src, [], { preview: "card" });
     assert.equal(unchanged.type(unchanged.props).props.src, src);
   }
-  const hero = mount()(url, [], { preview: "article" });
+  const hero = mount()(url, [], { preview: "article", eager: true });
   const main = hero.type(hero.props);
   assert.equal(main.props.src, url + "?preview=article");
-  assert.equal(main.props.srcSet, url + "?preview=card 800w, " + url + "?preview=article 1440w");
+  assert.equal(main.props.fetchPriority, "high");
+  assert.equal(main.props.srcSet, url + "?preview=card 800w, " + url + "?preview=reader 1080w, " + url + "?preview=article 1440w");
   main.props.onError();
   assert.equal(hero.type(hero.props).props.src, url);
   const large = mount()(url);

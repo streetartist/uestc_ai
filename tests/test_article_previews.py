@@ -57,7 +57,8 @@ class ArticlePreviewTests(unittest.TestCase):
         source = self.cover()
         url = self.upload(source)
         etags = set()
-        for kind, expected in [("thumb", (512, 288)), ("article", (1440, 810)), ("card", (800, 450))]:
+        for kind, expected in [("thumb", (512, 288)), ("card", (800, 450)),
+                               ("reader", (1080, 608)), ("article", (1440, 810))]:
             with self.subTest(kind=kind), visitor.get(url + "?preview=" + kind) as response:
                 self.assertEqual(response.mimetype, "image/webp")
                 self.assertLess(len(response.data), len(source))
@@ -81,7 +82,7 @@ class ArticlePreviewTests(unittest.TestCase):
         for data, filename in [(gif.getvalue(), "loop.gif"), (tiny.getvalue(), "tiny.png"),
                                (self.cover(), "document.pdf")]:
             url = self.upload(data, filename)
-            for kind in ("thumb", "card", "article"):
+            for kind in ("thumb", "card", "reader", "article"):
                 with self.subTest(kind=kind, name=filename), visitor.get(url + "?preview=" + kind) as result:
                     self.assertEqual(result.data, data)
 
@@ -89,7 +90,7 @@ class ArticlePreviewTests(unittest.TestCase):
         self.register(self.member, "cover@std.uestc.edu.cn", "Cover")
         visitor = self.app.test_client()
         url = self.upload(self.cover(), private=True)
-        previews = [url + "?preview=" + kind for kind in ("thumb", "card", "article")]
+        previews = [url + "?preview=" + kind for kind in ("thumb", "card", "reader", "article")]
         for preview in previews:
             self.assertEqual(visitor.get(preview).status_code, 404)
             with self.member.get(preview) as allowed:

@@ -22,7 +22,10 @@ export function ArticleReader({ articleId, markdown, className = "markdown-body 
   const { user, loading } = useSession();
   const notesKey = "uestc:article-notes:" + (user?.id || "guest") + ":" + articleId;
   // Keep rendered text nodes stable as progress and section highlighting change.
-  const content = useMemo(() => <Markdown className={className} reading leadImage={leadImage}>{markdown}</Markdown>, [className, markdown, leadImage]);
+  const hasCover = Boolean(cover);
+  const content = useMemo(() =>
+    <Markdown className={className} reading leadImage={leadImage} hasCover={hasCover}>{markdown}</Markdown>,
+  [className, markdown, leadImage, hasCover]);
   const outlineId = useId();
   const [expanded, setExpanded] = useState(true);
   const desktopOutline = useRef<HTMLOListElement>(null);

@@ -151,7 +151,23 @@ test("article figures select mobile and desktop previews without requesting both
   const images = [...html.matchAll(/<img [^>]*>/g)].map(m => m[0]);
   assert.equal(images.length, 4);
   assert.equal((html.match(/<picture>/g) ?? []).length, 2);
-  assert.ok(html.includes('media="(max-width: 600px)" srcSet="' + url + '?preview=card"'));
+  const sources = [...html.matchAll(/<source [^>]*>/g)].map(m => m[0]);
+  const hints = [...html.matchAll(/<link rel="preload" as="image" [^>]*>/g)].map(m => m[0]);
+  assert.equal(hints.length, 3);
+  assert.match(sources[0], /preview=thumb 512w, .*preview=card 800w/);
+  assert.match(images[0], /preview=card 800w, .*preview=reader 1080w, .*preview=article 1440w/);
+  assert.match(sources[1], /preview=reader 1080w/);
+  assert.doesNotMatch(sources[1], /preview=article/);
+  const mediaQueries = ["(max-width: 600px)", "(width &gt; 600px) and (max-resolution: 1.5dppx)",
+    "(width &gt; 600px) and (resolution &gt; 1.5dppx)"];
+  for (const [index, source] of [sources[0], sources[1], images[0]].entries()) {
+    const media = mediaQueries[index];
+    if (index < 2) assert.ok(source.includes('media="' + media + '"'));
+    const hint = hints.find(tag => tag.includes('media="' + media + '"'));
+    assert.match(hint, /fetchPriority="high"/i);
+    assert.equal(hint.match(/imageSrcSet="([^"]+)"/i)[1], source.match(/srcSet="([^"]+)"/i)[1]);
+    assert.equal(hint.match(/imageSizes="([^"]+)"/i)[1], source.match(/sizes="([^"]+)"/i)[1]);
+  }
   assert.ok(images[0].includes('src="' + url + '?preview=article"'));
   assert.match(images[0], /loading="eager"/);
   assert.match(images[0], /fetchPriority="high"/i);
@@ -159,4 +175,14 @@ test("article figures select mobile and desktop previews without requesting both
   assert.ok(images[2].includes('src="https://example.org' + url + '"'));
   assert.ok(images[3].includes('src="' + url + '?key=test"'));
   assert.doesNotMatch(renderToStaticMarkup(createElement(Markdown, {}, text)), /\?preview=/);
+});
+
+test("only an opening picture without a separate cover gets the high priority hints", () => {
+  const image = "![封面](/api/markdown-assets/d7211006-8ac5-4e9e-92ac-8d51b702a794)";
+  const render = (text, hasCover = false) => renderToStaticMarkup(createElement(Markdown, { reading: true, hasCover }, text));
+  assert.match(render(image), /<link rel="preload" as="image"/);
+  for (const html of [render(image, true), render("正文\n\n" + image), render("![外链](https://example.org/test.png)", true)]) {
+    assert.doesNotMatch(html, /rel="preload"/);
+    assert.match(html, /loading="lazy"/);
+  }
 });

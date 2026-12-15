@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from "react";
 import { StatusMascot } from "@/app/components/StatusMascot";
 import { resolveMarkdownUrl } from "@/app/lib/api";
-import { isUploadedImage, storyCover, storyImages, type PaperPoster } from "@/app/lib/catalog";
+import { articleImageSources, isUploadedImage, storyCover, storyImages, type PaperPoster } from "@/app/lib/catalog";
 import type { ContentItem } from "@/app/lib/domain";
 import { useApiResource } from "@/app/lib/useApiResource";
 import { PaperCover } from "./PaperCover";
@@ -15,7 +15,7 @@ export function MissingCover({ broken = false, still }: { broken?: boolean; stil
 }
 
 type CoverOptions = { preview?: "card" | "article"; eager?: boolean };
-type CoverSource = { src: string; srcSet?: string; sizes?: string };
+type CoverSource = { src: string; srcSet?: string; sizes?: string; fetchPriority?: "high" };
 
 function CoverFile({ files, fallback, eager }: { files: CoverSource[]; fallback?: ReactNode; eager?: boolean }) {
   const [index, setIndex] = useState(0);
@@ -38,12 +38,12 @@ export function HomeCover({ src, alternates = [], fallback, preview, eager }: Co
     if (!url || files.has(url)) continue;
     if (preview && isUploadedImage(path)) {
       const card = url + "?preview=card";
-      const article = url + "?preview=article";
       if (preview === "card") {
         files.set(card, { src: card, srcSet: url + "?preview=thumb 512w, " + card + " 800w",
           sizes: (eager ? "" : "auto, ") + "(max-width: 640px) 94vw, (max-width: 980px) 33vw, max(292px, 22.2vw)" });
       } else {
-        files.set(article, { src: article, srcSet: card + " 800w, " + article + " 1440w", sizes: "min(94vw, 1040px)" });
+        const article = articleImageSources(url);
+        files.set(article.src, { ...article, fetchPriority: eager ? "high" : undefined });
       }
     }
     files.set(url, { src: url });

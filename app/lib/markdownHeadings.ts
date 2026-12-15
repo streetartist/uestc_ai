@@ -73,9 +73,19 @@ export function rehypeHeadingIds() {
 
 // Series essays can promote the opening illustration to the masthead. Move
 // the sanitized node, keeping its caption and zoom target, never a second URL.
-export function rehypeLeadFigure(src?: string) {
+export function rehypeLeadFigure(src?: string, prioritizeOpening = false) {
   return (tree: Root) => {
-    if (!src) return;
+    if (!src) {
+      // An ordinary essay may start with a figure too. Do not move it or
+      // compete with a separate cover, and leave later images lazy.
+      if (!prioritizeOpening) return;
+      const first = tree.children.find(node => node.type === "element");
+      if (first?.tagName === "p" && first.children.length === 1) {
+        const image = first.children[0];
+        if (image.type === "element" && image.tagName === "img") image.properties.loading = "eager";
+      }
+      return;
+    }
     let sections = 0;
     for (const [index, node] of tree.children.entries()) {
       if (node.type !== "element") continue;

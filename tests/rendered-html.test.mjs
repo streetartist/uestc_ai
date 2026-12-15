@@ -385,6 +385,10 @@ test("Node sends the public journal and lead picture in the first HTML without c
   const detail = await (await render("/news/test-story")).text();
   assert.ok(index.split("</main>")[0].includes(cover + "?preview=thumb"));
   assert.ok(!index.includes("公开正文"));
+  const head = detail.split("</head>")[0];
+  const firstHint = head.indexOf(cover + "?preview=reader 1080w");
+  assert.ok(firstHint >= 0 && (head.indexOf('rel="modulepreload"') < 0 || firstHint < head.indexOf('rel="modulepreload"')));
+  assert.ok(head.includes(cover + "?preview=thumb 512w"));
   assert.ok(detail.split("</main>")[0].includes(cover + "?preview=article"));
   assert.ok(detail.split("</main>")[0].includes("公开正文"));
   assert.ok(!index.includes("internal-review-note") && !detail.includes("internal-review-note"));
