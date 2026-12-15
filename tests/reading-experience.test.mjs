@@ -18,7 +18,7 @@ function load(path, bindings = {}) {
 }
 
 const headings = load("lib/markdownHeadings.ts");
-const { Markdown } = load("components/Markdown.tsx", {
+const { Markdown, ReaderCode } = load("components/Markdown.tsx", {
   "@/app/lib/api": { resolveMarkdownUrl: url => url },
   "@/app/lib/catalog": load("lib/catalog.ts"),
   "@/app/home/HomeCover": { MissingCover: () => null },
@@ -47,6 +47,54 @@ test("reading formats preserve sanitized footnote links in both directions, tabl
   for (const id of hrefs) assert.ok(html.includes('id="' + id + '"'), id);
   assert.match(html, /查看注释 1/);
   assert.match(html, /注释<\/h2>/);
+});
+
+function renderWork({ readme = "作品说明", publicView = false, fields = {} } = {}) {
+  const { WorkDetail } = load("works/WorkDetail.tsx", {
+    "next/link": { __esModule: true, default: "a" },
+    "@/app/components/Markdown": { Markdown, ReaderCode },
+    "@/app/components/UserLink": { UserLinks: () => "成员" },
+    "@/app/components/ui": { StatusPill: ({ children }) => children },
+    "@/app/lib/api": { assetUrl: id => "/api/assets/" + id },
+    "@/app/lib/time": load("lib/time.ts"),
+    "./work-detail.css": {},
+  });
+  return renderToStaticMarkup(createElement(WorkDetail, { work: {
+    view: publicView ? "public" : "review",
+    team_name: "示例队", track_name: "实验赛道", problem_code: "A-01", team_members: [],
+    competition: { name: "示例赛事", slug: "demo" }, track: { name: "实验赛道", slug: "t" },
+    problem: { title: "模型训练", slug: "task", code: "A-01" },
+    version: { created_at: "2026-12-05T01:53:00Z", fields, readme_md: readme },
+    assets: [{ original_name: "report.pdf", size: 4096, id: "report" }],
+  } }));
+}
+
+test("work details retain links and only show populated submission fields in the review view", () => {
+  const empty = renderWork({ fields: { report: "  " } });
+  assert.doesNotMatch(empty, /提交字段|没有补充字段/);
+  assert.match(empty, /href="\/competitions\/demo\/tracks\/t\/problems\/task"/);
+  assert.match(empty, /href="\/api\/assets\/report"/);
+  assert.match(empty, /href="#work-attachments"/);
+  assert.match(empty, /id="work-attachments"/);
+  assert.match(empty, /正式提交/);
+  const fields = { repository: "https://example.org/repo" };
+  assert.match(renderWork({ fields }), /代码仓库.*href="https:\/\/example.org\/repo"/s);
+  const publicPage = renderWork({ publicView: true, fields });
+  assert.match(publicPage, /赛后展示/);
+  assert.doesNotMatch(publicPage, /提交字段|example.org/);
+});
+
+test("work README preserves table scrolling, command line breaks and Markdown prose", () => {
+  const commands = "python -u prepare.py\npython3 train.py --epochs 30";
+  const readme = ["## 说明", "", "| 文件 | 用途 |", "| --- | --- |", "| `train.py` | 训练 |",
+    "", commands, "", "使用 **Python** 运行 train.py。", "", "~~~js", "const value = 1", "~~~"].join("\n");
+  const html = renderWork({ readme });
+  assert.match(html, /markdown-table-scroll/);
+  assert.ok(html.includes('<code class="language-shell work-command">' + commands + '</code>'));
+  assert.match(html, /复制代码/);
+  assert.match(html, /<p>使用 <strong>Python<\/strong> 运行 train.py。<\/p>/);
+  assert.match(html, /language-js/);
+  assert.doesNotMatch(renderToStaticMarkup(createElement(Markdown, null, commands)), /work-command/);
 });
 
 test("notes remain anchored after unrelated edits and do not jump to ambiguous or removed text", () => {

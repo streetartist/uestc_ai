@@ -110,7 +110,7 @@ function extractText(node: React.ReactNode): string {
   return "";
 }
 
-function ReaderCode({ children }: { children?: React.ReactNode }) {
+export function ReaderCode({ children }: { children?: React.ReactNode }) {
   const [result, setResult] = useState("");
   const language = isValidElement<{ className?: string }>(children)
     ? children.props.className?.match(/language-([\w+#.-]+)/)?.[1] : undefined;
@@ -192,12 +192,14 @@ const articleComponents: Components = {
   img: ({ src, alt, title, loading }) => <MarkdownImage src={src} alt={alt} title={title} loading={loading} zoomable preview />,
 };
 
-export function Markdown({ children, className = "markdown-body", reading = false, leadImage, hasCover = false }: {
+export function Markdown({ children, className = "markdown-body", reading = false, leadImage, hasCover = false, components }: {
   children: string; className?: string; reading?: boolean; leadImage?: string; hasCover?: boolean;
+  components?: Components;
 }) {
+  const defaults = reading ? articleComponents : markdownComponents;
   return (
     <article className={className}>
-      <ReactMarkdown components={reading ? articleComponents : markdownComponents}
+      <ReactMarkdown components={components ? { ...defaults, ...components } : defaults}
         remarkPlugins={markdownRemarkPlugins} rehypePlugins={[...markdownRehypePlugins, rehypeHeadingIds, [rehypeLeadFigure, leadImage, reading && !hasCover]]}>
         {children}
       </ReactMarkdown>
