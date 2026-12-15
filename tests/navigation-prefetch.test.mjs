@@ -3,7 +3,7 @@ import { readFile } from "node:fs/promises";
 import { stripTypeScriptTypes } from "node:module";
 import test from "node:test";
 const source = await readFile(new URL("../app/lib/navigationPrefetch.ts", import.meta.url), "utf8");
-const { getPrefetchResource: resource, allowsPrefetch, createPrefetchScheduler } = await import(`data:text/javascript;base64,${Buffer.from(stripTypeScriptTypes(source)).toString("base64")}`);
+const { getPrefetchResource: resource, allowsPrefetch, createPrefetchScheduler, preloadUpcomingImages } = await import(`data:text/javascript;base64,${Buffer.from(stripTypeScriptTypes(source)).toString("base64")}`);
 const flush = () => new Promise(resolve => setImmediate(resolve));
 
 test("only public browsing routes map to API prefetch targets", () => {
@@ -46,4 +46,42 @@ test("failed prefetch does not retry in a loop or block subsequent navigation wo
   assert.equal(schedule("article",async()=>{calls++;}),true);
   await flush();
   assert.equal(calls,2);
+});
+
+function figure(top) {
+  return { isConnected: true, complete: false, loading: "lazy", dataset: {},
+    getBoundingClientRect: () => ({ top, bottom: top + 200 }) };
+}
+
+test("a long article stays two images ahead even across long text gaps and jumps", () => {
+  const lead = figure(50);
+  const images = [500, 3000, 5600, 8300, 9500, 11700].map(figure);
+  const eager = () => images.filter(image => image.loading === "eager");
+  preloadUpcomingImages(images, 800, lead);
+  assert.deepEqual(eager(), []);
+  lead.complete = true;
+  preloadUpcomingImages(images, 800, lead);
+  assert.deepEqual(eager(), [images[1], images[2]]);
+  assert.equal(images[1].dataset.readAhead, "");
+  images[1].complete = images[2].complete = true;
+  preloadUpcomingImages(images, 800, lead);
+  assert.deepEqual(eager(), [images[1], images[2]]);
+  preloadUpcomingImages(images, 3100, lead);
+  assert.equal(images[3].loading, "eager");
+  assert.equal(images[4].loading, "lazy");
+  const jumped = [10, 200, 1200, 3500, 4400].map(figure);
+  preloadUpcomingImages(jumped, 800, null);
+  assert.deepEqual(jumped.map(img => img.loading), ["lazy", "lazy", "eager", "eager", "lazy"]);
+});
+
+test("image read-ahead respects data saving and does not block after leaving a slow lead", () => {
+  const images = [1000, 2000, 3000, 4000].map(figure);
+  images[0].isConnected = false;
+  images[1].complete = true;
+  for (const connection of [{ saveData: true }, { effectiveType: "2g" }]) {
+    preloadUpcomingImages(images, 800, null, connection);
+    assert.ok(images.every(img => img.loading === "lazy"));
+  }
+  preloadUpcomingImages(images, 800, figure(-500));
+  assert.deepEqual(images.map(img => img.loading), ["lazy", "lazy", "eager", "lazy"]);
 });

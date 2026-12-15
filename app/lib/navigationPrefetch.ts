@@ -23,6 +23,26 @@ export function allowsPrefetch(connection?: Connection) {
   return !connection?.saveData && !["slow-2g", "2g"].includes(connection?.effectiveType ?? "");
 }
 
+/** Promote the next two existing images, not a second request for the same URL.
+ * Count ready pictures too, or each load would advance through the entire article. */
+export function preloadUpcomingImages(
+  images: readonly HTMLImageElement[], viewportBottom: number, lead: HTMLImageElement | null, connection?: Connection,
+) {
+  if (!images.length || !allowsPrefetch(connection)) return;
+  if (lead?.isConnected && !lead.complete && lead.getBoundingClientRect().bottom > 0) return;
+
+  let remaining = 2;
+  for (const image of images) {
+    if (!image.isConnected || image.getBoundingClientRect().top < viewportBottom) continue;
+    if (!image.complete && image.loading === "lazy") {
+      // Keep <picture> selection and the figure's reserved space while downloading.
+      image.dataset.readAhead = "";
+      image.loading = "eager";
+    }
+    if (--remaining === 0) break;
+  }
+}
+
 /** At most two in flight and eight starts per 30 seconds, including failures. */
 export function createPrefetchScheduler(now = () => Date.now()) {
   const queued = new Map<string, () => Promise<unknown>>();

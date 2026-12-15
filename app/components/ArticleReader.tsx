@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { Check, ChevronDown, Link2, ArrowUp } from "lucide-react";
+import { preloadUpcomingImages } from "@/app/lib/navigationPrefetch";
 import { copyText } from "@/app/lib/clipboard";
 import { Markdown } from "@/app/components/Markdown";
 import { ArticleNotes } from "./ArticleNotes";
@@ -61,6 +62,9 @@ export function ArticleReader({ articleId, markdown, className = "markdown-body 
     const body = element.querySelector<HTMLElement>(".article-reader-main > article");
     if (!body) return;
     const headings = Array.from(body.querySelectorAll<HTMLElement>("h2[id], h3[id]"));
+    const lead = element.querySelector<HTMLImageElement>('.reading-cover img, article img[fetchpriority="high"]');
+    const figures = Array.from(body.querySelectorAll<HTMLImageElement>('img[loading]')).filter(image => image !== lead);
+    const network = navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } };
     // A lazy image above the destination can move it during a smooth jump.
     // Re-align after scrolling settles, only until the reader takes control.
     let destination: HTMLElement | undefined;
@@ -111,6 +115,9 @@ export function ArticleReader({ articleId, markdown, className = "markdown-body 
         }
         setActiveId(section);
       }
+      if (!document.hidden && (!destination || destination.getBoundingClientRect().top < window.innerHeight)) {
+        preloadUpcomingImages(figures, window.innerHeight, lead, network.connection);
+      }
       const bounds = body.getBoundingClientRect();
       const distance = bounds.height - Math.max(1, window.innerHeight - top);
       setProgress(distance > 0 ? Math.round(Math.min(1, Math.max(0, (top - bounds.top) / distance)) * 100) : bounds.top < window.innerHeight ? 100 : 0);
@@ -131,6 +138,9 @@ export function ArticleReader({ articleId, markdown, className = "markdown-body 
     };
     const resize = new ResizeObserver(schedule);
     resize.observe(body);
+    lead?.addEventListener("load", schedule);
+    lead?.addEventListener("error", schedule);
+    document.addEventListener("visibilitychange", schedule);
     followHash();
     element.addEventListener("click", followLink);
     document.addEventListener("pointerdown", dismissMenu);
@@ -143,6 +153,9 @@ export function ArticleReader({ articleId, markdown, className = "markdown-body 
       cancelJump();
       window.cancelAnimationFrame(frame);
       resize.disconnect();
+      lead?.removeEventListener("load", schedule);
+      lead?.removeEventListener("error", schedule);
+      document.removeEventListener("visibilitychange", schedule);
       element.removeEventListener("click", followLink);
       document.removeEventListener("pointerdown", dismissMenu);
       document.removeEventListener("focusin", dismissMenu);
@@ -151,7 +164,7 @@ export function ArticleReader({ articleId, markdown, className = "markdown-body 
       window.removeEventListener("scroll", schedule);
       window.removeEventListener("resize", schedule);
     };
-  }, [markdown, leadImage]);
+  }, [markdown, leadImage, hasCover]);
 
   useEffect(() => {
     const list = desktopOutline.current;

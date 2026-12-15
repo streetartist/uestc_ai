@@ -135,7 +135,7 @@
 }
 /* Reserve space before the browser decides which offscreen figures to load.
    Once dimensions are available, use each image's own aspect ratio. */
-.journal-detail-page .reading-figure picture img[loading="lazy"] {
+.journal-detail-page .reading-figure picture img:is([loading="lazy"], [data-read-ahead]) {
   width: 100%;
   aspect-ratio: auto 16 / 9;
 }
