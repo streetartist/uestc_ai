@@ -5,6 +5,8 @@ import { Check, ChevronDown, Link2, ArrowUp } from "lucide-react";
 import { preloadUpcomingImages } from "@/app/lib/navigationPrefetch";
 import { copyText } from "@/app/lib/clipboard";
 import { Markdown } from "@/app/components/Markdown";
+import { ArticleRail } from "./ArticleRail";
+import { readingStopAt, readingStops, type ReadingStop } from "@/app/lib/readingRail";
 import { ArticleNotes } from "./ArticleNotes";
 import { useSession } from "./SessionProvider";
 import { chapterView, keepOutlineEntryVisible, outlineLabel } from "@/app/lib/outlineScroll";
@@ -28,8 +30,8 @@ export function ArticleReader({ articleId, markdown, className = "markdown-body 
     <Markdown className={className} reading leadImage={leadImage} hasCover={hasCover}>{markdown}</Markdown>,
   [className, markdown, leadImage, hasCover]);
   const outlineId = useId();
-  const [expanded, setExpanded] = useState(true);
-  const desktopOutline = useRef<HTMLOListElement>(null);
+  const [rail, setRail] = useState<{ stops: ReadingStop[]; onJump: (block: HTMLElement) => void }>();
+  const [activeStop, setActiveStop] = useState(-1);
   const menu = useRef<HTMLDetailsElement>(null);
   const [copyState, setCopyState] = useState<"idle" | "copied" | "error">("idle");
   useEffect(() => {
@@ -62,6 +64,8 @@ export function ArticleReader({ articleId, markdown, className = "markdown-body 
     const body = element.querySelector<HTMLElement>(".article-reader-main > article");
     if (!body) return;
     const headings = Array.from(body.querySelectorAll<HTMLElement>("h2[id], h3[id]"));
+    const stops = readingStops(body);
+    const desktop = matchMedia("(min-width: 960px) and (hover: hover) and (pointer: fine)");
     const lead = element.querySelector<HTMLImageElement>('.reading-cover img, article img[fetchpriority="high"]');
     const figures = Array.from(body.querySelectorAll<HTMLImageElement>('img[loading]')).filter(image => image !== lead);
     const network = navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } };
@@ -82,6 +86,9 @@ export function ArticleReader({ articleId, markdown, className = "markdown-body 
         if (Math.abs(destination.getBoundingClientRect().top - offset) > 2) {
           destination.scrollIntoView({ behavior: "instant", block: "start" });
         }
+        // The browser scrollbar may not deliver pointerdown to the document.
+        // Once aligned, subsequent scrolling must not snap back to this anchor.
+        destination = undefined;
       }, 120);
     };
     const followHash = () => {
@@ -107,7 +114,7 @@ export function ArticleReader({ articleId, markdown, className = "markdown-body 
     const gestures = ["wheel", "touchstart", "pointerdown", "keydown"] as const;
     const update = () => {
       const top = headings.length ? parseFloat(getComputedStyle(headings[0]).scrollMarginTop) : 120;
-      if (!destination) {
+      if (!destination || !destination.id) {
         let section = headings[0]?.id ?? "";
         for (const heading of headings) {
           if (heading.getBoundingClientRect().top > top + 16) break;
@@ -119,11 +126,19 @@ export function ArticleReader({ articleId, markdown, className = "markdown-body 
         preloadUpcomingImages(figures, window.innerHeight, lead, network.connection);
       }
       const bounds = body.getBoundingClientRect();
+      // Follow the actual text even during a jump, independently of the menu's selected anchor.
+      const visible = desktop.matches && bounds.bottom > window.innerHeight * .3;
+      setActiveStop(visible ? readingStopAt(stops, top + 16) : -1);
       const distance = bounds.height - Math.max(1, window.innerHeight - top);
       setProgress(distance > 0 ? Math.round(Math.min(1, Math.max(0, (top - bounds.top) / distance)) * 100) : bounds.top < window.innerHeight ? 100 : 0);
     };
     let frame = window.requestAnimationFrame(() => {
       frame = 0;
+      setRail({ stops, onJump(block) {
+        destination = block;
+        block.scrollIntoView({ block: "start", behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
+        schedule();
+      } });
       let chapter = 0;
       setOutline(headings.map(heading => {
         const text = heading.textContent?.trim() ?? "";
@@ -138,6 +153,7 @@ export function ArticleReader({ articleId, markdown, className = "markdown-body 
     };
     const resize = new ResizeObserver(schedule);
     resize.observe(body);
+    desktop.addEventListener("change", schedule);
     lead?.addEventListener("load", schedule);
     lead?.addEventListener("error", schedule);
     document.addEventListener("visibilitychange", schedule);
@@ -153,6 +169,7 @@ export function ArticleReader({ articleId, markdown, className = "markdown-body 
       cancelJump();
       window.cancelAnimationFrame(frame);
       resize.disconnect();
+      desktop.removeEventListener("change", schedule);
       lead?.removeEventListener("load", schedule);
       lead?.removeEventListener("error", schedule);
       document.removeEventListener("visibilitychange", schedule);
@@ -167,20 +184,15 @@ export function ArticleReader({ articleId, markdown, className = "markdown-body 
   }, [markdown, leadImage, hasCover]);
 
   useEffect(() => {
-    const list = desktopOutline.current;
-    const entry = list?.querySelector<HTMLElement>('a[aria-current="location"]');
-    if (!list || !entry || !expanded) return;
-    // Keep the active entry visible on resize and when reopening a long outline.
-    const resize = new ResizeObserver(() => keepOutlineEntryVisible(list, entry));
-    resize.observe(list);
-    return () => resize.disconnect();
-  }, [activeId, outline, expanded, filter]);
+    const list = menu.current?.querySelector("ol");
+    const entry = list?.querySelector<HTMLElement>("a[aria-current]");
+    if (menu.current?.open && list && entry) keepOutlineEntryVisible(list, entry);
+  }, [filter, activeId]);
 
-  function sections(desktop = false) {
-    const items = desktop && filter ? chapters : outline;
-    const selected = desktop && filter ? current : activeId;
-    return <ol id={desktop ? outlineId : undefined} ref={desktop ? desktopOutline : undefined}
-      hidden={desktop && !expanded}>
+  function sections() {
+    const items = filter ? chapters : outline;
+    const selected = filter ? current : activeId;
+    return <ol id={outlineId}>
       {items.map(item => {
         const label = item.label;
         return <li key={item.id} className={item.level === 3 ? "level-3" : "level-2"}>
@@ -210,7 +222,16 @@ export function ArticleReader({ articleId, markdown, className = "markdown-body 
           }
         }}>
           <summary>文章目录<ChevronDown size={15} aria-hidden="true" /></summary>
-          {sections()}
+          <div className="article-toc-panel">
+            <div className="toc-filter">
+              <span role="progressbar" aria-label="文章阅读进度" aria-valuenow={progress}>
+                已读 {progress}% · {filter ? chapters.length + " 章" : outline.length + " 节"}
+              </span>
+              {canFilter && <button type="button" aria-controls={outlineId} aria-pressed={filter}
+                onClick={() => setChaptersOnly(only => !only)}>只看章节<Check size={14} aria-hidden="true" /></button>}
+            </div>
+            {sections()}
+          </div>
         </details>}
         {!loading && <ArticleNotes key={notesKey} reader={root} storageKey={notesKey} />}
         <button type="button" onClick={copyArticle} aria-live="polite">
@@ -222,28 +243,6 @@ export function ArticleReader({ articleId, markdown, className = "markdown-body 
       {content}
       <footer className="article-reader-end"><span>读到这里，下一次探索刚刚开始。</span><button className="text-button" onClick={() => root.current?.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth", block: "start" })}>回到正文顶部<ArrowUp size={15} aria-hidden="true" /></button></footer>
     </div>
-    <aside className="article-reading-aside">
-      <div className="article-reading-progress">
-        <div>
-          {outline.length > 1 ?
-            <button type="button" aria-expanded={expanded} aria-controls={outlineId} onClick={() => setExpanded(open => !open)}>
-              本篇目录<ChevronDown size={16} aria-hidden="true" />
-            </button> : <span>阅读进度</span>}
-          <span>已读 {progress}%</span>
-        </div>
-        <div className="article-progress-track" role="progressbar" aria-label="文章阅读进度"
-          aria-valuenow={progress} aria-valuemin={0} aria-valuemax={100}>
-          <span style={{ transform: `scaleX(${progress / 100})` }} />
-        </div>
-      </div>
-      {outline.length > 1 && <nav className="article-toc" aria-label="文章目录">
-        {expanded && canFilter && <div className="toc-filter">
-          <span>{filter ? chapters.length + " 章" : outline.length + " 节"}</span>
-          <button type="button" aria-controls={outlineId} aria-pressed={filter}
-            onClick={() => setChaptersOnly(only => !only)}>只看章节<Check size={14} aria-hidden="true" /></button>
-        </div>}
-        {sections(true)}
-      </nav>}
-    </aside>
+    {rail && activeStop >= 0 && rail.stops.length > 1 && <ArticleRail key={notesKey} {...rail} active={activeStop} storageKey={notesKey + ":bookmarks"} />}
   </div>;
 }

@@ -3,9 +3,14 @@ import { readFile } from "node:fs/promises";
 import test from "node:test";
 import ts from "typescript";
 
-const source = await readFile(new URL("../app/lib/outlineScroll.ts", import.meta.url), "utf8");
-const compiled = ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.ESNext } }).outputText;
-const { chapterView, keepOutlineEntryVisible, outlineLabel } = await import(`data:text/javascript;base64,${Buffer.from(compiled).toString("base64")}`);
+async function loadModule(file) {
+  const source = await readFile(new URL(file, import.meta.url), "utf8");
+  const compiled = ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.ESNext } }).outputText;
+  return import(`data:text/javascript;base64,${Buffer.from(compiled).toString("base64")}`);
+}
+const { chapterView, keepOutlineEntryVisible, outlineLabel } = await loadModule("../app/lib/outlineScroll.ts");
+const { readingStops, readingStopAt, nextReadingTick, readingMarkKeys } = await loadModule("../app/lib/readingRail.ts");
+
 function list(overrides = {}) {
   return { clientHeight: 300, clientTop: 0, scrollHeight: 1200, scrollTop: 200, getBoundingClientRect: () => ({ top: 100 }), ...overrides };
 }
@@ -54,4 +59,75 @@ test("chapter mode tracks the correct parent without dropping ungrouped subsecti
   assert.equal(chapterView(items, "0").current, "0");
   assert.equal(chapterView(items, "4").current, "4");
   assert.equal(items.length, 6);
+});
+
+test("reading ticks target actual text and figures, using the nearest heading for previews", () => {
+  const block = (tagName, textContent, caption) => ({
+    tagName, textContent, querySelector: selector => caption && selector.includes("figcaption") ? { textContent: caption } : null,
+  });
+  const blocks = [block("P", "开场"), block("P", " "), block("H2", "一、成果"), block("P", "第一段\n 文字"),
+    block("FIGURE", "展开图片", "图 1：评测"), block("H3", "小结"), block("PRE", "x".repeat(200))];
+  const stops = readingStops({ querySelectorAll: () => blocks });
+  assert.deepEqual(stops.map(stop => stop.element), blocks.filter((_, index) => index !== 1));
+  assert.deepEqual(stops.map(stop => stop.title), ["开篇", "一、成果", "一、成果", "一、成果", "小结", "小结"]);
+  assert.deepEqual(stops.filter(stop => stop.heading).map(stop => stop.excerpt), ["第一段 文字", "x".repeat(180)]);
+  assert.equal(stops[3].excerpt, "图 1：评测");
+});
+
+test("bookmarks distinguish repeated blocks and follow text after earlier insertions", () => {
+  const heading = { heading: true, title: "开篇", excerpt: "正文" };
+  const paragraph = { ...heading, heading: false };
+  const marks = readingMarkKeys([heading, paragraph, paragraph]);
+  assert.equal(new Set(marks).size, 3);
+  assert.deepEqual(readingMarkKeys([{ ...paragraph, excerpt: "插图" }, heading, paragraph, paragraph]).slice(1), marks);
+  assert.equal(readingMarkKeys([{ ...heading, excerpt: "新摘要" }])[0], marks[0]);
+  assert.notEqual(readingMarkKeys([{ ...paragraph, title: "第二章" }])[0], marks[1]);
+});
+
+test("ticks follow the reading line as images resize and readers scroll in either direction", () => {
+  let offset = 0;
+  const stops = [40, 100, 180].map(top => ({
+    element: { getBoundingClientRect: () => ({ top: top + offset }) },
+  }));
+  assert.equal(readingStopAt([], 0), -1);
+  assert.equal(readingStopAt(stops, 10), 0);
+  assert.equal(readingStopAt(stops, 100), 1);
+  assert.equal(readingStopAt(stops, 320), 2);
+  offset = 50;
+  assert.equal(readingStopAt(stops, 100), 0);
+});
+
+test("a fast scrollbar drag visits each intervening tick, including after a reversal", () => {
+  let position = 0;
+  const seen = new Set();
+  for (const target of [27, 0]) {
+    seen.clear();
+    seen.add(position);
+    for (let frame = 0; position !== target && frame < 120; frame++) {
+      const next = nextReadingTick(position, target, frame % 2 ? 8 : 45);
+      assert.ok(Math.abs(next - position) <= 1.00001);
+      assert.ok(Math.abs(target - next) < Math.abs(target - position));
+      position = next;
+      seen.add(Math.round(position));
+    }
+    assert.equal(position, target);
+    assert.equal(seen.size, 28);
+  }
+  const halfway = nextReadingTick(10, 24, 16);
+  assert.ok(nextReadingTick(halfway, 3, 16) < halfway);
+  assert.equal(nextReadingTick(3, 3, 8), 3);
+});
+
+test("dense reading rails keep the first and last blocks, chapters and subsections in article order", () => {
+  const blocks = Array.from({ length: 318 }, (_, i) => ({
+    tagName: i % 24 === 1 ? "H2" : i % 6 === 1 ? "H3" : "P",
+    textContent: "Block " + i,
+    querySelector: () => null,
+  }));
+  const ticks = readingStops({ querySelectorAll: () => blocks }).map(stop => stop.element);
+  assert.equal(ticks.length, 56);
+  assert.equal(ticks[0], blocks[0]);
+  assert.equal(ticks.at(-1), blocks.at(-1));
+  assert.deepEqual(ticks.filter(block => block.tagName !== "P"), blocks.filter(block => block.tagName !== "P"));
+  assert.deepEqual(ticks, blocks.filter(block => ticks.includes(block)));
 });

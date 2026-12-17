@@ -20,6 +20,25 @@ export type ReleaseDay = {
 // One entry per day. Keep corrections with the feature they shipped with.
 export const releases: ReleaseDay[] = [
   {
+    date: "2026-12-17", headline: "段落书签与首页动态",
+    changes: [
+      {
+        kind: "大更新", topic: "阅读", title: "给文章里的段落加书签",
+        description: "在电脑上，把鼠标移到文章左侧的刻度上就能预览段落。点击预览卡右上角的书签，刻度旁会留下小圆点。下次打开文章，点击带圆点的刻度就能跳回这一段。书签只保存在当前浏览器里。",
+        href: "/news", art: "brand",
+      },
+      {
+        kind: "大更新", topic: "首页", title: "主图留在视野里，右栏依次浏览四篇动态",
+        description: "在电脑上向下滚动「最新动态」，左侧主推文章保持居中。右栏滚到最后一篇后，两栏一起上移。主图完整显示，四周用同一张图的虚化背景填充。",
+        href: "/#discover",
+      },
+    ],
+    tweaks: [
+      "拖动滚动条时，左侧阅读刻度逐格跟随，快速回滚也能看清位置。",
+      "宽屏阅读时，正文和配图各自居中。图片按原比例缩放，图文间距随屏幕大小调整。",
+    ],
+  },
+  {
     date: "2026-12-16", headline: "新增友情链接",
     changes: [{
       kind: "大更新", topic: "社区", title: "发现校园社区与开源项目",

@@ -26,49 +26,12 @@
 .public-detail-shell .reading-detail-page .article-layout > aside dl > div { padding-block: 16px; border-color: var(--line); }
 .public-detail-shell .reading-detail-page .article-layout > aside dl > div:last-child { border: 0; padding-bottom: 0; }
 .public-detail-shell .reading-detail-page .article-layout dd { margin-top: 8px; color: var(--ink); font-size: var(--copy-sm); line-height: 1.7; overflow-wrap: anywhere; }
-.article-reader { display: grid; grid-template-columns: minmax(0, 1fr) 240px; align-items: start; gap: 36px; min-width: 0; scroll-margin-top: 112px; }
+.article-reader { min-width: 0; scroll-margin-top: 112px; }
 .article-reader-main { min-width: 0; }
 .article-reader-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; padding: 0 0 22px; margin-bottom: 28px; border-bottom: 1px solid var(--line); color: var(--muted); font-size: var(--copy-xs); }
 .article-reader-meta > span { display: inline-flex; align-items: center; gap: 8px; }
 .public-detail-shell .reading-detail-page .article-reader-main .article-body { padding: 0; border: 0; border-radius: 0; background: transparent; }
-.article-reading-aside {
-  position: sticky;
-  top: calc(var(--bar) + 36px);
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-  /* Reserve the return-to-top button's hit area on long outlines. */
-  max-height: calc(100svh - var(--bar) - 124px - env(safe-area-inset-bottom));
-}
-.article-reading-progress {
-  flex: none;
-  color: var(--muted);
-  font-size: var(--copy-2xs);
-  font-variant-numeric: tabular-nums;
-}
-.article-reading-progress > div:first-child {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  min-height: 40px;
-}
-.article-reading-progress button {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  min-height: 40px;
-  font-size: var(--copy-md);
-  font-weight: 600;
-  color: var(--ink);
-  cursor: pointer;
-}
-:is(.article-reading-progress, .toc-filter) button:focus-visible { outline: 2px solid var(--coral); outline-offset: 2px; }
-.article-reading-progress button:hover { color: var(--coral-dark); }
-.article-reading-progress button[aria-expanded="true"] svg { transform: rotate(180deg); }
-.article-progress-track { height: 2px; margin-top: 7px; background: var(--line); }
-.article-progress-track > span { display: block; height: 100%; background: var(--coral); transform-origin: left; }
-
+.toc-filter button:focus-visible { outline: 2px solid var(--coral); outline-offset: 2px; }
 .toc-filter, .toc-filter button {
   display: flex;
   align-items: center;
@@ -78,7 +41,9 @@
 .toc-filter {
   justify-content: space-between;
   flex: none;
-  margin-top: 10px;
+  margin: 0 4px 6px;
+  padding: 4px 4px 10px;
+  border-bottom: 1px solid var(--line);
   color: var(--muted);
 }
 .toc-filter button {
@@ -97,17 +62,8 @@
 }
 .toc-filter button:hover { background: var(--hover-fill); }
 .toc-filter button[aria-pressed="true"] svg { background: var(--ink); stroke: var(--paper); }
-.article-toc .toc-filter + ol:not([hidden]) { margin-top: 6px; }
-.article-toc { min-height: 0; display: flex; flex-direction: column; }
-:is(.article-toc, .article-toc-mobile) ol { list-style: none; margin: 0; padding: 0; }
-.article-toc > ol:not([hidden]) {
-  margin-top: 14px;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  scrollbar-width: thin;
-  scrollbar-color: var(--line-dark) transparent;
-}
-:is(.article-toc, .article-toc-mobile) a {
+.article-toc-mobile ol { list-style: none; margin: 0; padding: 0; }
+.article-toc-mobile a {
   position: relative;
   display: block;
   padding: 8px 12px;
@@ -117,8 +73,8 @@
   border-radius: 7px;
   overflow-wrap: anywhere;
 }
-:is(.article-toc, .article-toc-mobile) .level-2:not(:first-child) { margin-top: 4px; }
-:is(.article-toc, .article-toc-mobile) .level-2 a {
+.article-toc-mobile .level-2:not(:first-child) { margin-top: 4px; }
+.article-toc-mobile .level-2 a {
   display: grid;
   grid-template-columns: 2ch minmax(0, 1fr);
   gap: 12px;
@@ -127,11 +83,11 @@
   font-weight: 500;
   line-height: 1.5;
 }
-:is(.article-toc, .article-toc-mobile) .toc-number {
+.article-toc-mobile .toc-number {
   color: var(--muted);
   font: 500 var(--copy-2xs)/24px ui-monospace, Consolas, monospace;
 }
-:is(.article-toc, .article-toc-mobile) .toc-detail {
+.article-toc-mobile .toc-detail {
   display: block;
   margin-top: 3px;
   color: var(--muted);
@@ -140,16 +96,16 @@
   line-height: 1.6;
   text-wrap: pretty;
 }
-:is(.article-toc, .article-toc-mobile) .level-3 a { padding: 7px 12px 7px 42px; font-size: var(--copy-xs); }
-:is(.article-toc, .article-toc-mobile) a:hover { color: var(--ink); background: var(--hover-fill); }
-:is(.article-toc, .article-toc-mobile) li a[aria-current="location"] {
+.article-toc-mobile .level-3 a { padding: 7px 12px 7px 42px; font-size: var(--copy-xs); }
+.article-toc-mobile a:hover { color: var(--ink); background: var(--hover-fill); }
+.article-toc-mobile li a[aria-current="location"] {
   color: var(--ink);
   background: color-mix(in srgb, var(--coral) 8%, transparent);
   font-weight: 600;
 }
-:is(.article-toc, .article-toc-mobile) a[aria-current] .toc-number { color: var(--coral-dark); }
-:is(.article-toc, .article-toc-mobile) a[aria-current] .toc-detail { color: var(--ink-2); }
-:is(.article-toc, .article-toc-mobile) a[aria-current]::before {
+.article-toc-mobile a[aria-current] .toc-number { color: var(--coral-dark); }
+.article-toc-mobile a[aria-current] .toc-detail { color: var(--ink-2); }
+.article-toc-mobile a[aria-current]::before {
   content: "";
   position: absolute;
   inset: 10px auto 10px 0;
@@ -157,10 +113,9 @@
   border-radius: 2px;
   background: var(--coral);
 }
-:is(.article-toc, .article-toc-mobile) a:focus-visible { outline: 2px solid var(--coral-dark); outline-offset: -2px; }
+.article-toc-mobile a:focus-visible { outline: 2px solid var(--coral-dark); outline-offset: -2px; }
 @media (prefers-reduced-motion: no-preference) {
-  .article-progress-track > span, .article-reading-progress button svg { transition: transform .2s var(--motion-ease); }
-  :is(.article-toc, .article-toc-mobile) a { transition: background-color .2s, color .2s; }
+  .article-toc-mobile a { transition: background-color .2s, color .2s; }
 }
 .article-reader-end { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 14px; margin-top: 48px; padding-top: 24px; border-top: 1px solid var(--line); color: var(--muted); font-size: var(--copy-xs); }
 .article-reader-end .text-button { display: inline-flex; align-items: center; gap: 6px; padding: 6px 0; font-size: var(--copy-xs); color: var(--coral-dark); }

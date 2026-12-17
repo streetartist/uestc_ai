@@ -1,0 +1,139 @@
+/* Keep the edge clear on touchscreens. The full outline stays above the text. */
+.article-rail { display: none; }
+@media screen and (min-width: 960px) and (hover: hover) and (pointer: fine) {
+  .article-rail {
+    --rail-inset: max(14px, env(safe-area-inset-left));
+    --rail-width: calc(var(--rail-inset) + 42px);
+    position: fixed;
+    inset: calc(var(--bar) + 22px) auto 32px 0;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    width: var(--rail-width);
+    pointer-events: none;
+  }
+  .article-rail-track {
+    width: 100%;
+    max-height: 100%;
+    overflow-y: auto;
+    scrollbar-width: none;
+    pointer-events: auto;
+  }
+  .article-rail-track > :is(a,button) {
+    position: relative;
+    display: flex;
+    align-items: center;
+    width: 100%;
+    height: max(11px, min(clamp(14px, 1.75vh, 18px), (100dvh - var(--bar) - 56px) / var(--tick-count)));
+    padding: 0 0 0 var(--rail-inset);
+    color: var(--ink);
+    cursor: pointer;
+    background: none;
+    border: 0;
+  }
+  .lab .article-rail-track > :focus-visible { outline: none; }
+  .article-rail-track > ::before {
+    content: "";
+    width: var(--tick-width, 7px);
+    height: 2px;
+    border-radius: 1px;
+    background: currentColor;
+    opacity: .27;
+  }
+  .article-rail-track > [data-heading]::before { opacity: .42; }
+  .article-rail-track > [data-distance="3"] { --tick-width: 12px; }
+  .article-rail-track > [data-distance="2"] { --tick-width: 17px; }
+  .article-rail-track > [data-distance="1"] { --tick-width: 24px; }
+  .article-rail-track > [data-distance="1"]::before { opacity: .44; }
+  .article-rail-track > [data-distance="0"] { --tick-width: 31px; }
+  /* Reading and hover use separate layers so scrolling never resets the preview. */
+  .article-rail-track > ::after {
+    content: "";
+    position: absolute;
+    left: var(--rail-inset);
+    width: 23px;
+    height: 2px;
+    border-radius: 1px;
+    background: currentColor;
+    transform-origin: left;
+    transform: scaleX(calc(.3 + .7 * var(--reading, 0)));
+    opacity: calc(.92 * var(--reading, 0));
+    pointer-events: none;
+  }
+  /* A saved stop keeps its dot beside the line, even as the line grows. */
+  .article-rail-track > [data-bookmarked]::before {
+    width: max(var(--tick-width, 7px), 7px + 16px * var(--reading, 0));
+    height: 3px;
+    opacity: calc(.55 + .45 * var(--reading, 0));
+  }
+  .article-rail-track > [data-bookmarked]::after {
+    position: static;
+    width: 3px;
+    height: 3px;
+    margin-left: 3px;
+    border-radius: 50%;
+    transform: none;
+    opacity: calc(.55 + .45 * var(--reading, 0));
+  }
+  .article-rail-track > :is([data-distance="0"],:focus-visible)::before { width: 31px; height: 3px; opacity: 1; }
+  .article-rail-track > [data-bookmarked][data-distance="0"]::after { opacity: 1; }
+  .article-rail-preview {
+    position: fixed;
+    left: var(--rail-width);
+    top: clamp(var(--bar) + 78px, var(--tick-y), 100dvh - 78px);
+    transform: translateY(-50%);
+    width: min(400px, 40vw);
+    padding-left: 4px;
+    pointer-events: auto;
+  }
+  .article-rail-preview > div {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 2px 8px;
+    padding: 9px 11px 11px;
+    border: 1px solid color-mix(in srgb, var(--ink) 8%, transparent);
+    border-radius: 16px;
+    color: var(--ink);
+    background: color-mix(in srgb, var(--ink) 13%, var(--surface));
+    box-shadow: 0 8px 28px #0002, 0 2px 5px #0001;
+    line-height: 1.5;
+    font-size: var(--copy-md, 17px);
+  }
+  .article-rail-preview strong {
+    font-weight: 600;
+    line-height: 1.4;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  .article-rail-preview button {
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 7px;
+    color: var(--ink-2);
+  }
+  .article-rail-preview button:is(:hover,:focus-visible,[aria-pressed="true"]) {
+    color: var(--ink);
+    background: var(--hover-fill);
+  }
+  .article-rail-preview p {
+    grid-column: 1 / -1;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    overflow: hidden;
+    overflow-wrap: anywhere;
+    margin: 0;
+    font-size: var(--copy-sm, 16px);
+    line-height: 1.55;
+  }
+  .article-rail-preview small { grid-column: 1 / -1; color: var(--sand); }
+  @media (prefers-reduced-motion: no-preference) {
+    .article-rail-track > ::before { transition: width .15s var(--motion-ease), opacity .15s; }
+    .article-rail-preview > div { animation: rail-appear .14s var(--motion-ease); }
+    @keyframes rail-appear { from { opacity: 0; transform: translateX(-4px); } }
+  }
+}

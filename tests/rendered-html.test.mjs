@@ -198,6 +198,8 @@ test("changelog groups major and minor updates by day and keeps the earlier note
     assert.match(day, /class="release-toggle"[^>]*aria-expanded="false"/);
   });
   const byDate = date => days.find(day => day.includes('datetime="' + date + '"') || day.includes('dateTime="' + date + '"')) ?? "";
+  assert.equal(dates[0], "2026-12-17");
+  assert.match(byDate("2026-12-17"), /给文章里的段落加书签[\s\S]*小圆点[\s\S]*当前浏览器[\s\S]*href="\/#discover"[\s\S]*小更新[\s\S]*配图/);
   assert.match(byDate("2026-12-16"), /新增友情链接[\s\S]*href="\/about\/links"/);
   assert.doesNotMatch(main, /本地预览|本地副本/);
   assert.match(byDate("2026-12-15"), /大更新[\s\S]*两张插图[\s\S]*小更新[\s\S]*省流量/);

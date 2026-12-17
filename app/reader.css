@@ -1,6 +1,6 @@
 /* Keep figures and wide tables at column width while limiting long lines of text. */
 .article-reader-main .article-body > :is(p:not(:has(img)),ol,ul,blockquote) {
-  max-inline-size: 46em;
+  max-inline-size: var(--measure, 46em);
   text-wrap: pretty;
 }
 .article-reader-main .article-body :is(h2,h3,h4) { text-wrap: balance; }

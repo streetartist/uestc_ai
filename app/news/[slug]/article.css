@@ -1,8 +1,11 @@
 /* The title, prose and captions share a measure. Figures can use the full page. */
 .lab .lab-wrap.public-detail-shell[data-area="news"] {
-  --measure: 748px;
+  --article-width: clamp(1196px, 61vw, 1560px);
+  --figure-width: 1145.14px;
+  --measure: clamp(860px, 43.9vw, 1122px);
+  --figure-gap: clamp(32px, min(3.75vw, 8svh), 96px);
   --reading-serif: Georgia, "Times New Roman", "Songti SC", "Noto Serif CJK SC", "Source Han Serif SC", "Microsoft YaHei", serif;
-  width: min(1040px, 100% - 2 * var(--edge));
+  width: min(var(--article-width), 100% - 2 * var(--edge));
   padding-top: clamp(44px, 5.5vw, 88px);
 }
 .journal-heading,
@@ -72,34 +75,32 @@
 .article-toc-mobile summary::-webkit-details-marker { display: none; }
 .article-toc-mobile summary:focus-visible { outline: 2px solid var(--coral); outline-offset: 3px; }
 .article-toc-mobile[open] summary svg { transform: rotate(180deg); }
-.article-reader-meta .article-toc-mobile ol {
+.article-reader-meta .article-toc-panel {
+  display: flex;
+  flex-direction: column;
   position: absolute;
   left: 0;
   top: calc(100% + 10px);
   width: min(430px, 100%);
   max-height: min(50svh, 400px);
-  overflow: auto;
-  overscroll-behavior: contain;
-  scrollbar-width: thin;
   padding: 10px;
   border-radius: 14px;
   border: 1px solid var(--line);
   background: var(--paper);
   box-shadow: 0 16px 40px #141a251c;
 }
-.journal-detail-page .article-reader { grid-template-columns: minmax(0, 1fr) 0; gap: 0; }
+.article-toc-panel ol {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line-dark) transparent;
+}
 .journal-detail-page .article-reader-main { container-type: inline-size; }
-.journal-detail-page .article-reading-aside {
-  width: clamp(222px, 50vw - 584px, 280px);
-  margin-inline-start: 36px;
-  margin-top: 32px;
-}
-/* Leave room on both sides of the figures without shifting the text. */
-@media (min-width: 1440px) and (max-width: 1612px) {
-  .lab .lab-wrap.public-detail-shell[data-area="news"] { width: calc(100vw - 572px); }
-}
-@media (width < 1440px) {
-  .journal-detail-page .article-reading-aside { display: none; }
+.journal-detail-page .article-body > * { scroll-margin-top: 120px; }
+@media screen and (min-width: 960px) and (hover: hover) and (pointer: fine) {
+  /* Edge ticks should never cover a full-width figure. */
+  .lab .lab-wrap.public-detail-shell[data-area="news"] { width: min(var(--article-width), 100% - 120px); }
 }
 .public-detail-shell .journal-detail-page .article-reader-main > .article-body {
   color: var(--ink-2);
@@ -116,11 +117,17 @@
 }
 .public-detail-shell .journal-detail-page .article-body h2 { font-size: clamp(24px, 2.15vw, 29px); }
 .public-detail-shell .journal-detail-page .article-body h3 { font-size: clamp(20px, 1.8vw, 23px); }
+.journal-detail-page .article-reader-main > .article-body > p + p {
+  margin-top: clamp(1.1em, 1.1vw, 1.4em);
+}
 .journal-detail-page .article-body strong { color: var(--ink); font-weight: 650; }
+.journal-detail-page .article-body .reading-figure {
+  --media-width: min(100cqi, var(--figure-width));
+}
 .journal-detail-page .article-body :is(.reading-figure, .markdown-table-scroll) {
-  width: 100cqi;
+  width: var(--media-width, 100cqi);
   max-width: none;
-  margin: clamp(32px, 4vw, 60px) calc(50% - 50cqi);
+  margin: var(--figure-gap) calc(50% - var(--media-width, 100cqi) / 2);
   font-family: var(--display-font);
 }
 .journal-detail-page .article-body .reading-figure img {
@@ -135,11 +142,11 @@
 }
 /* Reserve space before the browser decides which offscreen figures to load.
    Once dimensions are available, use each image's own aspect ratio. */
-.journal-detail-page .reading-figure picture img:is([loading="lazy"], [data-read-ahead]) {
+.journal-detail-page .reading-figure picture img {
   width: 100%;
   aspect-ratio: auto 16 / 9;
 }
-.journal-detail-page .reading-cover { max-width: none; }
+.journal-detail-page .reading-cover { max-width: var(--figure-width); margin-bottom: var(--figure-gap); }
 .journal-detail-page .reading-cover > .lab-cover-image { object-fit: contain; }
 .journal-detail-page .article-reader-main .article-body > .reading-figure:first-child { margin-top: 0; }
 .journal-detail-page .article-body > blockquote:not([data-callout]) p { white-space: pre-line; }

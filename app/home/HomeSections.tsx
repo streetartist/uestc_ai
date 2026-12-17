@@ -1,8 +1,9 @@
 import Link from "next/link";
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ArrowRight, ArrowUpRight, CalendarDays, ChevronRight, Clock3, Flag, RotateCw } from "lucide-react";
 import type { Competition, ContentItem, Track } from "@/app/lib/domain";
 import { competitionArt, problemPreview, problemStatus } from "@/app/lib/catalog";
+import { articleHeading } from "@/app/lib/markdownDisplay";
 import { beijingDateTimeLocal, formatBeijing } from "@/app/lib/time";
 import { useApiResource } from "@/app/lib/useApiResource";
 import { RevealSection } from "@/app/components/RevealSection";
@@ -25,18 +26,63 @@ function Heading({ children, href, label }: { children: string; href: string; la
   </header>;
 }
 
-function Story({ item, illustrated = false, thumbnail }: { item: ContentItem; illustrated?: boolean; thumbnail?: boolean }) {
-  return <Link prefetch={false} className="lab-article" href={`/news/${item.slug}`} data-reveal-item>
-    {illustrated && <div className="lab-cover">
-      <ArticleCover item={item} preview={thumbnail ? "card" : "article"} />
+// The heading and lead share a sticky grid cell. Measure only when the card
+// changes size (for instance when the headline wraps), never on scroll.
+function measureFeature(link: HTMLAnchorElement | null) {
+  const grid = link?.closest<HTMLElement>(".lab-featured");
+  if (!link || !grid) return;
+  syncLeadBackdrop(link); // A cached image may have loaded before mount.
+  let frame = 0;
+  const measure = () => {
+    frame = 0;
+    const height = `${link.offsetHeight}px`;
+    if (grid.style.getPropertyValue("--feature-height") !== height) {
+      grid.style.setProperty("--feature-height", height);
+    }
+  };
+  measure();
+  // Changing the header also resizes the page. Write outside resize delivery.
+  const observer = new ResizeObserver(() => {
+    if (!frame) frame = requestAnimationFrame(measure);
+  });
+  observer.observe(link);
+  return () => {
+    observer.disconnect();
+    cancelAnimationFrame(frame);
+  };
+}
+
+// Reuse the browser's chosen responsive source, including any fallback image.
+function syncLeadBackdrop(link: HTMLAnchorElement) {
+  const image = link.querySelector<HTMLImageElement>(".lab-cover > img.lab-cover-image");
+  if (image?.naturalWidth && image.currentSrc) {
+    image.parentElement?.style.setProperty("--lead-image", `url(${JSON.stringify(image.currentSrc)})`);
+  }
+}
+
+function Story({ item, layout = "row" }: { item: ContentItem; layout?: "lead" | "side" | "card" | "row" }) {
+  const feature = layout === "lead" || layout === "side";
+  const { headline, subtitle } = articleHeading(item.title, item.excerpt);
+  return <Link ref={layout === "lead" ? measureFeature : undefined}
+    onLoadCapture={layout === "lead" ? event => syncLeadBackdrop(event.currentTarget) : undefined}
+    aria-label={feature ? item.title : undefined} prefetch={false}
+    className="lab-article" href={`/news/${item.slug}`} data-reveal-item>
+    {layout !== "row" && <div className="lab-cover">
+      <ArticleCover item={item} preview={layout === "side" ? "card" : "article"} />
     </div>}
     <div className="lab-caption">
-      <h3>{item.title}</h3>
-      <div className="lab-meta">
-        <span>{kinds[item.kind] ?? "资讯"}</span>
-        {item.published_at && <time dateTime={item.published_at}>
-          {formatBeijing(item.published_at, { dateStyle: "long" })}
-        </time>}
+      {feature && <div className="lab-news-summary">
+        <h3>{headline}</h3>
+        {subtitle && subtitle !== headline && <p>{subtitle}</p>}
+      </div>}
+      <div className="lab-story-details">
+        <h3>{item.title}</h3>
+        <div className="lab-meta">
+          <span>{kinds[item.kind] ?? "资讯"}</span>
+          {item.published_at && <time dateTime={item.published_at}>
+            {formatBeijing(item.published_at, { dateStyle: "long" })}
+          </time>}
+        </div>
       </div>
     </div>
   </Link>;
@@ -46,20 +92,30 @@ function News({ data, loading, error, reload }: ReturnType<typeof useApiResource
   const articles = data?.filter((item) => item.kind !== "work") ?? [];
   const illustrated = articles.slice(0, 5);
   const remaining = articles.slice(5, 8);
+  const heading = <Heading href="/news" label="全部资讯">最新动态</Heading>;
+  const featured = !loading && !error && illustrated.length >= 3;
 
   return <RevealSection className="lab-news" aria-label="最新动态" id="discover">
-    <Heading href="/news" label="全部资讯">最新动态</Heading>
+    {!featured && heading}
     {loading ? <Info>正在读取动态…</Info> : error ? <Info retry={reload}>{error}</Info>
       : !articles.length ? <Info>还没有新动态。<Link href="/contribute">分享一篇文章 <ArrowRight size={15} /></Link></Info>
-      : <>
-        <div className={illustrated.length >= 3 ? "lab-stories lab-featured" : "lab-stories"}
-          style={{ "--story-rows": illustrated.length - 1 } as CSSProperties}>
-          {illustrated.map((item, index) => <Story key={item.id} item={item} illustrated thumbnail={index > 0} />)}
+      : featured ? <>
+        <div className="lab-stories lab-featured">
+          <div className="lab-news-focus">
+            {heading}
+            <Story item={illustrated[0]} layout="lead" />
+          </div>
+          <div className="lab-news-stream">
+            {illustrated.slice(1).map(item => <Story key={item.id} item={item} layout="side" />)}
+          </div>
         </div>
         {remaining.length > 0 && <div className="lab-headlines">
-          {remaining.map((item) => <Story key={item.id} item={item} />)}
+          {remaining.map(item => <Story key={item.id} item={item} />)}
         </div>}
-      </>}
+        <Link className="lab-news-more" href="/news">全部资讯 <ArrowRight size={17} aria-hidden="true" /></Link>
+      </> : <div className="lab-stories">
+        {illustrated.map(item => <Story key={item.id} item={item} layout="card" />)}
+      </div>}
   </RevealSection>;
 }
 

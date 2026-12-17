@@ -93,7 +93,7 @@ export function articleImageSources(url: string, max: "card" | "reader" | "artic
     reader,
     article: reader + ", " + url + "?preview=article 1440w",
   };
-  return { src: url + "?preview=" + max, srcSet: candidates[max], sizes: "min(94vw, 1040px)" };
+  return { src: url + "?preview=" + max, srcSet: candidates[max], sizes: "min(94vw, 1196px)" };
 }
 
 export function storyImages(item: ContentItem, failed?: string) {

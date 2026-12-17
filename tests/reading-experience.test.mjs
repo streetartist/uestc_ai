@@ -125,9 +125,11 @@ test("the arena replay list links to its match and preserves both scores, rating
   assert.match(renderToStaticMarkup(createElement(MatchList, { matches: [] })), /role="status"/);
 });
 
-function renderHomepage(event) {
-  const articles = Array.from({ length: 9 }, (_, i) => ({ id: String(i), kind: "blog", slug: "a-" + i, title: "文章" + i }));
+function renderHomepage(event, count = 9) {
+  const articles = Array.from({ length: count }, (_, i) => ({ id: String(i), kind: "blog", slug: "a-" + i, title: "文章" + i }));
+  if (articles.length) articles[0].title = "科研主题周 第13期 | 虚实迁移开源与国产算力：Real2SimHub、Loop Behind";
   const { HomeSections } = load("home/HomeSections.tsx", {
+    "@/app/lib/markdownDisplay": load("lib/markdownDisplay.ts"),
     "next/link": { __esModule: true, default: "a" },
     "@/app/lib/catalog": load("lib/catalog.ts"),
     "@/app/lib/time": { beijingDateTimeLocal: () => "" },
@@ -142,6 +144,21 @@ function renderHomepage(event) {
   });
   return renderToStaticMarkup(createElement(HomeSections));
 }
+
+test("homepage groups the pinned heading with one lead and keeps the next four articles in order", () => {
+  const event = { id: "c", slug: "c", config: {}, name: "赛事", tracks: [] };
+  const html = renderHomepage(event);
+  const [lead, rest] = html.split('class="lab-news-stream"');
+  assert.match(lead, /lab-news-focus.*最新动态.*href="\/news\/a-0"/);
+  assert.match(lead, /虚实迁移开源与国产算力<\/h3><p>Real2SimHub、Loop Behind<\/p>/);
+  assert.deepEqual(rest.split('class="lab-headlines"')[0].match(/href="\/news\/a-\d"/g),
+    [1, 2, 3, 4].map(index => `href="/news/a-${index}"`));
+  for (const count of [0, 1, 2]) {
+    const small = renderHomepage(event, count);
+    assert.doesNotMatch(small, /lab-news-focus|lab-news-stream/);
+    assert.equal(small.match(/最新动态<\/h2>/g)?.length, 1);
+  }
+});
 
 test("homepage shows a lead and four more illustrated items, and expands up to three tracks", () => {
   const event = { id: "c", slug: "c", config: {}, name: "赛事", tracks: [] };
