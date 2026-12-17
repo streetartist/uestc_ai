@@ -21,7 +21,15 @@ export type RegistrationInvite = {
   created_at: string;
 };
 
+export type PerformanceScoring = {
+  preset: string;
+  criterion: string;
+  reference?: { baseline_accuracy: number; gain_span_pp: number; latency_ms: number };
+};
+
 export type Problem = {
+  cover_url?: string | null;
+  difficulty?: number;
   id: string;
   track_id: string;
   code: string;
@@ -30,12 +38,11 @@ export type Problem = {
   summary: string;
   status: string;
   statement_md?: string;
-  difficulty: number;
   compute_note: string;
   source_url?: string | null;
   submission_schema: SubmissionSchema;
   judging_schema: { rubric?: Record<string, number> };
-  scoring_config: { external_weight_percent?: number; review_score_mode?: "sum" | "weighted"; external_score_label?: string; online_score_label?: string; performance_scoring?: { preset: string; criterion: string } };
+  scoring_config: { final_evaluation_required?: boolean; code_review_mode?: "pass_fail"; external_weight_percent?: number; review_score_mode?: "sum" | "weighted"; external_score_label?: string; online_score_label?: string; performance_scoring?: PerformanceScoring; pending_performance_scoring?: PerformanceScoring; evaluation_pending_reason?: string };
   evaluation_config: EvaluationConfig;
 };
 
@@ -73,10 +80,11 @@ export type EvaluationConfig = {
   adapter: string;
   task: string;
   resources: { cpus: number; memory_mb: number; gpu: boolean; time_seconds: number; episodes: number };
-  api: { enabled: boolean; max_calls: number };
+  api: { enabled: boolean; max_calls: number; model?: string };
   metrics: string[];
   max_team_runs?: number;
-} | { adapter?: undefined; task?: undefined; resources?: undefined; api?: undefined; metrics?: undefined; max_team_runs?: undefined };
+  methods?: Array<"automatic" | "import">;
+} | { adapter?: undefined; task?: undefined; resources?: undefined; api?: undefined; metrics?: undefined; max_team_runs?: undefined; methods?: undefined };
 
 export type EvaluationBudget = {
   problem_id: string;
@@ -102,23 +110,37 @@ export type EvaluationRun = {
   dispatch?: { state: string; label: string; detail: string | null; ahead?: number | null } | null;
   id: string;
   submission_id: string;
-  purpose: "trial" | "submission";
+  purpose: "trial" | "submission" | "import" | "final";
+  result_scope?: "development" | "final" | "submission";
+  scene_set_version?: string | null;
+  scene_set_sha256?: string | null;
+  frozen_at?: string | null;
+  results_published_at?: string | null;
+  source?: "platform" | "import";
   package_name: string | null;
   package_sha256: string | null;
   adapter: string;
-  status: "queued" | "running" | "completed" | "failed" | "superseded";
+  status: "queued" | "running" | "completed" | "failed" | "superseded" | "importing" | "partial";
   attempts: number;
   api_calls_used: number;
+  api_calls_limit?: number;
   time_seconds: number;
   metrics: Record<string, number>;
   metric_definitions: EvaluationAdapter["metrics"];
-  performance?: { preset: string; criterion: string; score: number } | null;
+  performance?: (PerformanceScoring & { score: number; components?: { baseline: number; improvement: number; macro_f1: number; efficiency: number } }) | null;
     artifacts?: Array<{ id: string; name: string; size: number; url: string }>;
   episodes: Array<Record<string, number> | {
-    scenario: { id: string; label: string; difficulty: "beginner" | "intermediate" | "challenge" };
+    scenario: { id: string; label: string; difficulty?: "beginner" | "intermediate" | "challenge" };
     metrics: Record<string, number>;
     objectives?: Array<{ id: string; label: string; completed: boolean }>;
   }>;
+  budget_termination_reason?: "evaluation_time_limit" | "api_call_limit" | null;
+  partial_results?: {
+    episodes: Array<{ scenario: { id: string; label: string; difficulty?: "beginner" | "intermediate" | "challenge" }; metrics: Record<string, number> }>;
+    planned_episodes: number;
+    interrupted_scene: { id: string; label: string;  } | null;
+    reason: "evaluation_time_limit" | "execution_error";
+  } | null;
   error: string | null;
   created_at: string;
   started_at: string | null;
@@ -138,6 +160,7 @@ export type Track = {
 };
 
 export type Competition = {
+  cover_url?: string | null;
   id: string;
   slug: string;
   name: string;
@@ -159,6 +182,7 @@ export type Competition = {
 };
 
 export type Team = {
+  benefits?: import("@/app/components/TeamBenefits").TeamBenefit[];
   id: string;
   competition_id: string;
   name: string;
@@ -241,6 +265,9 @@ export type PublicWork = Submission & {
   competition: Pick<Competition, "id" | "slug" | "name">;
   version: SubmissionVersion;
   evaluation?: EvaluationRun | null;
+  development_evaluation?: EvaluationRun | null;
+  final_evaluation_required?: boolean;
+  final_evaluation_status?: "pending" | "queued" | "running" | "importing" | "partial" | "failed" | "awaiting_publication" | "completed";
   evaluation_config?: EvaluationConfig;
 };
 
@@ -253,12 +280,15 @@ export type StagedSubmissionAsset = {
 };
 
 export type ContentItem = {
+  cover_url?: string | null;
   id: string;
   kind: string;
   slug: string;
   title: string;
   excerpt: string;
   body_md?: string;
+  cover_image_url?: string;
+  is_home_pinned?: boolean;
   status: string;
   author: string | null;
   author_id?: string | null;
@@ -288,9 +318,16 @@ export type ReviewQueueItem = SubmissionVersion & {
   track: Track;
   competition: Competition;
   reviewer_weight_percent?: number | null;
+  weighted_review?: { total_score: number | null; reviewer_count: number; reviewed_count: number };
   review_locked: boolean;
   evaluation?: EvaluationRun | null;
+  development_evaluation?: EvaluationRun | null;
+  final_evaluation_required?: boolean;
+  final_evaluation_status?: "pending" | "queued" | "running" | "importing" | "partial" | "failed" | "awaiting_publication" | "completed";
   my_review: null | {
+    revision?: string;
+    code_review_passed?: boolean | null;
+    missing?: string[];
     id: string;
     scores: Record<string, number>;
     total_score: number | null;
@@ -299,36 +336,17 @@ export type ReviewQueueItem = SubmissionVersion & {
   };
 };
 
-export type ReviewerWeightCandidate = User & {
+export type ReviewerWeightCandidate = Pick<User, "id" | "name" | "email"> & {
   selected: boolean;
   weight_percent: number | null;
   effective_weight_percent: number | null;
 };
 
-export type ReviewWeightSummary = {
-  submission_version_id: string;
-  submission_id: string;
-  title: string;
-  team_name: string;
-  problem_code: string;
-  version: number;
-  reviewed_count: number;
-  reviewer_count: number;
-  completed_weight_percent: number;
-  external_weight_percent: number;
-  external_score: number | null;
-  provisional_score: number | null;
-  final_score: number | null;
-};
-
 export type ReviewerWeightConfiguration = {
   competition_id: string;
-  configured: boolean;
   locked: boolean;
-  locked_at: string | null;
-  locked_by: string | null;
+  weighted: boolean;
   reviewers: ReviewerWeightCandidate[];
-  review_summaries: ReviewWeightSummary[];
 };
 
 export type ManagedSubmission = Submission & {

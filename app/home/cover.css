@@ -1,0 +1,34 @@
+.lab-event-art img[src$="/visuals/wujie-poster.webp"] { object-position: center top; }
+.competition-overview .lab-cover:has(img[src$="/visuals/wujie-poster.webp"]) {
+  aspect-ratio: 3 / 4;
+  width: min(100%, 430px);
+  justify-self: center;
+}
+.lab-missing-cover {
+  --glow: #94cfab20;
+  position: absolute;
+  inset: 0;
+  container-type: size;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(ellipse at 50% 42%, var(--glow), transparent 68%), var(--surface);
+  color: var(--ink-2);
+}
+.lab-missing-cover[data-broken="true"] {
+  --glow: #edac7a1e;
+  background-color: var(--surface);
+  color: var(--ink-2);
+}
+.lab-missing-cover .status-mascot {
+  width: clamp(44px, 52cqh, 168px);
+  max-width: 58%;
+}
+.lab-missing-cover > span {
+  margin-top: clamp(2px, 2.6cqh, 14px);
+  font-size: calc(clamp(10px, 6cqh, 15px) + var(--copy-step));
+  line-height: 1.5;
+  letter-spacing: .045em;
+  white-space: nowrap;
+}

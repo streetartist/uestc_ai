@@ -11,3 +11,17 @@ export function stripRepeatedLead(markdown: string, title: string, summary?: str
     ? withoutHeading.slice(firstLine[0].length).trimStart()
     : withoutHeading;
 }
+
+// The editorial series uses "系列 第N期 | 主题：副题". Leave ordinary titles
+// (including project names, code and URLs with punctuation) intact.
+export function articleHeading(title: string, excerpt?: string | null) {
+  const series = title.match(/^(.{1,32}第\s*\d+\s*期)\s*[|｜]\s*(.+)$/u);
+  const headline = series?.[2] ?? title;
+  const colon = series ? headline.indexOf("：") : -1;
+  const split = colon > 0 && colon < headline.length - 1;
+  return {
+    series: series?.[1],
+    headline: split ? headline.slice(0, colon) : headline,
+    subtitle: split ? headline.slice(colon + 1).trim() : excerpt?.trim(),
+  };
+}

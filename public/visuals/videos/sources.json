@@ -1,0 +1,23 @@
+[
+  {
+    "video": "deep-learning.mp4",
+    "source": "Existing CUHK-X demonstration GIF; RGB panel",
+    "processing": "crop=464:344:0:0,scale=640:-2:flags=lanczos,fps=24",
+    "bytes": 183022,
+    "audio": false
+  },
+  {
+    "video": "world-exploration.mp4",
+    "source": "https://minedojo.org/videos/all_biomes.mp4",
+    "processing": "null,scale=640:-2:flags=lanczos,fps=24",
+    "bytes": 1898252,
+    "audio": false
+  },
+  {
+    "video": "embodied-agent.mp4",
+    "source": "https://libero-project.github.io/assets/videos/libero_demonstration_videos.mp4",
+    "processing": "crop=238:178:161:1,scale=640:-2:flags=lanczos,fps=24",
+    "bytes": 311412,
+    "audio": false
+  }
+]

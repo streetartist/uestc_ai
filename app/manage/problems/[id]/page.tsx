@@ -1,10 +1,11 @@
 "use client";
+import { ReviewScoringEditor } from "@/app/components/ReviewScoringEditor";
 
 import Link from "next/link";
 import { FormEvent, useMemo, useState } from "react";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { ArrowLeft, FilePlus2, Save, Trash2 } from "lucide-react";
-import { AppShell } from "@/app/components/AppShell";
+import { AppShell, WorkspaceAccess } from "@/app/components/AppShell";
 import { ProblemSetupEditor, ProblemPackageImport } from "@/app/components/ProblemSetupEditor";
 import { EvaluationConfigEditor } from "@/app/components/EvaluationConfigEditor";
 import { SubmissionSchemaEditor } from "@/app/components/SubmissionSchemaEditor";
@@ -58,9 +59,9 @@ export default function ManageProblemPage() {
   );
   const selected = tracks.find((item) => item.track.id === requestedTrackId) ?? tracks[0];
 
-  if (sessionLoading || (loading && !catalog)) return <AppShell title="赛题编辑" eyebrow="WORKSPACE"><PageLoading /></AppShell>;
-  if (!allowed) return <AppShell title="赛题编辑" eyebrow="WORKSPACE"><PageError message="当前账户没有赛题管理权限。" /></AppShell>;
-  if (error || (!isNew && !existing) || !selected) return <AppShell title="赛题编辑" eyebrow="WORKSPACE"><PageError message={error || "赛题或赛道不存在。"} retry={reload} /></AppShell>;
+  if (sessionLoading || (loading && !catalog)) return <AppShell title="赛题编辑"><PageLoading /></AppShell>;
+  if (!allowed) return <AppShell title="赛题编辑"><WorkspaceAccess message="当前账户没有赛题管理权限。" /></AppShell>;
+  if (error || (!isNew && !existing) || !selected) return <AppShell title="赛题编辑"><PageError message={error || "赛题或赛道不存在。"} retry={reload} /></AppShell>;
 
   return <ProblemEditor
     key={existing?.id ?? `new-${selected.track.id}`}
@@ -93,17 +94,15 @@ function ProblemEditor({ problem, initialTrack, competition, tracks, isNew, onCr
   const [title, setTitle] = useState(problem?.title ?? "");
   const [summary, setSummary] = useState(problem?.summary ?? "");
   const [status, setStatus] = useState(problem?.status ?? "draft");
-  const [difficulty, setDifficulty] = useState(problem?.difficulty ?? 3);
   const [computeNote, setComputeNote] = useState(problem?.compute_note ?? "");
   const [sourceUrl, setSourceUrl] = useState(problem?.source_url ?? "");
-  const [externalWeight, setExternalWeight] = useState(String(problem?.scoring_config?.external_weight_percent ?? 0));
   const [evaluationConfig, setEvaluationConfig] = useState<EvaluationConfig>(problem?.evaluation_config ?? {});
-  const [externalWeightError, setExternalWeightError] = useState("");
   const [statement, setStatement] = useState(problem?.statement_md ?? initialStatement);
   const [submissionSchema, setSubmissionSchema] = useState<SubmissionSchema>(problem?.submission_schema ?? { fields: ["repository", "report"], readme_required: true });
   const { data: templates, error: templateError } = useApiResource<ProblemTemplate[]>("/manage/problem-templates");
   const [templateId, setTemplateId] = useState("");
   const [templateConfirmOpen, setTemplateConfirmOpen] = useState(false);
+  const [scoringConfig, setScoringConfig] = useState<Problem["scoring_config"]>(problem?.scoring_config ?? {});
   const [rubric, setRubric] = useState(rubricText(problem) || "engineering: 0.4\ncompleteness: 0.3\nidea: 0.3");
   const [formError, setFormError] = useState("");
   const [deleteOpen, setDeleteOpen] = useState(false);
@@ -116,25 +115,20 @@ function ProblemEditor({ problem, initialTrack, competition, tracks, isNew, onCr
     const template = templates?.find((item) => item.id === templateId)?.problem;
     if (!template) return;
     setCode(template.code); setSlug(template.slug); setTitle(template.title);
-    setSummary(template.summary); setStatus("draft"); setDifficulty(template.difficulty);
+    setSummary(template.summary); setStatus("draft");
     setComputeNote(template.compute_note); setSourceUrl(template.source_url ?? "");
     setStatement(template.statement_md ?? initialStatement); setSubmissionSchema(template.submission_schema);
     setRubric(Object.entries(template.judging_schema.rubric ?? {}).map(([name, weight]) => `${name}: ${weight}`).join("\n"));
-    setExternalWeight(String(template.scoring_config.external_weight_percent ?? 0)); setEvaluationConfig(template.evaluation_config);
+    setEvaluationConfig(template.evaluation_config);
+    setScoringConfig(template.scoring_config ?? {});
     setTemplateConfirmOpen(false); toast.success("模板已载入，保存后创建草稿");
   }
 
   async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setFormError("");
-    setExternalWeightError("");
     const validationError = validateForm(event.currentTarget);
     if (validationError) return;
-    const parsedExternalWeight = Number(externalWeight);
-    if (!Number.isFinite(parsedExternalWeight) || parsedExternalWeight < 0 || parsedExternalWeight > 100) {
-      setExternalWeightError("请输入 0 到 100 之间的比例。");
-      return;
-    }
     try {
       const body = {
         code,
@@ -142,13 +136,12 @@ function ProblemEditor({ problem, initialTrack, competition, tracks, isNew, onCr
         title,
         summary,
         status,
-        difficulty,
         compute_note: computeNote,
         source_url: sourceUrl || null,
         statement_md: statement,
         submission_schema: submissionSchema,
         judging_schema: { rubric: parseRubric(rubric) },
-        scoring_config: { ...problem?.scoring_config, external_weight_percent: parsedExternalWeight },
+        scoring_config: { ...scoringConfig, external_weight_percent: 0 },
         ...(isNew ? { evaluation_config: evaluationConfig } : {}),
       };
       if (isNew) {
@@ -181,7 +174,7 @@ function ProblemEditor({ problem, initialTrack, competition, tracks, isNew, onCr
   }
 
   return <>
-    <AppShell title={isNew ? "发布赛题" : `编辑：${problem?.title}`} eyebrow="PROBLEM WORKBENCH" actions={<Link className="outline-button" href={`/manage/competitions/${selectedTrack.competition.id}`}><ArrowLeft size={15} />返回赛事</Link>}>
+    <AppShell title={isNew ? "发布赛题" : `编辑：${problem?.title}`} actions={<Link className="outline-button" href={`/manage/competitions/${selectedTrack.competition.id}`}><ArrowLeft size={15} />返回赛事</Link>}>
       {!isNew && <nav className="ai-tabs problem-editor-tabs" aria-label="题目管理功能">
         <button type="button" className={panel === "settings" ? "active" : ""} aria-pressed={panel === "settings"} onClick={() => setPanel("settings")}>题目设置</button>
         <button type="button" className={panel === "setup" ? "active" : ""} aria-pressed={panel === "setup"} onClick={() => setPanel("setup")}>环境与资源</button>
@@ -214,21 +207,21 @@ function ProblemEditor({ problem, initialTrack, competition, tracks, isNew, onCr
             <label className="form-field"><span>题目名称</span><input value={title} onChange={(event) => setTitle(event.target.value)} required /></label>
             <label className="form-field"><span>一句话简介</span><textarea value={summary} onChange={(event) => setSummary(event.target.value)} rows={2} /></label>
             <div className="form-grid">
-              <label className="form-field"><span>难度（1—5）</span><input type="number" min="1" max="5" value={difficulty} onChange={(event) => setDifficulty(Number(event.target.value))} /></label>
+
               <label className="form-field"><span>参考资料 URL</span><input type="url" value={sourceUrl} onChange={(event) => setSourceUrl(event.target.value)} /></label>
             </div>
             <label className="form-field"><span>算力与环境说明</span><input value={computeNote} onChange={(event) => setComputeNote(event.target.value)} /></label>
-            <label className="form-field external-score-field" data-invalid={Boolean(externalWeightError)}><span>外部评分权重</span><span className="unit-input"><input type="number" min="0" max="100" step="1" value={externalWeight} onChange={(event) => { setExternalWeight(event.target.value); setExternalWeightError(""); }} aria-invalid={Boolean(externalWeightError)} /><b>%</b></span><FieldError>{externalWeightError}</FieldError><small>0% 仅在线评审，100% 仅外部评分；中间值会与在线评审按比例合并。</small></label>
             {isNew && <EvaluationConfigEditor value={evaluationConfig} onChange={setEvaluationConfig} />}
             <MarkdownEditor label="题面" name="problem-statement" value={statement} onChange={setStatement} required height={580} />
             <SubmissionSchemaEditor value={submissionSchema} onChange={setSubmissionSchema} />
             <div className="form-grid">
-              <label className="form-field"><span>评分项与权重</span><textarea className="mono-textarea" value={rubric} onChange={(event) => setRubric(event.target.value)} rows={5} /><small>每行一个，例如 engineering: 0.4</small></label>
+              <ReviewScoringEditor value={scoringConfig} onChange={setScoringConfig} evaluation={isNew ? evaluationConfig : problem?.evaluation_config ?? evaluationConfig} criteria={rubric.split("\n").map(line => line.split(/[:：]/)[0].trim()).filter(Boolean)} />
+              <label className="form-field"><span>评分项与满分比例</span><textarea className="mono-textarea" value={rubric} onChange={(event) => setRubric(event.target.value)} rows={5} /><small>每行一个，例如 创新性: 0.2，表示参考满分 20 分；人工录入实际得分，不再二次加权。</small></label>
             </div>
           </>
           <FieldError>{formError}</FieldError>
         </form>
-        <aside className="problem-editor-guide"><FilePlus2 size={19} /><strong>发布检查</strong><ul><li>题目目标与交付物明确</li><li>提交字段和评分项一致</li><li>环境、接口与资源预算已确认</li><li>程序评测器已通过运行验收</li></ul><p>将状态设为“正式发布”并保存后，题目会出现在公开赛道页面。只收材料的题目可不配置程序评测器。</p></aside>
+        <aside className="problem-editor-guide"><FilePlus2 size={19} /><strong>发布检查</strong><ul><li>题目目标与交付物明确</li><li>提交字段和评分项一致</li><li>环境、接口与资源预算已确认</li><li>材料要求与评分方式已确认</li></ul><p>将状态设为“正式发布”并保存后，题目会出现在公开赛道页面。平台当前不提供在线测试服务，请明确材料提交要求与人工或外部评分方式。</p></aside>
       </div>
       </div>
     </AppShell>

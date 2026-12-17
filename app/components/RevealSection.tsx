@@ -15,6 +15,9 @@ export function RevealSection({ reveal = "default", ...props }: RevealSectionPro
     if (!section || !("IntersectionObserver" in window) || !section.animate) return;
     const preference = window.matchMedia("(prefers-reduced-motion: reduce)");
     if (preference.matches) return;
+    // The home sections share reversible view timelines where supported.
+    if (section.matches?.(".lab-news, .lab-board, .about-feature, .about-community, .event-directory, .event-tracks") && window.CSS?.supports("timeline-scope: --news")
+      && window.CSS.supports("animation-timeline: view()")) return;
 
     const animations: Animation[] = [];
     const items = Array.from(section.querySelectorAll<HTMLElement>(
@@ -28,15 +31,16 @@ export function RevealSection({ reveal = "default", ...props }: RevealSectionPro
         observer.unobserve(entry.target);
         if (preference.matches || section.contains(document.activeElement)) return;
         const slide = reveal === "slide";
+        const direction = section.closest("[data-returning]") ? -1 : 1;
         animations.push(entry.target.animate(
           [
-            { opacity: slide ? 0.2 : 0.45, transform: `translateY(${slide ? 42 : 12}px)` },
+            { opacity: slide ? 0 : 0.12, transform: `translateY(${direction * (slide ? 60 : 38)}px)` },
             { opacity: 1, transform: "translateY(0)" },
           ],
           {
-            duration: slide ? 620 : 460,
-            delay: slide ? Math.min(targets.findIndex((target) => target === entry.target) * 70, 210) : Math.min(order++ * 55, 165),
-            easing: "cubic-bezier(.22, 1, .36, 1)",
+            duration: slide ? 780 : 660,
+            delay: slide ? Math.min(targets.findIndex((target) => target === entry.target) * 70, 210) : Math.min(order++ * 85, 255),
+            easing: "cubic-bezier(.24, .72, .2, 1)",
             fill: "backwards",
           },
         ));

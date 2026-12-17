@@ -1,4 +1,4 @@
-import { clearResourceCache } from "@/app/lib/resourceCache";
+import { beginResourceSessionChange, invalidateResourcesForMutation, isSessionMutation } from "@/app/lib/resourceCache";
 
 const configuredBase = process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, "");
 // The browser must use the public same-origin proxy in production. Keep the
@@ -19,26 +19,69 @@ export class ApiError extends Error {
 
 export async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
   const mutation = !["GET", "HEAD"].includes((init.method ?? "GET").toUpperCase());
-  if (mutation) clearResourceCache();
-  const headers = new Headers(init.headers);
-  if (init.body && !(init.body instanceof FormData) && !headers.has("Content-Type")) {
-    headers.set("Content-Type", "application/json");
+  if (mutation && isSessionMutation(path)) beginResourceSessionChange();
+  try {
+    const headers = new Headers(init.headers);
+    if (init.body && !(init.body instanceof FormData) && !headers.has("Content-Type")) {
+      headers.set("Content-Type", "application/json");
+    }
+    const publicRead = (init.method ?? "GET").toUpperCase() === "GET"
+      && /^\/(?:content|competitions|problems)(?:[/?]|$)/.test(path);
+    // One total deadline, including backoff. Keep writes and private reads single-attempt.
+    const budget = 12_000;
+    const expiresAt = Date.now() + budget;
+    const deadline = publicRead ? AbortSignal.timeout(budget) : null;
+    const signal = deadline ? (init.signal ? AbortSignal.any([init.signal, deadline]) : deadline) : init.signal;
+    for (let attempt = 0; ; attempt++) {
+      let retryAfter = 0;
+      try {
+        signal?.throwIfAborted();
+        const response = await fetch(`${API_BASE}${path}`, {
+          ...init, credentials: "include", headers, signal,
+        });
+        const hint = response.headers.get("Retry-After");
+        if (hint) {
+          const seconds = Number(hint);
+          retryAfter = Number.isFinite(seconds) ? Math.max(0, seconds * 1000)
+            : Math.max(0, Date.parse(hint) - Date.now()) || 0;
+        }
+        const isJson = response.headers.get("content-type")?.includes("application/json");
+        // Read error bodies as text first so a proxy's HTML error is still retryable.
+        const text = await response.text();
+        if (!response.ok) {
+          let body: unknown = text;
+          if (isJson) { try { body = JSON.parse(text); } catch { /* Proxy error body. */ } }
+          const message = typeof body === "object" && body && "error" in body
+            ? String((body as { error: unknown }).error) : `请求失败（${response.status}）`;
+          throw new ApiError(message, response.status, body);
+        }
+        if (publicRead && !isJson) throw new ApiError("服务返回了无效的数据，请重试。", 502);
+        return (isJson ? JSON.parse(text) : text) as T;
+      } catch (failure) {
+        signal?.throwIfAborted();
+        const transient = failure instanceof ApiError ? [429, 502, 503, 504].includes(failure.status)
+          : failure instanceof TypeError || failure instanceof SyntaxError;
+        if (!publicRead || !transient || attempt >= 2) throw failure;
+        // Redis BUSY advertises one second. The same fallback covers CORS-hidden headers.
+        const backoff = failure instanceof ApiError && [429, 503].includes(failure.status) ? 1000 : 400 * 2 ** attempt;
+        const delay = Math.max(backoff, retryAfter) + Math.floor(Math.random() * 150);
+        if (delay >= expiresAt - Date.now()) throw failure;
+        await waitForRetry(delay, signal);
+      }
+    }
+  } finally {
+    // Fence old reads even if the response to a write was lost or could not be parsed.
+    if (mutation) invalidateResourcesForMutation(path);
   }
-  const response = await fetch(`${API_BASE}${path}`, {
-    ...init,
-    credentials: "include",
-    headers,
+}
+
+function waitForRetry(delay: number, signal?: AbortSignal | null): Promise<void> {
+  return new Promise((resolve, reject) => {
+    signal?.throwIfAborted();
+    const onAbort = () => { clearTimeout(timer); reject(signal?.reason); };
+    const timer = setTimeout(() => { signal?.removeEventListener("abort", onAbort); resolve(); }, delay);
+    signal?.addEventListener("abort", onAbort, { once: true });
   });
-  const isJson = response.headers.get("content-type")?.includes("application/json");
-  const body = isJson ? await response.json() : await response.text();
-  if (mutation) clearResourceCache();
-  if (!response.ok) {
-    const message = typeof body === "object" && body && "error" in body
-      ? String((body as { error: unknown }).error)
-      : `请求失败（${response.status}）`;
-    throw new ApiError(message, response.status, body);
-  }
-  return body as T;
 }
 
 export function jsonBody(value: unknown): Pick<RequestInit, "body"> {
@@ -46,6 +89,9 @@ export function jsonBody(value: unknown): Pick<RequestInit, "body"> {
 }
 
 export function formatApiError(error: unknown): string {
+  if (error instanceof Error && error.name === "TimeoutError") {
+    return "服务响应超时，请重试。";
+  }
   if (error instanceof TypeError && /failed to fetch|networkerror|load failed/i.test(error.message)) {
     return "暂时无法连接服务，请稍后重试。";
   }
@@ -178,6 +224,13 @@ export function formatApiError(error: unknown): string {
       "select a completed evaluation trial": "请选择已完成并生成指标的自主测试记录。",
       "submitted package differs from selected evaluation trial": "当前程序包与所选测试不一致，请使用该次测试的程序包，或重新测试。",
       "evaluation rules have changed": "测评规则已调整，请按当前规则重新测试。",
+      "exactly one .zip evaluation package is required": "请上传一个 ZIP 程序包用于测评。",
+      "final API policy is unavailable": "最终评测的模型配置尚未完成，请联系管理员。",
+      "frozen submission package has changed": "冻结的程序包发生变化，请组织方核查提交文件。",
+      "invalid scene_set_version": "场景版本标识不正确，请检查最终评测配置。",
+      "partial results require an interrupted execution": "该运行没有中断，不能提交中断记录。",
+      "submission material is unavailable": "作品材料不可用，请检查已上传的附件。",
+      "submission package is unavailable": "程序包不可用，请检查已上传的 ZIP 文件。",
       "max_team_runs must be between 1 and 1000": "每队最多测试次数须为 1—1000 的整数。",
       "CSV must use UTF-8 encoding": "CSV 文件必须使用 UTF-8 编码。",
       "asset not found": "附件不存在或已被删除。",
@@ -217,7 +270,7 @@ export function formatApiError(error: unknown): string {
       "invalid submission status": "作品状态不正确。",
       "invalid submission_version_id": "作品版本编号不正确。",
       "invalid user role": "账户角色不正确。",
-      "invalid verification purpose": "验证码用途不正确。",
+      "invalid verification purpose": "邮箱验证码用途不正确。",
       "invalid worker runtime capabilities": "运行环境能力配置不正确。",
       "locked must be a boolean": "锁定状态必须为布尔值。",
       "markdown asset not found": "附件不存在。",
@@ -258,8 +311,8 @@ export function formatApiError(error: unknown): string {
   return error instanceof Error ? error.message : "请求没有完成，请稍后重试。";
 }
 
-export function assetUrl(assetId: string): string {
-  return `${API_BASE}/assets/${assetId}`;
+export function assetUrl(assetId: string, previewPdf = false): string {
+  return `${API_BASE}/assets/${assetId}${previewPdf ? "?preview=pdf" : ""}`;
 }
 
 export function resolveMarkdownUrl(value?: string): string | undefined {

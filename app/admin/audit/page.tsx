@@ -1,7 +1,7 @@
 "use client";
 
 import { AdminTabs } from "@/app/components/AdminTabs";
-import { AppShell } from "@/app/components/AppShell";
+import { AppShell, WorkspaceAccess } from "@/app/components/AppShell";
 import { useSession } from "@/app/components/SessionProvider";
 import { EmptyState, PageError, PageLoading } from "@/app/components/ui";
 import type { AuditEntry } from "@/app/lib/domain";
@@ -20,7 +20,24 @@ export default function AdminAuditPage() {
   const { user, loading: sessionLoading } = useSession();
   const allowed = user?.role === "admin";
   const { data, loading, error, reload } = useApiResource<AuditEntry[]>(allowed ? "/admin/audit?limit=200" : null);
-  if (sessionLoading) return <AppShell title="审计记录" eyebrow="ADMIN"><PageLoading /></AppShell>;
-  if (!allowed) return <AppShell title="审计记录" eyebrow="ADMIN"><PageError message="当前账户没有系统管理权限。" /></AppShell>;
-  return <AppShell title="系统管理" eyebrow="ADMINISTRATION"><AdminTabs /><div className="page-intro"><p>关键写操作会保留操作者、对象、时间和变更字段，便于赛事复核。</p></div>{loading ? <PageLoading /> : error ? <PageError message={error} retry={reload} /> : !data?.length ? <EmptyState title="还没有审计记录" description="后台写操作会记录在这里。" /> : <div className="audit-list"><div className="audit-head"><span>时间</span><span>操作</span><span>操作者</span><span>对象</span><span>详情</span></div>{data.map((entry) => <div key={entry.id}><time>{formatBeijing(entry.created_at, { dateStyle: "short", timeStyle: "medium" })}</time><strong>{actionLabels[entry.action] ?? entry.action}</strong><span>{entry.actor_name ?? "系统"}</span><code>{entry.entity_type} / {entry.entity_id.slice(0, 8)}</code><small>{Object.keys(entry.details).length ? JSON.stringify(entry.details) : "—"}</small></div>)}</div>}</AppShell>;
+  if (sessionLoading) return <AppShell title="审计记录"><PageLoading /></AppShell>;
+  if (!allowed) return <AppShell title="审计记录"><WorkspaceAccess message="当前账户没有系统管理权限。" /></AppShell>;
+  return <AppShell title="审计记录">
+    <AdminTabs />
+    <div className="page-intro"><p>按时间查看操作人、变更对象和修改内容，便于赛事复核。</p></div>
+    {loading ? <PageLoading /> : error ? <PageError message={error} retry={reload} /> :
+      !data?.length ? <EmptyState title="还没有审计记录" description="后台的修改操作会记录在这里。" /> :
+      <div className="audit-list">
+        <div className="audit-head" aria-hidden="true">
+          <span>时间</span><span>操作</span><span>操作者</span><span>对象</span><span>详情</span>
+        </div>
+        {data.map(entry => <dl key={entry.id}>
+          <div><dt>时间</dt><dd><time dateTime={entry.created_at}>{formatBeijing(entry.created_at, { dateStyle: "short", timeStyle: "medium" })}</time></dd></div>
+          <div><dt>操作</dt><dd><strong>{actionLabels[entry.action] ?? entry.action}</strong></dd></div>
+          <div><dt>操作者</dt><dd>{entry.actor_name ?? "系统"}</dd></div>
+          <div><dt>对象</dt><dd><code>{entry.entity_type} / {entry.entity_id.slice(0, 8)}</code></dd></div>
+          <div><dt>详情</dt><dd>{Object.keys(entry.details).length ? JSON.stringify(entry.details) : "—"}</dd></div>
+        </dl>)}
+      </div>}
+  </AppShell>;
 }

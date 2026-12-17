@@ -19,10 +19,10 @@ test("the decorative divider preserves the exact ten-group code", () => {
   assert.doesNotMatch(html, /<button|<a\b|tabindex|title=/i);
 });
 test("the code replaces the copyright row border without restoring an entry button", async () => {
-  const shell = await readFile(new URL("../app/components/AppShell.tsx", import.meta.url), "utf8");
-  assert.match(shell, /className="footer-bottom">\s*<FooterCodeDivider \/>/);
-  const css = await readFile(new URL("../app/reference-video-sections.css", import.meta.url), "utf8");
-  assert.match(css, /\.footer-bottom\s*\{[^}]*border-top:\s*0;/);
+  const shell = await readFile(new URL("../app/home/HomeFooter.tsx", import.meta.url), "utf8");
+  assert.match(shell, /className="lab-footer-bottom">\s*<FooterCodeDivider \/>/);
+  const css = await readFile(new URL("../app/home/footer.css", import.meta.url), "utf8");
+  assert.match(css, /\.lab-footer-bottom\s*\{[^}]*border-top:\s*0;/);
   const entrance = await readFile(new URL("../app/components/EasterEggEntrance.tsx", import.meta.url), "utf8");
   assert.ok(!entrance.includes("egg-mark"));
 });

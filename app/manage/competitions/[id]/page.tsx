@@ -5,6 +5,7 @@ import { FormEvent, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { ArrowLeft, ArrowRight, FilePlus2, Plus, Save, Trash2 } from "lucide-react";
 import { AppShell } from "@/app/components/AppShell";
+import { CompetitionReviewerSettings } from "@/app/components/CompetitionReviewerSettings";
 import { ConfirmDialog } from "@/app/components/ConfirmDialog";
 import { TypedDeleteDialog } from "@/app/components/TypedDeleteDialog";
 import { MarkdownEditor } from "@/app/components/MarkdownEditor";
@@ -172,7 +173,7 @@ function CompetitionEditor({ competition, reload, onDeleted }: {
         <label className="form-field"><span>提交次数</span><input type="number" min="1" value={submissionLimit} onChange={(event) => setSubmissionLimit(Number(event.target.value))} /></label>
       </div>
       <FieldError>{error}</FieldError>
-      {checkpoints.length > 0 && <section><h3>Checkpoint 进度记录</h3><p>仅用于交流反馈，不扣自测次数。留空日期显示“待公布”。</p><div className="form-grid">{checkpoints.map((point, index) => <label className="form-field" key={point.id}><span>{point.label} · 截止时间</span><input type="datetime-local" value={localDate(point.due_at)} onChange={(event) => setCheckpoints(checkpoints.map((item, i) => i === index ? { ...item, due_at: isoDate(event.target.value) } : item))} /></label>)}</div><Link href="/manage/checkpoints" className="text-button">查看队伍进度与填写反馈 <ArrowRight size={15} /></Link></section>}
+      {checkpoints.length > 0 && <section><h3>Checkpoint 进度记录</h3><p>仅用于交流反馈与进度记录。留空日期显示“待公布”。</p><div className="form-grid">{checkpoints.map((point, index) => <label className="form-field" key={point.id}><span>{point.label} · 截止时间</span><input type="datetime-local" value={localDate(point.due_at)} onChange={(event) => setCheckpoints(checkpoints.map((item, i) => i === index ? { ...item, due_at: isoDate(event.target.value) } : item))} /></label>)}</div><Link href="/manage/checkpoints" className="text-button">查看队伍进度与填写反馈 <ArrowRight size={15} /></Link></section>}
     </form>
     <TypedDeleteDialog
       open={deleteOpen}
@@ -311,6 +312,7 @@ export default function ManageCompetitionDetailPage() {
 
   return <AppShell title={competition.name} eyebrow="COMPETITION SETTINGS" actions={<Link className="outline-button" href="/manage/competitions"><ArrowLeft size={15} />赛事列表</Link>}>
     <CompetitionEditor key={competition.id} competition={competition} reload={reload} onDeleted={() => router.replace("/manage/competitions")} />
+    <CompetitionReviewerSettings key={`reviewers-${competition.id}`} competitionId={competition.id} />
     <section className="dashboard-section">
       <header className="section-header"><div><span className="eyebrow"><i />TRACKS & PROBLEMS</span><h2>赛道与赛题</h2></div><button className="outline-button" onClick={() => setShowTrack((value) => !value)}><Plus size={15} />新建赛道</button></header>
       {showTrack && <form className="manage-create-band track-create-band" onSubmit={createTrack} noValidate>

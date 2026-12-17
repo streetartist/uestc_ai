@@ -3,7 +3,7 @@
 import { FormEvent, useState } from "react";
 import { Mail, Send } from "lucide-react";
 import { AdminTabs } from "@/app/components/AdminTabs";
-import { AppShell } from "@/app/components/AppShell";
+import { AppShell, WorkspaceAccess } from "@/app/components/AppShell";
 import { useSession } from "@/app/components/SessionProvider";
 import { useToast } from "@/app/components/ToastProvider";
 import { FieldError, PageError, PageLoading, StatusPill } from "@/app/components/ui";
@@ -37,7 +37,7 @@ export default function AdminMailPage() {
   const { data, loading, error, reload } = useApiResource<MailSettings>(allowed ? "/manage/mail" : null);
 
   if (sessionLoading) return <AppShell title="邮件服务" eyebrow="ADMIN"><PageLoading /></AppShell>;
-  if (!allowed) return <AppShell title="邮件服务" eyebrow="ADMIN"><PageError message="当前账户没有系统管理权限。" /></AppShell>;
+  if (!allowed) return <AppShell title="邮件服务" eyebrow="ADMIN"><WorkspaceAccess message="当前账户没有系统管理权限。" /></AppShell>;
   return <AppShell title="邮件服务" eyebrow="ADMINISTRATION">
     <AdminTabs />
     <div className="ai-section-title">

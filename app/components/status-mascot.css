@@ -1,0 +1,58 @@
+.status-mascot {
+  display: block;
+  flex: 0 0 auto;
+  width: 144px;
+  max-width: 100%;
+  aspect-ratio: 256 / 232;
+  line-height: 0;
+  pointer-events: none;
+}
+
+.status-mascot img { display: block; width: 100%; height: 100%; object-fit: contain; }
+/* Keep the original caption in the file but use live, accessible text in the UI. */
+.status-mascot[data-sticker="true"] { overflow: hidden; aspect-ratio: 300 / 265; }
+.status-mascot[data-sticker="true"][data-extra] { aspect-ratio: 300 / 261; }
+.status-mascot[data-sticker="true"] img { height: auto; max-height: none; }
+.status-mascot--compact { width: 80px; }
+.page-state.page-state-mascot { gap: 10px; padding: 24px; }
+.page-state-mascot > .status-mascot { margin-bottom: 2px; }
+.community-empty-with-mascot { align-items: center; gap: 28px; }
+.community-empty-with-mascot > .status-mascot { width: 128px; }
+.community-empty-with-mascot > div { min-width: 0; }
+
+.attachment-feedback {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 12px 16px;
+  border: 1px solid var(--line);
+  background: var(--paper-2);
+}
+.attachment-feedback > div { min-width: 0; }
+.attachment-feedback strong { display: block; color: var(--ink); font-size: var(--copy-sm); line-height: 1.5; }
+.attachment-feedback p { margin: 5px 0 0; color: var(--muted); font-size: var(--copy-xs); line-height: 1.7; overflow-wrap: anywhere; }
+.attachment-feedback--fixing { border-left: 3px solid var(--danger); }
+
+/* Keep the homepage's compact editorial rows alongside the larger illustration. */
+.public-shell:has(.home-updates) .home-sections .page-state.page-state-mascot {
+  grid-template-columns: 112px minmax(0, 1fr);
+  padding: 16px 0;
+}
+.public-shell:has(.home-updates) .home-sections .page-state-mascot > .status-mascot {
+  grid-column: 1;
+  grid-row: 1 / span 3;
+  align-self: center;
+  width: 104px;
+  margin: 0;
+}
+
+@media (max-width: 560px) {
+  .status-mascot { width: 128px; }
+  .status-mascot--compact { width: 64px; }
+  .community-empty-with-mascot { flex-direction: column; gap: 16px; text-align: center; }
+  .community-empty-with-mascot .text-button { justify-content: center; }
+  .attachment-feedback { gap: 12px; padding: 10px 12px; }
+  .public-shell:has(.home-updates) .home-sections .page-state.page-state-mascot { grid-template-columns: 88px minmax(0, 1fr); }
+  .public-shell:has(.home-updates) .home-sections .page-state-mascot > .status-mascot { width: 80px; }
+}

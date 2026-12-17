@@ -4,10 +4,10 @@
 .setup-checks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 22px; }
 .setup-check { border: 1px solid var(--line); padding: 18px; background: var(--surface); }
 .setup-check > span { display: flex; gap: 8px; align-items: center; }
-.setup-check small { margin-left: auto; color: var(--muted); font-size: 12px; }
-.setup-check p { margin: 10px 0 0; color: var(--muted); font-size: 13px; line-height: 1.7; }
-.setup-check.ready svg { color: #708b6f; }
-.setup-check.blocked svg, .setup-check.warning svg { color: #aa8655; }
+.setup-check small { margin-left: auto; color: var(--muted); font-size: var(--copy-xs); }
+.setup-check p { margin: 10px 0 0; color: var(--muted); font-size: var(--copy-sm); line-height: 1.7; }
+.setup-check.ready svg { color: var(--sage); }
+.setup-check.blocked svg, .setup-check.warning svg { color: var(--sand); }
 .setup-form { gap: 24px; }
 .setup-actions, .setup-scene-heading { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
 .setup-scene-heading { justify-content: space-between; margin: 24px 0 14px; }
